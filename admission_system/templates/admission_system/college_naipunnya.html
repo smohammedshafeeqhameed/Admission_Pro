@@ -22,7 +22,10 @@
                 header.style.borderBottom = '1px solid #e2e8e7';
                 header.querySelectorAll('h2').forEach(el => { el.style.color = 'var(--np-navy)'; });
                 header.querySelectorAll('nav a').forEach(el => { el.style.color = '#3f4b4a'; });
-                const navApply = header.querySelector('a[href="#apply"]');
+                // P2 fix: nav Apply link is now nav_base_url + "#apply", not
+                // a bare "#apply" anchor (see college_base.html) - match by
+                // suffix so this restyle still finds it.
+                const navApply = header.querySelector('a[href$="#apply"]');
                 if (navApply) {
                     navApply.style.background = 'var(--np-coral)';
                     navApply.style.boxShadow = '0 10px 24px -8px rgba(232,121,58,0.5)';

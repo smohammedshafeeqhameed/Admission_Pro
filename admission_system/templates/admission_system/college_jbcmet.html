@@ -45,7 +45,14 @@
                 el.classList.remove('text-slate-900', 'dark:text-slate-100', 'text-primary', 'text-white');
             });
 
-            const applyBtns = document.querySelectorAll('header a[href="#apply"], #mobile-menu a[href="#apply"]');
+            // P2 fix / root cause of "Apply button text appears in black":
+            // nav Apply link is now nav_base_url + "#apply" (see
+            // college_base.html), not a bare "#apply" anchor, so this
+            // exact-match selector stopped finding it - meaning the broad
+            // "strip text-white from every header link" loop just above
+            // was never corrected back for this button, leaving a dark-navy
+            // background with near-black text. Match by suffix instead.
+            const applyBtns = document.querySelectorAll('header a[href$="#apply"], #mobile-menu a[href$="#apply"]');
             applyBtns.forEach(btn => {
                 btn.className = "bg-[#2b4ba1] text-white px-6 py-2.5 rounded-full font-black text-[10px] uppercase tracking-[0.2em] transition-all hover:scale-105 shadow-md hover:shadow-lg active:scale-95 border-none flex items-center justify-center";
                 btn.style.setProperty('color', 'white', 'important');

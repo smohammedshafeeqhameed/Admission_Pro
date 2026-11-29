@@ -134,8 +134,8 @@
                 <div class="flex flex-col md:flex-row gap-8 text-sm items-center">
                     {% block footer_contact %}{% endblock %}
                     <div class="flex gap-8">
-                        <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
-                        <a class="hover:text-primary transition-colors" href="#">Terms of Service</a>
+                        <a class="hover:text-primary transition-colors" href="{% url 'privacy_policy' %}">Privacy Policy</a>
+                        <a class="hover:text-primary transition-colors" href="{% url 'terms_of_service' %}">Terms of Service</a>
                     </div>
                 </div>
 
@@ -189,12 +189,39 @@
             // field that already has a file saved with a data-pending-file
             // attribute (see forms.py) - surface that here as a small note
             // under the field instead of leaving it looking blank.
+            // P2 fix: the note above only ever gave the filename, with no
+            // way to actually see what had been uploaded before submitting.
+            // preview_pending_file (views.py) safely serves that file back,
+            // scoped to this same session and field - turn the filename
+            // into a small thumbnail (images) or a "View" link (anything
+            // else, e.g. a scanned PDF) pointing at it.
+            var previewUrlTemplate = '{% url "preview_pending_file" field_name="__FIELD__" %}';
             document.querySelectorAll('input[type="file"][data-pending-file]').forEach(function(input) {
                 var existingName = input.getAttribute('data-pending-file');
                 if (!existingName) return;
                 var note = document.createElement('p');
-                note.className = 'pending-file-note text-[11px] font-bold text-emerald-600 mt-2';
-                note.textContent = '✓ Already uploaded: ' + existingName + ' (choose a new file only if you want to replace it)';
+                note.className = 'pending-file-note text-[11px] font-bold text-emerald-600 mt-2 flex items-center gap-2 flex-wrap';
+
+                var label = document.createElement('span');
+                label.textContent = '✓ Already uploaded: ' + existingName + ' (choose a new file only if you want to replace it)';
+                note.appendChild(label);
+
+                var previewUrl = previewUrlTemplate.replace('__FIELD__', encodeURIComponent(input.name));
+                if (/\.(jpe?g|png|gif|webp|bmp)$/i.test(existingName)) {
+                    var thumb = document.createElement('img');
+                    thumb.src = previewUrl;
+                    thumb.alt = existingName;
+                    thumb.className = 'h-10 w-10 object-cover rounded border border-emerald-200';
+                    note.appendChild(thumb);
+                }
+                var viewLink = document.createElement('a');
+                viewLink.href = previewUrl;
+                viewLink.target = '_blank';
+                viewLink.rel = 'noopener';
+                viewLink.className = 'underline text-emerald-700 font-bold';
+                viewLink.textContent = 'View';
+                note.appendChild(viewLink);
+
                 input.insertAdjacentElement('afterend', note);
             });
 
@@ -220,6 +247,30 @@
 
             // Dynamic Submit Button Visibility
             const submitBtn = document.getElementById('submit-btn');
+
+            // P1 fix: the button above only ever appeared from a file
+            // input's 'change' event, so a student who already uploaded
+            // every required document in an earlier attempt (and is just
+            // revisiting this step rather than re-selecting files) never
+            // saw the Submit button at all, because 'change' never fires
+            // just from looking at the page ("Submit button only becomes
+            // visible when I edit or re-upload the previously uploaded
+            // pictures"). If every required file field already has a
+            // pending (previously uploaded) file - see the
+            // data-pending-file note above - show the button immediately
+            // on load instead of waiting for a 'change' that may never
+            // come.
+            if (submitBtn) {
+                var requiredFileInputs = Array.prototype.filter.call(fileInputs, function(input) {
+                    return input.required;
+                });
+                var allRequiredAlreadyUploaded = requiredFileInputs.length > 0 && requiredFileInputs.every(function(input) {
+                    return !!input.getAttribute('data-pending-file');
+                });
+                if (allRequiredAlreadyUploaded) {
+                    submitBtn.classList.remove('hidden');
+                }
+            }
 
             fileInputs.forEach(function(input) {
                 input.addEventListener('change', function() {

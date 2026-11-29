@@ -1776,6 +1776,52 @@ def home(request):
     return render(request, 'admission_system/home.html')
 
 
+# P1 fix: every "Privacy Policy" / "Terms of Service" link across the site
+# (the generic base.html footer, every per-college college_base.html
+# footer, and college_elims.html's own footer) used a bare href="#"
+# placeholder - there was no privacy_policy/terms_of_service view or
+# template anywhere, so the link just jumped to the top of whichever page
+# it was on (read by testers as "does nothing"/"redirects to About", since
+# the top of a college page is its #about hero section). These two simple
+# views give the links somewhere real to go.
+def privacy_policy(request):
+    return render(request, 'admission_system/privacy_policy.html')
+
+
+def terms_of_service(request):
+    return render(request, 'admission_system/terms_of_service.html')
+
+
+# P2 fix: the admission form's multi-step flow (see apply_admission below)
+# already lets a student re-open the form and shows a "Already uploaded: X"
+# note next to each document field instead of re-asking for the file - but
+# the note was text-only, with no way to actually see what was uploaded
+# before submitting. This view serves that one pending file back for
+# preview/"View". It only ever reads a path this same session itself wrote
+# into request.session['pending_files'] a moment earlier in apply_admission,
+# for one of the fixed field names the form uses - there's no way to pass in
+# an arbitrary path, and no other session can reach another session's files.
+# Same default_storage.url() + redirect pattern as
+# download_application_document/download_student_photo above, so this works
+# the same whether default_storage is local disk (redirects to the /media/
+# path) or S3 (redirects to a presigned URL) - no need to stream the file's
+# bytes through this view ourselves either way.
+_PENDING_FILE_FIELDS = ('doc_10th', 'doc_11th', 'doc_12th', 'doc_aadhar', 'photo')
+
+
+def preview_pending_file(request, field_name):
+    from django.core.files.storage import default_storage
+
+    if field_name not in _PENDING_FILE_FIELDS:
+        raise Http404("Unknown field")
+
+    file_path = request.session.get('pending_files', {}).get(field_name)
+    if not file_path or not default_storage.exists(file_path):
+        raise Http404("No pending file for this field")
+
+    return redirect(default_storage.url(file_path))
+
+
 def check_username(request):
     """API endpoint for live username-availability checking on the CRE
     registration form. Called as the user types/leaves the username
@@ -1850,10 +1896,29 @@ def _pdf_link_callback(uri, rel):
     if uri.startswith('http://') or uri.startswith('https://'):
         return uri
 
-    if uri.startswith(settings.MEDIA_URL):
-        path = os.path.join(settings.MEDIA_ROOT, uri.replace(settings.MEDIA_URL, '', 1))
-    elif uri.startswith(settings.STATIC_URL):
-        path = os.path.join(settings.STATIC_ROOT, uri.replace(settings.STATIC_URL, '', 1))
+    # P1 fix: STATIC_URL is 'static/' (no leading slash, Django's own
+    # default), but every locally-hosted College.logo_url in the database
+    # is stored *with* a leading slash ('/static/admission_system/...'),
+    # since that's what both {% static %} and manual entry produce.
+    # uri.startswith(settings.STATIC_URL) was therefore comparing
+    # "/static/..." against "static/" and always failing, so the URI fell
+    # through to the final `return uri` unresolved - a bare site-relative
+    # path xhtml2pdf can't read from disk - and the logo silently went
+    # missing from the downloaded/printed application PDF ("Logo missing
+    # in application form output", reported against Jai Bharath, but the
+    # same gap affects every college whose logo_url is a local static path
+    # rather than an external http(s) URL: Yeldo Mar, ELIMS, Al Azhar,
+    # MES-Kunnukara). Stripping a leading slash from both the URI and each
+    # setting before comparing makes the match work regardless of which
+    # form either one happens to use.
+    normalized_uri = uri.lstrip('/')
+    media_url = settings.MEDIA_URL.lstrip('/')
+    static_url = settings.STATIC_URL.lstrip('/')
+
+    if normalized_uri.startswith(media_url):
+        path = os.path.join(settings.MEDIA_ROOT, normalized_uri[len(media_url):])
+    elif normalized_uri.startswith(static_url):
+        path = os.path.join(settings.STATIC_ROOT, normalized_uri[len(static_url):])
     else:
         return uri
 

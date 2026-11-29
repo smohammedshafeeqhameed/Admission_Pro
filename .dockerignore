@@ -3,5 +3,4 @@ __pycache__
 *.pyc
 *.sock
 *.ctl
-db.sqlite3
 staticfiles

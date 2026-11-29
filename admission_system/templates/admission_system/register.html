@@ -99,8 +99,11 @@
                 <input type="checkbox" required id="terms"
                     class="h-5 w-5 text-primary focus:ring-primary border-slate-300 rounded-lg cursor-pointer">
                 <label for="terms" class="ml-3 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                    I accept the <a href="#" class="text-primary font-black hover:underline underline-offset-4">Terms of
-                        Service</a> & <a href="#"
+                    <!-- P1 fix: same bare href="#" placeholder bug as the
+                         per-college footers (Cluster D) - this consent text
+                         is a separate instance of the same pair of links. -->
+                    I accept the <a href="{% url 'terms_of_service' %}" target="_blank" class="text-primary font-black hover:underline underline-offset-4">Terms of
+                        Service</a> & <a href="{% url 'privacy_policy' %}" target="_blank"
                         class="text-primary font-black hover:underline underline-offset-4">Privacy Policy</a>
                 </label>
             </div>

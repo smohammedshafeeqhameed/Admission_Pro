@@ -49,7 +49,10 @@
                 el.classList.remove('text-slate-900', 'dark:text-slate-100', 'text-primary', 'text-white');
             });
 
-            const applyBtns = document.querySelectorAll('header a[href="#apply"], #mobile-menu a[href="#apply"]');
+            // P2 fix: nav Apply link is now nav_base_url + "#apply", not a
+            // bare "#apply" anchor (see college_base.html) - match by
+            // suffix so this restyle still finds it.
+            const applyBtns = document.querySelectorAll('header a[href$="#apply"], #mobile-menu a[href$="#apply"]');
             applyBtns.forEach(btn => {
                 btn.className = "bg-[#f19e12] text-white px-6 py-2.5 rounded-full font-black text-[10px] uppercase tracking-[0.2em] transition-all hover:scale-105 shadow-md hover:shadow-lg active:scale-95 border-none flex items-center justify-center";
                 btn.style.setProperty('color', 'white', 'important');
@@ -616,7 +619,7 @@
                         <li><a href="#about" class="text-slate-200 hover:text-[#f19e12] transition-colors">The Institution</a></li>
                         <li><a href="#courses" class="text-slate-200 hover:text-[#f19e12] transition-colors">Academic Programs</a></li>
                         <li><a href="#apply" class="text-slate-200 hover:text-[#f19e12] transition-colors">Online Admission</a></li>
-                        <li><a href="#" class="text-slate-200 hover:text-[#f19e12] transition-colors">Privacy Policy</a></li>
+                        <li><a href="{% url 'privacy_policy' %}" class="text-slate-200 hover:text-[#f19e12] transition-colors">Privacy Policy</a></li>
                     </ul>
                 </div>
                 

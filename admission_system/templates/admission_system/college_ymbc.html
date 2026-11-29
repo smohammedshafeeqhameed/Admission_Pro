@@ -67,7 +67,10 @@
                 a.classList.add('hover:text-orange-400');
             });
 
-            const applyBtns = document.querySelectorAll('header a[href="#apply"], #mobile-menu a[href="#apply"]');
+            // P2 fix: nav Apply link is now nav_base_url + "#apply", not a
+            // bare "#apply" anchor (see college_base.html) - match by
+            // suffix so this restyle still finds it.
+            const applyBtns = document.querySelectorAll('header a[href$="#apply"], #mobile-menu a[href$="#apply"]');
             applyBtns.forEach(btn => {
                 btn.className = "bg-[#f19e12] text-white px-6 py-2.5 rounded-full font-black text-[10px] uppercase tracking-[0.2em] transition-all hover:scale-105 shadow-md hover:shadow-lg active:scale-95 border-none flex items-center justify-center";
                 btn.style.setProperty('color', 'white', 'important');

@@ -32,16 +32,27 @@
                 </div>
                 
                 <div class="relative p-6 bg-white rounded-[2.5rem] border-2 border-slate-100 shadow-2xl shadow-slate-200/50 inline-block overflow-hidden group">
-                    {% if college.payment_qr_image %}
-                    <!-- Static College QR -->
-                    <img src="{{ college.payment_qr_image.url }}" 
+                    {% if college.upi_id %}
+                    <!-- Dynamic QR (P5 fix): a college with its own upi_id set in
+                         Django admin now always gets a freshly-generated QR built
+                         straight from that UPI ID, even if an old static image is
+                         also still on file - so editing upi_id in admin is enough
+                         on its own to change what a student scans, with no risk
+                         of a stale/wrong uploaded image silently taking priority. -->
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa={{ upi_id }}&pn={{ upi_payee_name|urlencode }}&am=1500.00&cu=INR"
+                         alt="Payment QR Code" class="w-56 h-56 transition-transform duration-500 group-hover:scale-105">
+                    {% elif college.payment_qr_image %}
+                    <!-- Static College QR - legacy uploaded image, shown only
+                         until this college has its own upi_id configured above. -->
+                    <img src="{{ college.payment_qr_image.url }}"
                          alt="Payment QR Code" class="w-56 h-56 transition-transform duration-500 group-hover:scale-105 object-contain">
                     {% else %}
-                    <!-- Dynamic GPay QR -->
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa={{ upi_id }}&pn={{ upi_payee_name|urlencode }}&am=1500.00&cu=INR" 
-                         alt="GPay QR Code" class="w-56 h-56 transition-transform duration-500 group-hover:scale-105">
+                    <!-- Neither set for this college - falls back to the
+                         site-wide default UPI ID in settings. -->
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa={{ upi_id }}&pn={{ upi_payee_name|urlencode }}&am=1500.00&cu=INR"
+                         alt="Payment QR Code" class="w-56 h-56 transition-transform duration-500 group-hover:scale-105">
                     {% endif %}
-                    
+
                     <div class="absolute inset-0 border-4 border-slate-900/5 rounded-[2.5rem] pointer-events-none"></div>
                 </div>
                 
@@ -60,11 +71,16 @@
                         <span class="text-[10px] font-black uppercase tracking-wider text-slate-500">Scan & Pay</span>
                     </div>
                     <p class="text-xs font-bold text-slate-400">Accepted on all UPI Apps</p>
-                    {% if upi_id %}
+                    {% if college.upi_id %}
                     <!-- P4 enhancement: copyable UPI ID next to the QR code, for
                          users who'd rather type the ID into their UPI app than
                          scan (e.g. scanning isn't convenient, or they're paying
-                         from a different device than the one showing this page). -->
+                         from a different device than the one showing this page).
+                         P5 fix: gated on college.upi_id (not the always-set
+                         upi_id context var, which falls back to the generic
+                         settings default) so this button never shows next to a
+                         static college QR with a copyable address that doesn't
+                         actually match what the QR itself pays into. -->
                     <button type="button" onclick="copyUpiId(this)" data-upi-id="{{ upi_id }}"
                         class="mt-1 flex items-center gap-2 py-1.5 px-3 rounded-full border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-colors">
                         <span class="text-xs font-bold text-slate-600 font-mono">{{ upi_id }}</span>

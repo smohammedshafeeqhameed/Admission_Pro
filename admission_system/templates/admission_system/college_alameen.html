@@ -22,7 +22,14 @@
                 header.style.borderBottom = '1px solid #164A6C';
                 header.querySelectorAll('h2').forEach(el => { el.style.color = '#FFFFFF'; });
                 header.querySelectorAll('nav a').forEach(el => { el.style.color = '#BFD7E6'; });
-                const navApply = header.querySelector('a[href="#apply"]');
+                // P2 fix: the nav's Apply link used to be a bare "#apply"
+                // anchor; it's now built from nav_base_url (e.g.
+                // "/apply/alameen/.../#apply") so the same link also works
+                // from success.html/manual_payment.html. That changed the
+                // href this selector needs to match - switched to a
+                // "href ends with #apply" match so this college's own
+                // brand restyle (orange CTA) still finds it.
+                const navApply = header.querySelector('a[href$="#apply"]');
                 if (navApply) {
                     navApply.style.background = '#F0900A';
                     navApply.style.color = '#2E1A02';
@@ -163,7 +170,16 @@
     <!-- ═══ PROGRAMMES ═══ -->
     <section class="py-24 px-6 md:px-10" id="programs" style="background:var(--aa-paper);">
         <div class="max-w-7xl mx-auto">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
+            <!-- P1 fix: every sibling college template has an id="courses"
+                 anchor inside its programmes section (in addition to
+                 id="programs" on the section itself), which is what the
+                 shared nav's "Courses" link (#courses) actually scrolls
+                 to. This template never had one, so clicking "Courses" in
+                 the nav silently did nothing here ("Course Button is not
+                 Working"). Added on the heading row so it lands at the
+                 top of the section's content, consistent with the other
+                 colleges. -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14" id="courses">
                 <div>
                     <h2 class="font-extrabold tracking-tight mb-3" style="font-family:'Big Shoulders Display',sans-serif; color:var(--aa-navy); font-size:clamp(2.1rem,4.2vw,3.1rem);">
                         Programmes on offer
