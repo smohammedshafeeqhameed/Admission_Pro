@@ -7,160 +7,149 @@
 {% endblock %}
 
 {% block content %}
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;900&family=Poppins:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800;900&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-    .font-montserrat { font-family: 'Montserrat', sans-serif; }
-    .font-poppins { font-family: 'Poppins', sans-serif; }
+    .font-az-display { font-family: 'Bricolage Grotesque', sans-serif; }
+    .font-az-body { font-family: 'Work Sans', sans-serif; }
 </style>
 
 <script>
-    // Custom Header Overwrite for Apply Now button to match Al Azhar Gold
+    // Custom Header Overwrite for Apply Now button to match Al Azhar gold
     document.addEventListener('DOMContentLoaded', () => {
         // P2 fix: nav Apply link is now nav_base_url + "#apply", not a bare
         // "#apply" anchor (see college_base.html) - match by suffix so this
         // restyle still finds it.
         const applyBtn = document.querySelector('header a[href$="#apply"]');
         if (applyBtn) {
-            applyBtn.className = "bg-[#E5A425] text-[#311B1B] px-6 py-2.5 rounded-full font-black text-[10px] uppercase tracking-[0.2em] transition-all hover:scale-105 shadow-md hover:shadow-lg active:scale-95 border-none flex items-center justify-center";
+            applyBtn.className = "bg-[#E5A425] text-[#3A1226] px-6 py-2.5 rounded-full font-bold text-xs uppercase tracking-[0.15em] transition-all hover:scale-105 shadow-md hover:shadow-lg active:scale-95 border-none flex items-center justify-center";
         }
     });
 </script>
 
-<div class="bg-white dark:bg-slate-950 font-montserrat selection:bg-[#311B1B] selection:text-[#E5A425]">
-    <!-- Hero Section -->
-    <section class="relative min-h-[800px] flex items-center justify-center overflow-hidden pt-20" id="about">
-        <div class="absolute inset-0 z-0 bg-slate-950">
-            <div class="absolute inset-0 bg-cover bg-center opacity-30 mix-blend-overlay"
-                style="background-image: url('https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');">
-            </div>
-            <!-- Emerald & Gold Dynamic Gradient -->
-            <div class="absolute inset-0 bg-gradient-to-br from-[#311B1B]/80 via-[#311B1B]/40 to-transparent"></div>
-            <div
-                class="absolute inset-0 bg-[radial-gradient(circle_at_bottom_right,rgba(255,215,0,0.1),transparent_60%)]">
-            </div>
-        </div>
+<div class="bg-white dark:bg-slate-950 font-az-body selection:bg-[#3A1226] selection:text-[#E5A425]" style="--az-maroon:#5B1F3B;--az-maroon-deep:#2E0F1E;--az-gold:#E5A425;--az-gold-deep:#9C6E13;--az-paper:#FBF7EF;--az-ink:#241016;">
 
-        <div class="relative z-10 text-center px-4 md:px-6 max-w-6xl mx-auto">
-            <div class="flex flex-wrap justify-center gap-4 mb-12">
-                <div
-                    class="inline-flex items-center gap-3 px-6 py-2.5 rounded-full bg-white/10 backdrop-blur-3xl border border-white/20 text-white text-[10px] md:text-xs font-black uppercase tracking-[0.4em] animate-in fade-in zoom-in duration-1000 shadow-2xl">
-                    <span class="flex h-3 w-3 rounded-full bg-[#E5A425] shadow-[0_0_15px_#E5A425] animate-pulse"></span>
-                    Excellence in Education Since 2002
+    <!-- ═══ HERO ═══ -->
+    <section class="relative overflow-hidden pt-20 pb-28" id="about" style="background:var(--az-maroon-deep);">
+        <!-- geometric eight-point star lattice, echoing the logo's sunburst rays and Al-Azhar's architectural heritage -->
+        <svg class="absolute inset-0 w-full h-full opacity-[0.07]" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <pattern id="azStar" width="100" height="100" patternUnits="userSpaceOnUse">
+                    <g stroke="#E5A425" stroke-width="1.4" fill="none">
+                        <path d="M50 10 L62 38 L90 50 L62 62 L50 90 L38 62 L10 50 L38 38 Z"/>
+                    </g>
+                </pattern>
+            </defs>
+            <rect width="400" height="400" fill="url(#azStar)"/>
+        </svg>
+        <div class="absolute inset-0" style="background:radial-gradient(circle at 70% 25%, rgba(229,164,37,0.16), transparent 55%);"></div>
+
+        <div class="relative z-10 text-center px-4 md:px-6 max-w-5xl mx-auto">
+            <div class="flex flex-wrap justify-center gap-3 mb-10">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-white text-xs font-semibold tracking-wide">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#E5A425]"></span> Since 2002
                 </div>
-                <div
-                    class="inline-flex items-center gap-3 px-6 py-2.5 rounded-full bg-white/10 backdrop-blur-3xl border border-white/20 text-white text-[10px] md:text-xs font-black uppercase tracking-[0.4em] animate-in fade-in zoom-in duration-1000 shadow-2xl">
-                    <i data-lucide="shield-check" class="w-4 h-4 text-[#E5A425]"></i>
-                    APPROVED BY AICTE
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-white text-xs font-semibold tracking-wide">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#E5A425]"></i> AICTE approved
                 </div>
             </div>
 
             <!-- College Logo -->
-            <div class="mb-8 mx-auto w-32 h-32 md:w-48 md:h-48 rounded-[20px] border-8 border-white/20 shadow-[-10px_-10px_30px_4px_rgba(0,0,0,0.1),_10px_10px_30px_4px_rgba(255,215,0,0.15)] overflow-hidden bg-white/10 backdrop-blur-md flex items-center justify-center animate-in zoom-in duration-700 transform hover:rotate-6 transition-all p-4">
+            <div class="mb-9 mx-auto w-24 h-24 md:w-28 md:h-28 rounded-2xl border-4 border-white/15 shadow-xl overflow-hidden bg-white flex items-center justify-center p-3">
                 {% if college.logo_url %}
                 <img src="{{ college.logo_url }}" alt="{{ college.name }} Logo" class="w-full h-full object-contain">
                 {% else %}
-                <i data-lucide="graduation-cap" class="w-16 h-16 text-[#E5A425]"></i>
+                <i data-lucide="graduation-cap" class="w-12 h-12 text-[#9C6E13]"></i>
                 {% endif %}
             </div>
 
-            <h1
-                class="text-white text-6xl md:text-[8rem] lg:text-[10rem] font-black leading-[0.85] tracking-tighter mb-12 animate-in slide-in-from-bottom-12 duration-700">
-                Al Azhar <span class="text-[#E5A425] italic">Ecosystem</span><br />of Learning
+            <h1 class="font-az-display text-white font-extrabold leading-[1.02] tracking-tight mb-7" style="font-size:clamp(2.4rem,5.2vw,4.2rem);">
+                One campus, fourteen institutions
             </h1>
 
-            <p
-                class="text-amber-50 text-xl md:text-3xl max-w-5xl mx-auto mb-16 leading-relaxed font-medium opacity-90 animate-in fade-in slide-in-from-bottom-10 duration-1000">
-                A massive academic hub in Thodupuzha, Kerala. Empowering thousands across Engineering, Medicine, Arts,
-                and Sciences through innovation and heritage.
+            <p class="text-[#E3CBD6] text-lg md:text-xl max-w-3xl mx-auto mb-12 leading-relaxed">
+                A sprawling academic hub in Thodupuzha, Kerala, empowering thousands across engineering, medicine,
+                arts and sciences &mdash; built on heritage, run with modern rigour.
             </p>
 
-            <div
-                class="flex flex-col sm:flex-row gap-8 justify-center items-center animate-in fade-in slide-in-from-bottom-12 duration-1000">
-                <a class="w-full sm:w-auto bg-[#E5A425] text-[#311B1B] font-black py-7 px-14 rounded-full text-xl md:text-2xl hover:shadow-[0_30px_60px_-15px_rgba(255,215,0,0.5)] transition-all hover:-translate-y-2 active:scale-95 flex items-center justify-center gap-5"
+            <div class="flex flex-col sm:flex-row gap-5 justify-center items-center">
+                <a class="w-full sm:w-auto font-bold py-4 px-10 rounded-full text-base transition-all hover:-translate-y-0.5 flex items-center justify-center gap-3"
+                    style="background:var(--az-gold); color:var(--az-maroon-deep); box-shadow:0 18px 36px -12px rgba(229,164,37,0.45);"
                     href="#apply">
-                    Secure Admission <i data-lucide="shield-check" class="w-8 h-8"></i>
+                    Secure admission <i data-lucide="shield-check" class="w-5 h-5"></i>
                 </a>
-                <a class="w-full sm:w-auto bg-white/10 backdrop-blur-3xl text-white border border-white/30 font-black py-7 px-14 rounded-full text-xl md:text-2xl hover:bg-white/20 transition-all flex items-center justify-center gap-5"
+                <a class="w-full sm:w-auto bg-white/10 text-white border border-white/25 font-semibold py-4 px-9 rounded-full text-base transition-all hover:bg-white/15 flex items-center justify-center gap-3"
                     href="#courses">
-                    Explore Departments <i data-lucide="compass" class="w-8 h-8"></i>
+                    Explore departments <i data-lucide="compass" class="w-5 h-5"></i>
                 </a>
             </div>
-        </div>
 
-        <!-- Wave Divider -->
-        <div class="absolute bottom-0 left-0 w-full overflow-hidden leading-none">
-            <svg viewBox="0 0 1200 120" preserveAspectRatio="none"
-                class="relative block w-full h-20 md:h-40 fill-white dark:fill-slate-950">
-                <path d="M0,0V120H1200V0C1100,50,900,100,600,100S100,50,0,0Z"></path>
-            </svg>
-        </div>
-    </section>
-
-    <!-- Institutional Scale Section -->
-    <section class="py-32 px-6 md:px-20 lg:px-40" id="courses">
-        <div class="max-w-7xl mx-auto text-center mb-32">
-            <span class="text-[#311B1B] font-black tracking-[0.6em] uppercase text-xs block mb-8">Diverse Academic
-                Verticals</span>
-            <h2
-                class="text-6xl md:text-8xl font-black text-slate-900 dark:text-white leading-none tracking-tighter mb-12">
-                14 Institutions. <span class="text-amber-900/20 dark:text-amber-100/10">Infinite</span>
-                Possibilities.
-            </h2>
-            <div class="w-48 h-2.5 bg-[#E5A425] mx-auto rounded-full"></div>
-        </div>
-
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-12">
-            {% for course in courses %}
-            <div
-                class="group bg-slate-50/70 dark:bg-slate-900/50 p-12 rounded-[30px] border-2 border-transparent hover:border-[#311B1B]/20 transition-all duration-700 hover:shadow-4xl hover:shadow-[#311B1B]/5 hover:-translate-y-4 relative overflow-hidden">
-                <div
-                    class="absolute -right-20 -top-20 w-56 h-56 bg-[#E5A425]/5 rounded-full group-hover:scale-150 transition-transform duration-1000">
+            <div class="flex flex-wrap items-center justify-center gap-8 md:gap-12 mt-16">
+                <div>
+                    <div class="font-az-display text-3xl font-extrabold text-white">2002</div>
+                    <div class="text-[11px] text-[#C9A6B8] font-medium mt-1 tracking-wide">Founded</div>
                 </div>
-
-                <div
-                    class="w-24 h-24 bg-[#311B1B] text-white rounded-xl flex items-center justify-center mb-12 shadow-3xl shadow-[#311B1B]/30 transform group-hover:rotate-12 transition-transform duration-500">
-                    <i data-lucide="graduation-cap" class="w-12 h-12"></i>
+                <div class="w-px h-10 bg-white/15"></div>
+                <div>
+                    <div class="font-az-display text-3xl font-extrabold text-white">14</div>
+                    <div class="text-[11px] text-[#C9A6B8] font-medium mt-1 tracking-wide">Institutions</div>
                 </div>
-
-                <h3
-                    class="text-3xl font-black mb-6 leading-tight text-slate-900 dark:text-white group-hover:text-[#311B1B] transition-colors">
-                    {{ course.name }}
-                </h3>
-                <p class="text-slate-500 dark:text-slate-400 font-bold leading-relaxed text-lg mb-12 opacity-80">
-                    {{ course.description }}
-                </p>
-
-                <div
-                    class="flex items-center gap-4 text-[#311B1B] font-black text-xs uppercase tracking-[0.25em] border-t border-slate-200 dark:border-slate-800/50 pt-10">
-                    <i data-lucide="check-circle-2" class="w-5 h-5 text-[#E5A425]"></i> Global Recognition
+                <div class="w-px h-10 bg-white/15"></div>
+                <div>
+                    <div class="font-az-display text-3xl font-extrabold text-white">4</div>
+                    <div class="text-[11px] text-[#C9A6B8] font-medium mt-1 tracking-wide">Academic streams</div>
                 </div>
             </div>
-            {% endfor %}
         </div>
     </section>
 
-    <!-- Admission Form Architecture -->
-    <section class="py-32 md:py-48 px-4 md:px-20 lg:px-40 bg-[#311B1B]/5 dark:bg-[#311B1B]/10" id="apply">
-        <div class="max-w-66xl mx-auto">
-            <div class="text-center mb-32">
-                <span class="text-[#311B1B] font-black tracking-[0.6em] uppercase text-xs mb-8 block">Official Group
-                    Enrollment</span>
-                <h2
-                    class="text-6xl md:text-9xl font-black text-slate-900 dark:text-white mb-10 tracking-tighter leading-none">
-                    Admission <span class="text-[#E5A425]">Portal</span>
+    <!-- ═══ PROGRAMMES ═══ -->
+    <section class="py-24 px-6 md:px-10 lg:px-20" id="courses" style="background:var(--az-paper);">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-16 max-w-2xl">
+                <h2 class="font-az-display font-extrabold tracking-tight mb-4" style="color:var(--az-maroon); font-size:clamp(2.1rem,4vw,3rem);">
+                    Diverse academic verticals
                 </h2>
-                <p class="text-slate-500 font-bold text-2xl max-w-3xl mx-auto opacity-70">
-                    "Join the legacy of Al Azhar. Begin your professional journey across our multifaceted campus."
-                </p>
+                <p class="text-slate-500 text-lg">Fourteen institutions under one group, spanning engineering,
+                    medicine, arts and sciences.</p>
+                <div class="mt-6 h-1 w-16 rounded-full" style="background:var(--az-gold);"></div>
             </div>
 
-            <!-- Multi-Step Container -->
-            <div
-                class="bg-white dark:bg-slate-900 rounded-[30px] shadow-[0_100px_200px_-50px_rgba(0,100,0,0.2)] border border-slate-100 dark:border-slate-800 overflow-hidden">
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+                {% for course in courses %}
+                <div class="az-course-card">
+                    <div class="p-8">
+                        <div class="az-course-icon">
+                            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-az-display font-bold text-xl mb-3 leading-tight" style="color:var(--az-maroon);">
+                            {{ course.name }}
+                        </h3>
+                        <p class="text-slate-500 leading-relaxed">
+                            {{ course.description }}
+                        </p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ ADMISSION FORM ═══ -->
+    <section class="py-24 px-4 md:px-10 lg:px-20" id="apply" style="background:#ffffff;">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="font-az-display font-extrabold tracking-tight mb-5" style="color:var(--az-maroon); font-size:clamp(2.1rem,4.2vw,3.1rem);">
+                    Start your application
+                </h2>
+                <p class="text-slate-500 text-lg max-w-xl mx-auto">Four short steps &mdash; your details, address,
+                    family information and documents.</p>
+            </div>
+
+            <div class="bg-white rounded-[1.75rem] shadow-[0_40px_90px_-30px_rgba(91,31,59,0.22)] border border-slate-100 overflow-hidden">
+
                 <!-- Step Indicator -->
-                <div
-                    class="px-12 pt-16 pb-20 md:px-24 bg-slate-50/50 dark:bg-slate-800/20 border-b border-slate-100 dark:border-slate-800">
-                    <div class="flex items-center justify-between max-w-5xl mx-auto gap-4 md:gap-10">
+                <div class="px-8 py-10 md:px-16" style="background:var(--az-maroon-deep);">
+                    <div class="flex items-center justify-between max-w-3xl mx-auto">
                         <div id="step-1-btn" class="azhar-step active">1<span class="azhar-label">Personal</span></div>
                         <div class="azhar-line" id="connector-1"></div>
                         <div id="step-2-btn" class="azhar-step">2<span class="azhar-label">Location</span></div>
@@ -172,16 +161,16 @@
                 </div>
 
                 <form method="post" action="{% url 'apply_admission' college.slug username cre_id %}"
-                    enctype="multipart/form-data" class="p-12 md:p-24 lg:p-32" id="alazhar-form">
+                    enctype="multipart/form-data" class="p-8 md:p-16" id="alazhar-form">
                     {% csrf_token %}
 
                     {% if messages %}
-                    <div class="space-y-6 mb-16" id="form-messages">
+                    <div class="space-y-4 mb-10" id="form-messages">
                         {% for message in messages %}
-                        <div
-                            class="p-8 rounded-[20px] border-4 {% if message.tags == 'success' %}bg-amber-50 text-amber-900 border-amber-200{% else %}bg-rose-50 text-rose-900 border-rose-200{% endif %} font-black text-xl flex items-center gap-8 animate-in zoom-in">
-                            <i data-lucide="{% if message.tags == 'success' %}check-circle{% else %}alert-circle{% endif %}"
-                                class="w-10 h-10"></i>
+                        <div class="p-5 rounded-xl border flex items-center gap-4 font-semibold
+                            {% if message.tags == 'success' %}bg-amber-50 border-amber-200 text-amber-900
+                            {% else %}bg-rose-50 border-rose-200 text-rose-900{% endif %}">
+                            <i data-lucide="{% if message.tags == 'success' %}check-circle{% else %}alert-circle{% endif %}" class="w-5 h-5 shrink-0"></i>
                             {{ message }}
                         </div>
                         {% endfor %}
@@ -189,238 +178,204 @@
                     {% endif %}
 
                     <!-- Step 1: Identity -->
-                    <div id="step-1"
-                        class="step-content space-y-20 animate-in fade-in slide-in-from-right-12 duration-700">
-                        <div class="grid md:grid-cols-2 gap-16">
-                            <div class="space-y-6">
-                                <label class="field-label">Academic Program</label>
+                    <div id="step-1" class="step-content space-y-8">
+                        <div class="grid md:grid-cols-2 gap-7">
+                            <div class="az-field">
+                                <label class="field-label">Academic program</label>
                                 {{ form.course }}
                             </div>
-                            <div class="space-y-6">
-                                <label class="field-label">Add-on Course</label>
+                            <div class="az-field">
+                                <label class="field-label">Add-on course</label>
                                 {{ form.addon_course }}
                             </div>
-                            <div class="md:col-span-2 space-y-6">
-                                <label class="field-label">Reference Source</label>
+                            <div class="md:col-span-2 az-field">
+                                <label class="field-label">Reference source</label>
                                 {{ form.source }}
                             </div>
-                            <div class="md:col-span-2 space-y-6">
-                                <label class="field-label">Full Name</label>
+                            <div class="md:col-span-2 az-field">
+                                <label class="field-label">Full name</label>
                                 {{ form.name }}
                             </div>
-                            <div class="space-y-6">
-                                <label class="field-label">Date of Birth</label>
+                            <div class="az-field">
+                                <label class="field-label">Date of birth</label>
                                 {{ form.dob }}
                             </div>
-                            <div class="space-y-6">
+                            <div class="az-field">
                                 <label class="field-label">Gender</label>
                                 {{ form.gender }}
                             </div>
-                            <div class="space-y-6">
-                                <label class="field-label">Aadhaar Number</label>
+                            <div class="az-field">
+                                <label class="field-label">Aadhaar number</label>
                                 {{ form.aadhar_number }}
                             </div>
-                            <div class="space-y-6">
-                                <label class="field-label">Phone Number</label>
+                            <div class="az-field">
+                                <label class="field-label">Phone number</label>
                                 {{ form.phone }}
                             </div>
-                            <div class="space-y-6">
-                                <label class="field-label">Email ID</label>
+                            <div class="az-field">
+                                <label class="field-label">Email address</label>
                                 {{ form.email }}
                             </div>
-                            <div class="space-y-6">
-                                <label class="field-label">Blood Group</label>
+                            <div class="az-field">
+                                <label class="field-label">Blood group</label>
                                 {{ form.blood_group }}
                             </div>
-                            <div class="space-y-6">
+                            <div class="az-field">
                                 <label class="field-label">Category</label>
                                 {{ form.category }}
                             </div>
                         </div>
-                        <div class="pt-20 border-t border-slate-100 flex justify-end">
-                            <button type="button" onclick="goToStep(2)"
-                                class="w-full md:w-auto h-28 px-20 bg-[#311B1B] text-white font-black rounded-[20px] shadow-4xl shadow-[#311B1B]/40 hover:scale-[1.04] active:scale-95 transition-all flex items-center justify-center gap-8 text-2xl">
-                                Location Details <i data-lucide="map" class="w-8 h-8 font-bold"></i>
+                        <div class="pt-6 border-t border-slate-100 flex justify-end">
+                            <button type="button" onclick="goToStep(2)" class="az-btn-primary">
+                                Location details <i data-lucide="map" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Step 2: Spatial Record -->
-                    <div id="step-2"
-                        class="step-content hidden space-y-20 animate-in fade-in slide-in-from-right-12 duration-700">
-                        <div class="space-y-16">
-                            <div class="space-y-8">
-                                <label class="field-label">Permanent Address</label>
+                    <!-- Step 2: Location -->
+                    <div id="step-2" class="step-content hidden space-y-8">
+                        <div class="space-y-7">
+                            <div class="az-field">
+                                <label class="field-label">Permanent address</label>
                                 {{ form.permanent_address }}
                             </div>
-                            <div class="space-y-8">
-                                <label class="field-label">Correspondence Address</label>
+                            <div class="az-field">
+                                <label class="field-label">Correspondence address</label>
                                 {{ form.correspondence_address }}
                             </div>
-                            <div class="grid md:grid-cols-2 gap-16">
-                                <div class="space-y-6">
+                            <div class="grid md:grid-cols-2 gap-7">
+                                <div class="az-field">
                                     <label class="field-label">State</label>
                                     {{ form.state }}
                                 </div>
-                                <div class="space-y-6">
+                                <div class="az-field">
                                     <label class="field-label">City</label>
                                     {{ form.city }}
                                 </div>
                             </div>
                         </div>
-                        <div class="pt-20 border-t border-slate-100 flex justify-between items-center gap-10">
-                            <button type="button" onclick="goToStep(1)" class="back-link">
-                                <i data-lucide="move-left" class="w-8 h-8 opacity-50"></i> Previous
+                        <div class="pt-6 border-t border-slate-100 flex justify-between items-center">
+                            <button type="button" onclick="goToStep(1)" class="az-btn-back">
+                                <i data-lucide="move-left" class="w-5 h-5 opacity-50"></i> Previous
                             </button>
-                            <button type="button" onclick="goToStep(3)"
-                                class="w-full md:w-auto h-28 px-20 bg-[#311B1B] text-white font-black rounded-[20px] shadow-4xl shadow-[#311B1B]/40 hover:scale-[1.04] transition-all flex items-center justify-center gap-8 text-2xl">
-                                Family Details <i data-lucide="users" class="w-8 h-8"></i>
+                            <button type="button" onclick="goToStep(3)" class="az-btn-primary">
+                                Family details <i data-lucide="users" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Step 3: Kinship Nexus -->
-                    <div id="step-3"
-                        class="step-content hidden space-y-20 animate-in fade-in slide-in-from-right-12 duration-700">
-                        <div class="grid md:grid-cols-2 gap-16">
-                            <div
-                                class="p-12 rounded-[30px] bg-amber-50/50 dark:bg-amber-900/10 border-2 border-amber-100 dark:border-amber-800/30 space-y-10">
-                                <h4
-                                    class="text-2xl font-black uppercase tracking-widest text-[#311B1B] flex items-center gap-4">
-                                    <i data-lucide="user-circle" class="w-7 h-7"></i> Father's Details
+                    <!-- Step 3: Family -->
+                    <div id="step-3" class="step-content hidden space-y-8">
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div class="bg-slate-50 rounded-2xl p-7 space-y-5 border border-slate-100">
+                                <h4 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2" style="color:var(--az-maroon);">
+                                    <i data-lucide="user-circle" class="w-4 h-4"></i> Father's details
                                 </h4>
                                 {{ form.father_name }}
                                 {{ form.father_mobile }}
                                 {{ form.father_occupation }}
                             </div>
-                            <div
-                                class="p-12 rounded-[30px] bg-amber-50/50 dark:bg-amber-900/10 border-2 border-amber-100 dark:border-amber-800/30 space-y-10">
-                                <h4
-                                    class="text-2xl font-black uppercase tracking-widest text-[#311B1B] flex items-center gap-4">
-                                    <i data-lucide="user-circle" class="w-7 h-7"></i> Mother's Details
+                            <div class="bg-slate-50 rounded-2xl p-7 space-y-5 border border-slate-100">
+                                <h4 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2" style="color:var(--az-maroon);">
+                                    <i data-lucide="user-circle" class="w-4 h-4"></i> Mother's details
                                 </h4>
                                 {{ form.mother_name }}
                                 {{ form.mother_mobile }}
                                 {{ form.mother_occupation }}
                             </div>
-                            <div
-                                class="md:col-span-2 p-16 rounded-[30px] bg-[#E5A425]/10 border-4 border-dashed border-[#E5A425]/30 space-y-12 shadow-inner">
-                                <h4
-                                    class="text-2xl font-black uppercase tracking-widest text-[#BA8E23] flex items-center gap-5">
-                                    <i data-lucide="anchor" class="w-8 h-8"></i> Guardian & Contact preference
+                            <div class="md:col-span-2 rounded-2xl p-7 border-2 border-dashed space-y-5" style="background:rgba(229,164,37,0.07); border-color:rgba(229,164,37,0.4);">
+                                <h4 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2" style="color:var(--az-gold-deep);">
+                                    <i data-lucide="anchor" class="w-4 h-4"></i> Guardian &amp; contact preference
                                 </h4>
-                                <div class="grid md:grid-cols-3 gap-10">
+                                <div class="grid md:grid-cols-3 gap-5">
                                     {{ form.guardian_name }}
                                     {{ form.guardian_mobile }}
                                     {{ form.preferred_contact }}
                                 </div>
                             </div>
                         </div>
-                        <div class="pt-20 border-t border-slate-100 flex justify-between items-center gap-10">
-                            <button type="button" onclick="goToStep(2)" class="back-link">
-                                <i data-lucide="move-left" class="w-8 h-8 opacity-50"></i> Previous
+                        <div class="pt-6 border-t border-slate-100 flex justify-between items-center">
+                            <button type="button" onclick="goToStep(2)" class="az-btn-back">
+                                <i data-lucide="move-left" class="w-5 h-5 opacity-50"></i> Previous
                             </button>
-                            <button type="button" onclick="goToStep(4)"
-                                class="w-full md:w-auto h-28 px-20 bg-[#311B1B] text-white font-black rounded-[20px] shadow-4xl shadow-[#311B1B]/40 hover:scale-[1.04] transition-all flex items-center justify-center gap-8 text-2xl">
-                                Upload Documents <i data-lucide="briefcase" class="w-8 h-8"></i>
+                            <button type="button" onclick="goToStep(4)" class="az-btn-primary">
+                                Upload documents <i data-lucide="briefcase" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Step 4: Academic Vault -->
-                    <div id="step-4"
-                        class="step-content hidden space-y-20 animate-in fade-in slide-in-from-right-12 duration-700">
-                        <div class="grid md:grid-cols-2 gap-12">
-                            <div class="azhar-upload-card">
-                                <div class="flex items-center gap-5 mb-8">
-                                    <div
-                                        class="w-16 h-16 rounded-3xl bg-[#E5A425]/10 text-[#BA8E23] flex items-center justify-center shadow-lg">
-                                        <i data-lucide="user-square" class="w-8 h-8"></i>
+                    <!-- Step 4: Documents -->
+                    <div id="step-4" class="step-content hidden space-y-8">
+                        <div class="grid sm:grid-cols-2 gap-6">
+                            <div class="az-upload-card" style="border-color:rgba(229,164,37,0.5);">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(229,164,37,0.14); color:var(--az-gold-deep);">
+                                        <i data-lucide="user-square" class="w-5 h-5"></i>
                                     </div>
-                                    <span
-                                        class="font-black text-sm uppercase tracking-widest text-amber-900/60">Passport Size Photo</span>
+                                    <span class="font-bold text-xs uppercase tracking-wider" style="color:var(--az-gold-deep);">Passport size photo</span>
                                 </div>
                                 {{ form.photo }}
-                                <p class="text-xs font-bold text-amber-900/40 mt-3">JPEG/PNG only, max 2MB, passport-style portrait photo.</p>
+                                <p class="text-[11px] font-medium text-slate-400 mt-3">JPEG/PNG only, max 2MB, passport-style portrait photo.</p>
                             </div>
-                            <div class="azhar-upload-card">
-                                <div class="flex items-center gap-5 mb-8">
-                                    <div
-                                        class="w-16 h-16 rounded-3xl bg-[#311B1B]/10 text-[#311B1B] flex items-center justify-center shadow-lg">
-                                        <i data-lucide="file-text" class="w-8 h-8"></i>
+                            <div class="az-upload-card">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(91,31,59,0.08); color:var(--az-maroon);">
+                                        <i data-lucide="file-text" class="w-5 h-5"></i>
                                     </div>
-                                    <span
-                                        class="font-black text-sm uppercase tracking-widest text-amber-900/60">10th Marksheet</span>
+                                    <span class="font-bold text-xs uppercase tracking-wider text-slate-500">10th marksheet</span>
                                 </div>
                                 {{ form.doc_10th }}
                             </div>
-                            <div class="azhar-upload-card">
-                                <div class="flex items-center gap-5 mb-8">
-                                    <div
-                                        class="w-16 h-16 rounded-3xl bg-[#311B1B]/10 text-[#311B1B] flex items-center justify-center shadow-lg">
-                                        <i data-lucide="file-text" class="w-8 h-8"></i>
+                            <div class="az-upload-card">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(91,31,59,0.08); color:var(--az-maroon);">
+                                        <i data-lucide="file-text" class="w-5 h-5"></i>
                                     </div>
-                                    <span
-                                        class="font-black text-sm uppercase tracking-widest text-amber-900/60">11th Marksheet (Optional)</span>
+                                    <span class="font-bold text-xs uppercase tracking-wider text-slate-500">11th marksheet (optional)</span>
                                 </div>
                                 {{ form.doc_11th }}
                             </div>
-                            <div class="azhar-upload-card">
-                                <div class="flex items-center gap-5 mb-8">
-                                    <div
-                                        class="w-16 h-16 rounded-3xl bg-[#311B1B]/10 text-[#311B1B] flex items-center justify-center shadow-lg">
-                                        <i data-lucide="file-text" class="w-8 h-8"></i>
+                            <div class="az-upload-card">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(91,31,59,0.08); color:var(--az-maroon);">
+                                        <i data-lucide="file-text" class="w-5 h-5"></i>
                                     </div>
-                                    <span
-                                        class="font-black text-sm uppercase tracking-widest text-amber-900/60">12th Marksheet (Optional)</span>
+                                    <span class="font-bold text-xs uppercase tracking-wider text-slate-500">12th marksheet (optional)</span>
                                 </div>
                                 {{ form.doc_12th }}
                             </div>
-                            <div class="azhar-upload-card border-[#E5A425]/40">
-                                <div class="flex items-center gap-5 mb-8">
-                                    <div
-                                        class="w-16 h-16 rounded-3xl bg-[#E5A425]/10 text-[#BA8E23] flex items-center justify-center shadow-lg">
-                                        <i data-lucide="id-card" class="w-8 h-8"></i>
+                            <div class="az-upload-card sm:col-span-2" style="border-color:rgba(229,164,37,0.5);">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(229,164,37,0.14); color:var(--az-gold-deep);">
+                                        <i data-lucide="id-card" class="w-5 h-5"></i>
                                     </div>
-                                    <span class="font-black text-sm uppercase tracking-widest text-[#BA8E23]">Aadhaar Card Copy</span>
+                                    <span class="font-bold text-xs uppercase tracking-wider" style="color:var(--az-gold-deep);">Aadhaar card copy</span>
                                 </div>
                                 {{ form.doc_aadhar }}
                             </div>
                         </div>
 
-                        <!-- Enrollment Settlement Banner -->
-                        <div
-                            class="relative bg-[#311B1B] p-20 rounded-[30px] overflow-hidden group shadow-[0_50px_100px_-20px_rgba(0,100,0,0.4)]">
-                            <div class="absolute inset-0 bg-gradient-to-tr from-[#E5A425]/20 to-transparent"></div>
-                            <div
-                                class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-16 text-center md:text-left">
-                                <div class="space-y-6">
-                                    <h4 class="text-5xl font-black text-white leading-none tracking-tight">
-                                        Registration Fee</h4>
-                                    <p class="text-amber-100/70 font-bold text-2xl leading-relaxed">
-                                        Application processing fee of <span class="text-[#E5A425]">₹1,500</span> is
-                                        mandatory.<br />
-                                        Secured via encrypted institutional gateway.
-                                    </p>
+                        <!-- Fee banner -->
+                        <div class="relative rounded-[1.5rem] overflow-hidden p-10 md:p-12" style="background:var(--az-maroon-deep);">
+                            <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                                <div>
+                                    <h4 class="font-az-display text-white font-bold text-2xl mb-2">Registration fee</h4>
+                                    <p class="text-[#C9A6B8]">Non-refundable processing fee &middot; payable via UPI / bank transfer on the next step</p>
                                 </div>
-                                <div class="shrink-0 space-y-4">
-                                    <div class="text-white text-8xl font-black tracking-tighter shadow-text">₹1,500
-                                    </div>
-                                    <div
-                                        class="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-white/10 text-[#E5A425] text-xs font-black uppercase tracking-widest shadow-2xl animate-bounce">
-                                        <i data-lucide="zap" class="w-4 h-4 fill-[#E5A425]"></i> Ready
-                                    </div>
+                                <div class="text-center shrink-0">
+                                    <div class="font-az-display font-extrabold tracking-tight" style="font-size:3.2rem; line-height:1; color:var(--az-gold);">&#8377;1,500</div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="pt-20 border-t border-slate-100 flex justify-between items-center gap-10">
-                            <button type="button" onclick="goToStep(3)" class="back-link">
-                                <i data-lucide="move-left" class="w-8 h-8 opacity-50"></i> Previous
+                        <div class="flex flex-col-reverse sm:flex-row justify-between items-center gap-6 pt-6">
+                            <button type="button" onclick="goToStep(3)" class="az-btn-back">
+                                <i data-lucide="move-left" class="w-5 h-5 opacity-50"></i> Previous
                             </button>
-                            <button type="submit" id="submit-btn"
-                                class="hidden w-full md:w-auto h-32 px-24 bg-[#E5A425] text-[#311B1B] font-black rounded-[30px] shadow-[0_40px_80px_-20px_rgba(255,215,0,0.6)] hover:scale-[1.06] active:scale-95 transition-all flex items-center justify-center gap-10 text-4xl border-x-8 border-white/20 uppercase tracking-tighter">
-                                EXECUTE ENROLLMENT <i data-lucide="send-to-back" class="w-12 h-12"></i>
+                            <button type="submit" id="submit-btn" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-3
+                                font-bold py-5 px-12 rounded-xl text-lg transition-all hover:-translate-y-0.5 active:scale-95"
+                                style="background:var(--az-gold); color:var(--az-maroon-deep); box-shadow:0 18px 36px -12px rgba(229,164,37,0.5);">
+                                Submit application <i data-lucide="send" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
@@ -429,200 +384,84 @@
         </div>
     </section>
 
-    <!-- Global Footer -->
-    <footer
-        class="py-32 bg-slate-950 text-white/20 text-sm font-black tracking-[0.8em] text-center uppercase border-t border-white/5" id="contact">
-        Al Azhar Group of Institutions • Legacy of Leadership
+    <!-- ═══ FOOTER STRIP ═══ -->
+    <footer class="py-14 px-6" style="background:var(--az-maroon-deep);" id="contact">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+            <div>
+                <div class="font-az-display text-white font-bold text-lg mb-1">Al Azhar Group of Institutions</div>
+                <div class="text-[#C9A6B8] text-sm">Thodupuzha, Idukki, Kerala</div>
+            </div>
+            <div class="text-[#C9A6B8] text-sm">14 institutions &nbsp;|&nbsp; Engineering &middot; Medicine &middot; Arts &middot; Sciences</div>
+        </div>
     </footer>
 </div>
 
 <style>
-    :root {
-        --azhar-amber: #311B1B;
-        --azhar-gold: #E5A425;
-    }
-
-    ::-webkit-scrollbar-thumb {
-        background: var(--azhar-amber);
-    }
-
-    .azhar-step {
-        width: 4rem;
-        height: 4rem;
-        aspect-ratio: 1;
-        border-radius: 2rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 900;
-        font-size: 1.5rem;
-        position: relative;
-        transition: all 0.8s cubic-bezier(0.19, 1, 0.22, 1);
-        background: #f1f5f9;
-        color: #ccd6e0;
-        cursor: pointer;
-        z-index: 20;
-    }
-
-    @media (min-width: 768px) {
-        .azhar-step {
-            width: 5.5rem;
-            height: 5.5rem;
-            font-size: 2rem;
-            border-radius: 2.5rem;
-        }
-    }
-
-    .azhar-step.active {
-        background: var(--azhar-amber) !important;
-        color: white !important;
-        /* P3 fix: same root cause as the identical stepper component found
-           on Nirmala/MES/Al Shifa - the rotate() reads as a rendering
-           glitch, and scaling this element also scales its child label's
-           bottom offset, risking clipping against this card's
-           overflow-hidden. Dropped the rotation and reduced the scale. */
-        transform: scale(1.15);
-        box-shadow: 0 30px 60px -15px rgba(0, 100, 0, 0.4);
-    }
-
-    .azhar-step.completed {
-        background: #E5A425 !important;
-        color: white !important;
-        transform: scale(0.9);
-    }
-
-    .azhar-label {
-        position: absolute;
-        bottom: -3.5rem;
-        left: 50%;
-        transform: translateX(-50%);
-        font-size: 11px;
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: 0.4em;
-        color: #94a3b8;
-        white-space: nowrap;
-        opacity: 0.4;
-        transition: all 0.5s;
-    }
-
-    .azhar-step.active .azhar-label {
-        color: var(--azhar-amber);
-        opacity: 1;
-        transform: translate(-50%, -10px);
-    }
-
-    .azhar-line {
-        height: 8px;
-        flex: 1;
-        background: #f1f5f9;
-        border-radius: 999px;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .azhar-line::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: var(--azhar-amber);
-        transform: translateX(-100%);
-        transition: transform 1.2s ease-in-out;
-    }
-
-    .azhar-line.active::after {
-        transform: translateX(0);
-    }
-
+    .az-field { display:flex; flex-direction:column; gap:.5rem; }
     .field-label {
         display: block;
         font-size: 11px;
-        font-weight: 900;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.4em;
-        color: var(--azhar-amber);
-        margin-left: 1rem;
-        margin-bottom: 0.5rem;
+        letter-spacing: 0.12em;
+        color: #8a6b76;
+        margin-left: .15rem;
+        margin-bottom: .1rem;
     }
 
-    input,
-    select,
-    textarea {
-        background: #f8fafc;
-        border: 4px solid #f1f5f9;
-        border-radius: 2rem;
-        padding: 1.75rem 2rem;
-        font-weight: 800;
-        font-size: 1.1rem;
-        transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    #alazhar-form input, #alazhar-form select, #alazhar-form textarea {
+        background: #faf7f5;
+        border: 2px solid #ecE3e7;
+        border-radius: 0.9rem;
+        padding: 0.95rem 1.25rem;
+        font-weight: 500;
+        font-size: 0.95rem;
         width: 100%;
         outline: none;
+        transition: all .25s ease;
+        font-family: 'Work Sans', sans-serif;
     }
-
-    input:focus,
-    select:focus,
-    textarea:focus {
+    #alazhar-form input:focus, #alazhar-form select:focus, #alazhar-form textarea:focus {
+        border-color: var(--az-maroon);
         background: white;
-        border-color: var(--azhar-amber);
-        transform: translateY(-6px) scale(1.01);
-        box-shadow: 0 25px 50px -12px rgba(0, 100, 0, 0.15);
+        box-shadow: 0 8px 24px -8px rgba(91,31,59,0.2);
     }
+    #alazhar-form textarea { min-height: 110px; }
 
-    textarea {
-        min-height: 180px;
+    .az-course-card {
+        position:relative; background:#fff; border:1px solid #ece3e7; border-radius:0.85rem;
+        overflow:hidden; transition:box-shadow .3s, transform .3s;
+        box-shadow: inset 6px 0 0 -2px var(--az-maroon);
     }
+    .az-course-card:hover { transform:translateY(-3px); box-shadow: inset 6px 0 0 -2px var(--az-maroon), 0 26px 54px -26px rgba(91,31,59,0.26); }
+    .az-course-icon { width:2.75rem; height:2.75rem; border-radius:0.85rem; display:flex; align-items:center; justify-content:center; margin-bottom:1rem; background:rgba(91,31,59,0.08); color:var(--az-maroon); }
 
-    .back-link {
-        font-size: 12px;
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: 0.5em;
-        color: #94a3b8;
-        display: flex;
-        align-items: center;
-        gap: 1.5rem;
-        transition: all 0.4s;
+    .azhar-step {
+        position: relative; display:flex; align-items:center; justify-content:center;
+        width: 3.25rem; height: 3.25rem; border-radius: 1rem;
+        background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5);
+        font-weight: 700; font-size: 1.1rem; font-family:'Bricolage Grotesque',sans-serif;
+        transition: all .45s cubic-bezier(.34,1.56,.64,1);
+        flex-shrink: 0; z-index: 2;
     }
+    @media(min-width:768px){ .azhar-step{ width:4rem; height:4rem; font-size:1.3rem; } }
+    .azhar-step.active { background:white; color:var(--az-maroon); transform:scale(1.12); box-shadow:0 12px 30px -8px rgba(0,0,0,.35); }
+    .azhar-step.completed { background:var(--az-gold); color:var(--az-maroon-deep); }
+    .azhar-label { position:absolute; bottom:-1.9rem; left:50%; transform:translateX(-50%); font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.2em; color:rgba(255,255,255,0.4); white-space:nowrap; font-family:'Work Sans',sans-serif; }
+    .azhar-step.active .azhar-label { color:#E5A425; }
+    @media(max-width:640px){ .azhar-label{ display:none; } }
+    .azhar-line { flex:1; height:4px; background:rgba(255,255,255,0.12); border-radius:999px; position:relative; overflow:hidden; margin: 0 .5rem; }
+    .azhar-line::after { content:''; position:absolute; inset:0; background:var(--az-gold); transform:translateX(-100%); transition:transform .7s ease; }
+    .azhar-line.active::after { transform:translateX(0); }
 
-    .back-link:hover {
-        color: var(--azhar-amber);
-        transform: translateX(-10px);
-    }
+    .az-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:.65rem; background:var(--az-maroon); color:white; font-weight:700; padding:1.1rem 2.4rem; border-radius:1rem; font-size:1rem; transition:all .25s; box-shadow:0 10px 24px -8px rgba(91,31,59,0.35); width:100%; }
+    @media(min-width:640px){ .az-btn-primary{ width:auto; } }
+    .az-btn-primary:hover { background:var(--az-maroon-deep); transform:translateY(-2px); }
+    .az-btn-back { display:inline-flex; align-items:center; gap:.5rem; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.15em; color:#94a3b8; transition:all .25s; }
+    .az-btn-back:hover { color:var(--az-maroon); transform:translateX(-4px); }
 
-    .azhar-upload-card {
-        padding: 3rem;
-        border: 4px dashed #e2e8f0;
-        border-radius: 4rem;
-        background: #f8fafc/50;
-        transition: all 0.6s;
-    }
-
-    .azhar-upload-card:hover {
-        border-color: var(--azhar-amber);
-        background: white;
-        transform: perspective(1000px) rotateX(2deg);
-        box-shadow: 0 40px 80px -20px rgba(0, 100, 0, 0.05);
-    }
-
-    .shadow-text {
-        text-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-    }
-
-    @media (max-width: 640px) {
-        .azhar-label {
-            display: none;
-        }
-
-        .azhar-line {
-            margin: 0 0.25rem;
-        }
-
-        .azhar-step {
-            width: 3.5rem;
-            height: 3.5rem;
-            font-size: 1.25rem;
-        }
-    }
+    .az-upload-card { padding:1.6rem; border:2px dashed #e6dde1; border-radius:1.4rem; background:#faf7f5; transition:all .3s; }
+    .az-upload-card:hover { border-color:var(--az-maroon); background:white; }
 </style>
 
 <script>
@@ -666,7 +505,7 @@
                     .then(data => {
                         if (nextBtn) {
                             nextBtn.disabled = false;
-                            nextBtn.innerHTML = 'Location Details <i data-lucide="map" class="w-8 h-8 font-bold"></i>';
+                            nextBtn.innerHTML = 'Location details <i data-lucide="map" class="w-5 h-5"></i>';
                             if (typeof lucide !== 'undefined') lucide.createIcons();
                         }
                         if (data.exists) {
@@ -676,9 +515,8 @@
                                 alertDiv.id = 'duplicate-alert';
                                 currentStepEl.insertBefore(alertDiv, currentStepEl.firstChild);
                             }
-                            alertDiv.className = 'p-6 rounded-[20px] bg-rose-50 text-rose-900 border-rose-200 border-4 mb-10 font-bold flex items-center gap-4 animate-in zoom-in duration-300 relative';
-                            // Note: SVGs for alert added for styling consistency
-                            alertDiv.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 shrink-0 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div class="flex-1">${data.message}</div>`;
+                            alertDiv.className = 'p-5 rounded-xl bg-rose-50 text-rose-900 border-rose-200 border-2 mb-8 font-semibold flex items-center gap-4';
+                            alertDiv.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 shrink-0 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div class="flex-1">${data.message}</div>`;
                             document.getElementById('apply').scrollIntoView({ behavior: 'smooth' });
                             return;
                         }
@@ -689,7 +527,7 @@
                     .catch(() => {
                         if (nextBtn) {
                             nextBtn.disabled = false;
-                            nextBtn.innerHTML = 'Geometric Location <i data-lucide="map" class="w-8 h-8 font-bold"></i>';
+                            nextBtn.innerHTML = 'Location details <i data-lucide="map" class="w-5 h-5"></i>';
                             if (typeof lucide !== 'undefined') lucide.createIcons();
                         }
                         executeStepTransition(step);
@@ -702,26 +540,13 @@
     }
 
     function executeStepTransition(step) {
-
-        // Hide all contents
-        document.querySelectorAll('.step-content').forEach(el => {
-            el.classList.add('hidden');
-            el.classList.remove('animate-in');
-        });
-
-        // Show target step with animation
-        const target = document.getElementById('step-' + step);
-        target.classList.remove('hidden');
-        setTimeout(() => target.classList.add('animate-in'), 10);
-
-        // Dynamic Indicator Logic
+        document.querySelectorAll('.step-content').forEach(el => el.classList.add('hidden'));
+        document.getElementById('step-' + step).classList.remove('hidden');
         [1, 2, 3, 4].forEach(s => {
             const badge = document.getElementById('step-' + s + '-btn');
             const link = document.getElementById('connector-' + s);
-
             badge.classList.remove('active', 'completed');
             if (link) link.classList.remove('active');
-
             if (s < step) {
                 badge.classList.add('completed');
                 if (link) link.classList.add('active');
@@ -729,14 +554,11 @@
                 badge.classList.add('active');
             }
         });
-
-        // Smooth navigation to anchor
         document.getElementById('apply').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // Auto-initialize Lucide for dynamic reveals
     document.addEventListener('DOMContentLoaded', () => {
-        lucide.createIcons();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
     });
 </script>
 

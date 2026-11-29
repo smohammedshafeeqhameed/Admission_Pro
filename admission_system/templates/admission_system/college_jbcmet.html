@@ -7,18 +7,19 @@
 {% endblock %}
 
 {% block content %}
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
     :root {
         --jbc-navy: #051d4d;
         --jbc-blue: #2b4ba1;
         --jbc-dark: #05101c;
         --jbc-accent: #2b4ba1;
+        --jbc-orange: #FF6B35;
     }
 
-    * {
-        font-family: 'Poppins', sans-serif !important;
-    }
+    #jbcmet-wrap { font-family: 'Inter', sans-serif; }
+    #jbcmet-wrap h1, #jbcmet-wrap h2, #jbcmet-wrap h3, #jbcmet-wrap h4,
+    #jbcmet-wrap .jbc-display { font-family: 'Poppins', sans-serif; }
 
     .jbc-gradient {
         background: linear-gradient(135deg, var(--jbc-navy) 0%, #102e4d 100%);
@@ -61,52 +62,50 @@
     });
 </script>
 
-<div class="bg-white dark:bg-slate-950 font-sans selection:bg-[#2b4ba1] selection:text-white">
+<div class="bg-white dark:bg-slate-950 font-sans selection:bg-[#2b4ba1] selection:text-white" id="jbcmet-wrap">
 
     <!-- ═══ HERO ═══ -->
     <section class="relative min-h-screen flex flex-col justify-between overflow-hidden pt-24" id="about">
-        <!-- Layered background -->
+        <!-- Layered background: a circuit-and-gear motif in place of a
+             stock photo, reflecting the engineering/technologist identity
+             rather than a generic campus photo -->
         <div class="absolute inset-0 bg-[#051d4d]">
-            <div class="absolute inset-0 bg-cover bg-center opacity-30"
-                style="background-image:url('https://images.unsplash.com/photo-1581092795360-fd1ca04f0952?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80')">
-            </div>
-            <!-- Gradient over image -->
-            <div class="absolute inset-0 bg-gradient-to-br from-[#051d4d] via-[#051d4d]/90 to-[#05101c]"></div>
+            <svg class="absolute inset-0 w-full h-full opacity-[0.07]" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+                <g fill="none" stroke="#fff" stroke-width="2">
+                    <circle cx="650" cy="150" r="70"/>
+                    <circle cx="650" cy="150" r="30"/>
+                    <path d="M650 50 L650 80 M650 220 L650 250 M550 150 L580 150 M720 150 L750 150"/>
+                    <circle cx="120" cy="620" r="90" stroke-dasharray="6 10"/>
+                    <path d="M60 180 L250 180 L250 320 L420 320" stroke-dasharray="2 10"/>
+                    <path d="M780 500 L600 500 L600 650 L480 650" stroke-dasharray="2 10"/>
+                </g>
+            </svg>
+            <!-- Gradient over illustration -->
+            <div class="absolute inset-0 bg-gradient-to-br from-[#051d4d] via-[#051d4d]/95 to-[#05101c]"></div>
             <!-- Accent glows -->
             <div class="absolute top-0 right-0 w-[40rem] h-[40rem] bg-[#2b4ba1]/10 rounded-full blur-[120px]"></div>
             <div class="absolute bottom-0 left-0 w-[30rem] h-[30rem] bg-[#2b4ba1]/5 rounded-full blur-[80px]"></div>
-            <!-- Grid texture -->
-            <div class="absolute inset-0 opacity-[0.03]"
-                style="background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:60px 60px">
-            </div>
         </div>
 
         <div class="relative z-10 text-center px-4 md:px-8 max-w-7xl mx-auto flex-1 flex flex-col justify-center py-12">
             <!-- KTU / AICTE badge -->
-            <div class="inline-flex flex-wrap justify-center gap-3 mb-14 animate-in fade-in zoom-in duration-1000">
+            <div class="inline-flex flex-wrap justify-center gap-3 mb-14">
                 <span
-                    class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 text-white text-[9px] md:text-[10px] font-black uppercase tracking-[0.35em]">
-                    <i data-lucide="award" class="w-3.5 h-3.5 text-[#2b4ba1]"></i> KTU Affiliated
+                    class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 text-white text-xs font-bold">
+                    <i data-lucide="award" class="w-3.5 h-3.5 text-[#2b4ba1]"></i> KTU affiliated
                 </span>
                 <span
-                    class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 text-white text-[9px] md:text-[10px] font-black uppercase tracking-[0.35em]">
-                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#2b4ba1]"></i> APPROVED BY AICTE
+                    class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 text-white text-xs font-bold">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#2b4ba1]"></i> AICTE approved
                 </span>
-                {% comment %} P3 fix: this badge's text/border used the same brand blue
-                   (#2b4ba1) as its own background tint, over a dark blue
-                   hero - unlike the two sibling badges above (white text on
-                   a neutral white/10 background), it had almost no contrast
-                   against the backdrop. Switched the text to white, matching
-                   the sibling badges, while keeping the blue accent on the
-                   icon and border for distinction. {% endcomment %}
                 <span
-                    class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#2b4ba1]/20 backdrop-blur-xl border border-[#2b4ba1]/40 text-white text-[9px] md:text-[10px] font-black uppercase tracking-[0.35em] animate-pulse">
-                    <i data-lucide="zap" class="w-3.5 h-3.5 fill-[#2b4ba1]"></i> Admissions Open 2026
+                    class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#2b4ba1]/20 backdrop-blur-xl border border-[#2b4ba1]/40 text-white text-xs font-bold">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#2b4ba1]"></i> Admissions open 2026
                 </span>
             </div>
 
             <!-- College Logo -->
-            <div class="mb-8 mx-auto w-28 h-28 sm:w-40 sm:h-40 rounded-full border-4 border-white/20 shadow-2xl overflow-hidden bg-white flex items-center justify-center animate-in zoom-in duration-700 transform hover:-translate-y-2 transition-transform p-4">
+            <div class="mb-8 mx-auto w-28 h-28 sm:w-36 sm:h-36 rounded-full border-4 border-white/20 shadow-2xl overflow-hidden bg-white flex items-center justify-center p-4">
                 {% if college.logo_url %}
                 <img src="{{ college.logo_url }}" alt="{{ college.name }} Logo" class="w-full h-full object-contain">
                 {% else %}
@@ -115,28 +114,26 @@
             </div>
 
             <!-- Headline -->
-            <h1 class="text-white font-black tracking-tighter leading-[0.88] mb-10 animate-in slide-in-from-bottom-16 duration-700"
-                style="font-size:clamp(3rem,9vw,8rem)">
-                Jai Bharath<br />
-                <span class="text-[#2b4ba1]">Group of Institutions</span>
+            <h1 class="jbc-display text-white font-black tracking-tight leading-[1.02] mb-8"
+                style="font-size:clamp(2.6rem,6vw,5rem)">
+                Jai Bharath Group of Institutions
             </h1>
 
-            <p class="text-blue-100/70 font-semibold leading-relaxed mb-16 mx-auto animate-in fade-in slide-in-from-bottom-10 duration-1000"
-                style="max-width:50rem;font-size:clamp(1rem,2.2vw,1.375rem)">
-                Vengola, Perumbavoor, Ernakulam · Est. 2009 · Shaping engineers, managers, and technologists for a
-                dynamic world.
+            <p class="text-blue-100/70 font-medium leading-relaxed mb-14 mx-auto"
+                style="max-width:44rem;font-size:clamp(1rem,1.8vw,1.25rem)">
+                Vengola, Perumbavoor, Ernakulam &middot; est. 2009 &middot; shaping engineers, managers and
+                technologists for a dynamic world.
             </p>
 
             <!-- CTAs -->
-            <div
-                class="flex flex-col sm:flex-row gap-5 justify-center items-center animate-in fade-in slide-in-from-bottom-12 duration-1000">
+            <div class="flex flex-col sm:flex-row gap-5 justify-center items-center">
                 <a href="#apply"
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-[#2b4ba1] text-white font-extrabold py-6 px-14 rounded-[1.75rem] text-xl hover:bg-[#1e3a8a] hover:shadow-[0_20px_60px_-10px_rgba(43,75,161,0.6)] transition-all hover:-translate-y-2 active:scale-95">
-                    APPLY NOW <i data-lucide="arrow-right" class="w-6 h-6"></i>
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-[#2b4ba1] text-white font-bold py-5 px-11 rounded-2xl text-base hover:bg-[#1e3a8a] hover:shadow-[0_20px_60px_-10px_rgba(43,75,161,0.6)] transition-all hover:-translate-y-1 active:scale-95">
+                    Apply now <i data-lucide="arrow-right" class="w-5 h-5"></i>
                 </a>
                 <a href="#courses"
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-white/10 backdrop-blur-xl text-white border border-white/25 font-bold py-6 px-14 rounded-[1.75rem] text-xl hover:bg-white/20 transition-all">
-                    VIEW PROGRAMS <i data-lucide="layers" class="w-6 h-6"></i>
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-white/10 backdrop-blur-xl text-white border border-white/25 font-semibold py-5 px-10 rounded-2xl text-base hover:bg-white/20 transition-all">
+                    View programmes <i data-lucide="layers" class="w-5 h-5"></i>
                 </a>
             </div>
         </div>
@@ -146,24 +143,24 @@
             <div
                 class="max-w-5xl mx-auto grid grid-cols-4 bg-white/10 backdrop-blur-xl rounded-[2rem] border border-white/15 text-center text-white py-7 overflow-hidden">
                 <div class="px-4 border-r border-white/10">
-                    <div class="font-black text-[#2b4ba1]" style="font-size:clamp(1.75rem,4vw,2.75rem)">9</div>
-                    <div class="text-[9px] md:text-xs font-bold uppercase tracking-widest opacity-50 mt-1">
-                        B.Tech<br />Branches</div>
+                    <div class="jbc-display font-black text-[#2b4ba1]" style="font-size:clamp(1.75rem,4vw,2.75rem)">9</div>
+                    <div class="text-[10px] md:text-xs font-semibold opacity-60 mt-1">
+                        B.Tech<br />branches</div>
                 </div>
                 <div class="px-4 border-r border-white/10">
-                    <div class="font-black text-[#2b4ba1]" style="font-size:clamp(1.75rem,4vw,2.75rem)">6</div>
-                    <div class="text-[9px] md:text-xs font-bold uppercase tracking-widest opacity-50 mt-1">
-                        Diploma<br />Courses</div>
+                    <div class="jbc-display font-black text-[#2b4ba1]" style="font-size:clamp(1.75rem,4vw,2.75rem)">6</div>
+                    <div class="text-[10px] md:text-xs font-semibold opacity-60 mt-1">
+                        Diploma<br />courses</div>
                 </div>
                 <div class="px-4 border-r border-white/10">
-                    <div class="font-black text-[#2b4ba1]" style="font-size:clamp(1.75rem,4vw,2.75rem)">4</div>
-                    <div class="text-[9px] md:text-xs font-bold uppercase tracking-widest opacity-50 mt-1">PG/UG
-                        Mgmt<br />Programs</div>
+                    <div class="jbc-display font-black text-[#2b4ba1]" style="font-size:clamp(1.75rem,4vw,2.75rem)">4</div>
+                    <div class="text-[10px] md:text-xs font-semibold opacity-60 mt-1">PG/UG
+                        mgmt<br />programs</div>
                 </div>
                 <div class="px-4">
-                    <div class="font-black text-[#2b4ba1]" style="font-size:clamp(1.75rem,4vw,2.75rem)">15+</div>
-                    <div class="text-[9px] md:text-xs font-bold uppercase tracking-widest opacity-50 mt-1">Years
-                        of<br />Excellence</div>
+                    <div class="jbc-display font-black text-[#2b4ba1]" style="font-size:clamp(1.75rem,4vw,2.75rem)">15+</div>
+                    <div class="text-[10px] md:text-xs font-semibold opacity-60 mt-1">Years
+                        of<br />excellence</div>
                 </div>
             </div>
         </div>
@@ -173,19 +170,17 @@
     <section class="pt-48 pb-40 px-6 md:px-16 lg:px-28" id="courses">
         <div class="max-w-7xl mx-auto">
             <!-- Section header -->
-            <div class="text-center mb-24">
-                <span class="text-[#2b4ba1] font-black tracking-[0.5em] uppercase text-xs block mb-5">Academic
-                    Catalogue</span>
-                <h2 class="font-black text-slate-900 dark:text-white tracking-tighter leading-none"
-                    style="font-size:clamp(2.5rem,7vw,6rem)">
-                    Programs We <span class="text-[#2b4ba1]">Offer</span>
+            <div class="text-center mb-20">
+                <h2 class="jbc-display font-black text-slate-900 dark:text-white tracking-tight leading-none"
+                    style="font-size:clamp(2.2rem,5vw,4rem)">
+                    Programmes we offer
                 </h2>
             </div>
 
             <!-- Category Tabs -->
             <div class="flex flex-wrap justify-center gap-3 mb-16">
-                <button onclick="filterCat('all')" id="tab-all" class="jbc-tab active">All Programs</button>
-                <button onclick="filterCat('btech')" id="tab-btech" class="jbc-tab">B.Tech Engineering</button>
+                <button onclick="filterCat('all')" id="tab-all" class="jbc-tab active">All programs</button>
+                <button onclick="filterCat('btech')" id="tab-btech" class="jbc-tab">B.Tech engineering</button>
                 <button onclick="filterCat('diploma')" id="tab-diploma" class="jbc-tab">Diploma</button>
                 <button onclick="filterCat('mgmt')" id="tab-mgmt" class="jbc-tab">Management</button>
             </div>
@@ -224,14 +219,12 @@
         <div class="max-w-5xl mx-auto">
             <!-- Header -->
             <div class="text-center mb-20">
-                <span class="text-[#2b4ba1] font-black tracking-[0.5em] uppercase text-xs block mb-5">Online Admission
-                    Portal</span>
-                <h2 class="font-black text-slate-900 dark:text-white tracking-tighter leading-none mb-6"
-                    style="font-size:clamp(2.5rem,7vw,6rem)">
-                    Start Your<br /><span class="text-[#2b4ba1]">Application</span>
+                <h2 class="jbc-display font-black text-slate-900 dark:text-white tracking-tight leading-none mb-6"
+                    style="font-size:clamp(2.2rem,5vw,4rem)">
+                    Start your application
                 </h2>
-                <p class="text-slate-500 font-semibold text-lg max-w-2xl mx-auto">
-                    Complete all four steps to submit your application for JBCMET.
+                <p class="text-slate-500 font-medium text-lg max-w-2xl mx-auto">
+                    Four short steps &mdash; your details, address, family information and documents.
                 </p>
             </div>
 
@@ -259,7 +252,7 @@
                     {% if messages %}
                     <div class="space-y-4 mb-12" id="form-messages">
                         {% for message in messages %}
-                        <div class="p-5 rounded-2xl border-2 flex items-center gap-4 font-bold text-base animate-in zoom-in
+                        <div class="p-5 rounded-2xl border-2 flex items-center gap-4 font-bold text-base
                             {% if message.tags == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-800
                             {% else %}bg-red-50 border-red-200 text-red-800{% endif %}">
                             <i data-lucide="{% if message.tags == 'success' %}check-circle{% else %}alert-circle{% endif %}"
@@ -274,23 +267,23 @@
                     <div id="step-1" class="step-content space-y-8">
                         <div class="grid md:grid-cols-2 gap-7">
                             <div class="jbc-field">
-                                <label class="jbc-label">Program of Choice</label>
+                                <label class="jbc-label">Programme</label>
                                 {{ form.course }}
                             </div>
                             <div class="jbc-field">
-                                <label class="jbc-label">Add-on / Elective</label>
+                                <label class="jbc-label">Specialization (add-on)</label>
                                 {{ form.addon_course }}
                             </div>
                             <div class="md:col-span-2 jbc-field">
-                                <label class="jbc-label">Reference Source</label>
+                                <label class="jbc-label">Reference source</label>
                                 {{ form.source }}
                             </div>
                             <div class="md:col-span-2 jbc-field">
-                                <label class="jbc-label">Full Name (as on Certificate)</label>
+                                <label class="jbc-label">Full name (as per certificates)</label>
                                 {{ form.name }}
                             </div>
                             <div class="jbc-field">
-                                <label class="jbc-label">Date of Birth</label>
+                                <label class="jbc-label">Date of birth</label>
                                 {{ form.dob }}
                             </div>
                             <div class="jbc-field">
@@ -298,19 +291,19 @@
                                 {{ form.gender }}
                             </div>
                             <div class="jbc-field">
-                                <label class="jbc-label">Aadhaar Number</label>
+                                <label class="jbc-label">Aadhaar number</label>
                                 {{ form.aadhar_number }}
                             </div>
                             <div class="jbc-field">
-                                <label class="jbc-label">Mobile Number</label>
+                                <label class="jbc-label">Mobile number</label>
                                 {{ form.phone }}
                             </div>
                             <div class="jbc-field">
-                                <label class="jbc-label">Email Address</label>
+                                <label class="jbc-label">Email address</label>
                                 {{ form.email }}
                             </div>
                             <div class="jbc-field">
-                                <label class="jbc-label">Blood Group</label>
+                                <label class="jbc-label">Blood group</label>
                                 {{ form.blood_group }}
                             </div>
                             <div class="jbc-field">
@@ -320,7 +313,7 @@
                         </div>
                         <div class="flex justify-end pt-6">
                             <button type="button" onclick="goToStep(2)" class="jbc-btn-primary">
-                                Location Details <i data-lucide="map-pin" class="w-5 h-5"></i>
+                                Location details <i data-lucide="map-pin" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
@@ -329,11 +322,11 @@
                     <div id="step-2" class="step-content hidden space-y-8">
                         <div class="space-y-7">
                             <div class="jbc-field">
-                                <label class="jbc-label">Permanent Address</label>
+                                <label class="jbc-label">Permanent address</label>
                                 {{ form.permanent_address }}
                             </div>
                             <div class="jbc-field">
-                                <label class="jbc-label">Correspondence Address</label>
+                                <label class="jbc-label">Correspondence address</label>
                                 {{ form.correspondence_address }}
                             </div>
                             <div class="grid md:grid-cols-2 gap-7">
@@ -342,7 +335,7 @@
                                     {{ form.state }}
                                 </div>
                                 <div class="jbc-field">
-                                    <label class="jbc-label">City / Town</label>
+                                    <label class="jbc-label">City / town</label>
                                     {{ form.city }}
                                 </div>
                             </div>
@@ -352,7 +345,7 @@
                                 <i data-lucide="arrow-left" class="w-5 h-5"></i> Back
                             </button>
                             <button type="button" onclick="goToStep(3)" class="jbc-btn-primary">
-                                Family Details <i data-lucide="users" class="w-5 h-5"></i>
+                                Family details <i data-lucide="users" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
@@ -398,7 +391,7 @@
                                 <i data-lucide="arrow-left" class="w-5 h-5"></i> Back
                             </button>
                             <button type="button" onclick="goToStep(4)" class="jbc-btn-primary">
-                                Upload Documents <i data-lucide="paperclip" class="w-5 h-5"></i>
+                                Upload documents <i data-lucide="paperclip" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
@@ -472,15 +465,12 @@
                             </div>
                             <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-8">
                                 <div>
-                                    <h4 class="text-white font-black text-2xl mb-2">Registration Fee</h4>
+                                    <h4 class="text-white font-black text-2xl mb-2">Registration fee</h4>
                                     <p class="text-blue-200/60 font-semibold">Non-refundable · Payable via Google Pay / UPI QR</p>
                                 </div>
                                 <div class="text-center shrink-0">
-                                    <div class="text-[#FF6B35] font-black tracking-tighter"
-                                        style="font-size:3.5rem;line-height:1">₹1,500</div>
-                                    <div
-                                        class="text-blue-300/50 text-[10px] font-black uppercase tracking-widest mt-1 animate-pulse">
-                                        Gateway Active</div>
+                                    <div class="jbc-display text-[#FF6B35] font-black tracking-tight"
+                                        style="font-size:3.2rem;line-height:1">&#8377;1,500</div>
                                 </div>
                             </div>
                         </div>
@@ -493,14 +483,18 @@
                                 bg-[#FF6B35] text-white font-black py-5 px-14 rounded-[1.75rem] text-xl
                                 hover:bg-[#e55a26] hover:shadow-[0_15px_40px_-10px_rgba(255,107,53,0.6)]
                                 transition-all hover:-translate-y-1 active:scale-95">
-                                Submit Application <i data-lucide="send" class="w-6 h-6"></i>
+                                Submit application <i data-lucide="send" class="w-6 h-6"></i>
                             </button>
                         </div>
                     </div>
 
                 </form>
-             <!-- ═══ FOOTER (Official JBC Theme) ═══ -->
-    <footer class="bg-[#05101c] text-white pt-24 border-t-4 border-[#2b4ba1]" id="contact">
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ GROUP FOOTER STRIP ═══ -->
+    <div class="bg-[#05101c] text-white pt-20" id="contact">
         <div class="max-w-7xl mx-auto px-6 md:px-16 lg:px-28">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
                 <!-- Brand Info -->
@@ -513,11 +507,6 @@
                     <p class="text-slate-400 text-sm leading-relaxed font-medium">
                         Jai Bharath Group of Institutions is a premier educational destination in Kerala, committed to excellence in professional education since 2009.
                     </p>
-                    <div class="flex gap-4">
-                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-[#2b4ba1] transition-all"><i data-lucide="facebook" class="w-5 h-5"></i></a>
-                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-[#2b4ba1] transition-all"><i data-lucide="instagram" class="w-5 h-5"></i></a>
-                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-[#2b4ba1] transition-all"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
-                    </div>
                 </div>
 
                 <!-- Quick Links -->
@@ -559,16 +548,7 @@
                 </div>
             </div>
         </div>
-        
-        <!-- Copyright Bar -->
-        <div class="bg-[#2b4ba1] py-6 px-4 text-center">
-            <p class="text-white text-[10px] font-black uppercase tracking-[0.4em]">
-                © 2026 Jai Bharath Group of Institutions • Designed for Excellence
-            </p>
-        </div>
-    </footer>
-
-
+    </div>
 
 </div>
 
@@ -675,12 +655,12 @@
     }
 
     .jbc-label {
-        font-size: 10px;
-        font-weight: 900;
+        font-size: 11px;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: .35em;
-        color: var(--jbc-blue);
-        padding-left: .5rem;
+        letter-spacing: .1em;
+        color: #64748b;
+        padding-left: .15rem;
     }
 
     input,
@@ -713,10 +693,9 @@
     .jbc-btn-primary {
         background: var(--jbc-blue);
         color: white;
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: .2em;
-        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: normal;
+        font-size: 15px;
         padding: 1.25rem 2.5rem;
         border-radius: 1.25rem;
         display: inline-flex;
@@ -736,10 +715,10 @@
         display: inline-flex;
         align-items: center;
         gap: .4rem;
-        font-size: 11px;
-        font-weight: 900;
+        font-size: 12px;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: .4em;
+        letter-spacing: .12em;
         color: #94a3b8;
         transition: all .3s;
     }
@@ -767,7 +746,7 @@
 
     /* ── Category tabs ── */
     .jbc-tab {
-        font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:.3em;
+        font-size:12px; font-weight:700; text-transform:none; letter-spacing:normal;
         padding:.65rem 1.5rem; border-radius:1rem;
         background:#f1f5f9; color:#94a3b8; border:2px solid transparent;
         transition:all .3s; cursor:pointer;
@@ -838,7 +817,7 @@
                     .then(data => {
                         if (nextBtn) {
                             nextBtn.disabled = false;
-                            nextBtn.innerHTML = 'Location Details <i data-lucide="map-pin" class="w-5 h-5"></i>';
+                            nextBtn.innerHTML = 'Location details <i data-lucide="map-pin" class="w-5 h-5"></i>';
                             if (typeof lucide !== 'undefined') lucide.createIcons();
                         }
                         if (data.exists) {
@@ -848,7 +827,7 @@
                                 alertDiv.id = 'duplicate-alert';
                                 currentStepEl.insertBefore(alertDiv, currentStepEl.firstChild);
                             }
-                            alertDiv.className = 'p-5 rounded-2xl bg-red-50 text-red-800 border-red-200 border-2 mb-8 font-bold flex items-center gap-4 animate-in zoom-in duration-300 relative';
+                            alertDiv.className = 'p-5 rounded-2xl bg-red-50 text-red-800 border-red-200 border-2 mb-8 font-bold flex items-center gap-4 relative';
                             alertDiv.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div class="flex-1">${data.message}</div>`;
                             document.getElementById('apply').scrollIntoView({ behavior: 'smooth' });
                             return;
@@ -860,7 +839,7 @@
                     .catch(() => {
                         if (nextBtn) {
                             nextBtn.disabled = false;
-                            nextBtn.innerHTML = 'Location Details <i data-lucide="map-pin" class="w-5 h-5"></i>';
+                            nextBtn.innerHTML = 'Location details <i data-lucide="map-pin" class="w-5 h-5"></i>';
                             if (typeof lucide !== 'undefined') lucide.createIcons();
                         }
                         executeStepTransition(step);

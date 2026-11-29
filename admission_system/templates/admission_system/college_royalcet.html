@@ -253,19 +253,19 @@
                                 {{ form.course }}
                             </div>
                             <div class="rc-field">
-                                <label class="rc-label-text">Specialization (Add-on)</label>
+                                <label class="rc-label-text">Specialization (add-on)</label>
                                 {{ form.addon_course }}
                             </div>
                             <div class="md:col-span-2 rc-field">
-                                <label class="rc-label-text">Reference Source</label>
+                                <label class="rc-label-text">How did you hear about us?</label>
                                 {{ form.source }}
                             </div>
                             <div class="md:col-span-2 rc-field">
-                                <label class="rc-label-text">Full Name (as per certificates)</label>
+                                <label class="rc-label-text">Full name (as per certificates)</label>
                                 {{ form.name }}
                             </div>
                             <div class="rc-field">
-                                <label class="rc-label-text">Date of Birth</label>
+                                <label class="rc-label-text">Date of birth</label>
                                 {{ form.dob }}
                             </div>
                             <div class="rc-field">
@@ -273,19 +273,19 @@
                                 {{ form.gender }}
                             </div>
                             <div class="rc-field">
-                                <label class="rc-label-text">Aadhaar Number</label>
+                                <label class="rc-label-text">Aadhaar number</label>
                                 {{ form.aadhar_number }}
                             </div>
                             <div class="rc-field">
-                                <label class="rc-label-text">Mobile Number</label>
+                                <label class="rc-label-text">Mobile number</label>
                                 {{ form.phone }}
                             </div>
                             <div class="rc-field">
-                                <label class="rc-label-text">Email Address</label>
+                                <label class="rc-label-text">Email address</label>
                                 {{ form.email }}
                             </div>
                             <div class="rc-field">
-                                <label class="rc-label-text">Blood Group</label>
+                                <label class="rc-label-text">Blood group</label>
                                 {{ form.blood_group }}
                             </div>
                             <div class="rc-field">
@@ -295,7 +295,7 @@
                         </div>
                         <div class="flex justify-end pt-6">
                             <button type="button" onclick="goToStep(2)" class="rc-btn-primary">
-                                Location Details <i data-lucide="map-pin" class="w-5 h-5"></i>
+                                Location details <i data-lucide="map-pin" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
@@ -304,11 +304,11 @@
                     <div id="step-2" class="step-content hidden space-y-8">
                         <div class="space-y-7">
                             <div class="rc-field">
-                                <label class="rc-label-text">Permanent Address</label>
+                                <label class="rc-label-text">Permanent address</label>
                                 {{ form.permanent_address }}
                             </div>
                             <div class="rc-field">
-                                <label class="rc-label-text">Correspondence Address</label>
+                                <label class="rc-label-text">Correspondence address</label>
                                 {{ form.correspondence_address }}
                             </div>
                             <div class="grid md:grid-cols-2 gap-7">
@@ -317,7 +317,7 @@
                                     {{ form.state }}
                                 </div>
                                 <div class="rc-field">
-                                    <label class="rc-label-text">City / Town</label>
+                                    <label class="rc-label-text">City / town</label>
                                     {{ form.city }}
                                 </div>
                             </div>
@@ -327,7 +327,7 @@
                                 <i data-lucide="arrow-left" class="w-5 h-5"></i> Back
                             </button>
                             <button type="button" onclick="goToStep(3)" class="rc-btn-primary">
-                                Family Details <i data-lucide="users" class="w-5 h-5"></i>
+                                Family details <i data-lucide="users" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
@@ -336,7 +336,7 @@
                     <div id="step-3" class="step-content hidden space-y-8">
                         <div class="grid md:grid-cols-2 gap-8">
                             <div class="bg-slate-50 rounded-2xl p-7 space-y-5 border border-slate-100">
-                                <h4 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2" style="color:var(--rc-navy);">
+                                <h4 class="font-bold text-sm flex items-center gap-2" style="color:var(--rc-navy);">
                                     <i data-lucide="user" class="w-4 h-4"></i> Father's Details
                                 </h4>
                                 {{ form.father_name }}
@@ -344,7 +344,7 @@
                                 {{ form.father_occupation }}
                             </div>
                             <div class="bg-slate-50 rounded-2xl p-7 space-y-5 border border-slate-100">
-                                <h4 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2" style="color:var(--rc-navy);">
+                                <h4 class="font-bold text-sm flex items-center gap-2" style="color:var(--rc-navy);">
                                     <i data-lucide="user" class="w-4 h-4"></i> Mother's Details
                                 </h4>
                                 {{ form.mother_name }}
@@ -352,7 +352,7 @@
                                 {{ form.mother_occupation }}
                             </div>
                             <div class="md:col-span-2 rounded-2xl p-7 border-2 border-dashed space-y-5" style="background:rgba(47,167,92,0.05); border-color:rgba(47,167,92,0.3);">
-                                <h4 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2" style="color:var(--rc-green-deep);">
+                                <h4 class="font-bold text-sm flex items-center gap-2" style="color:var(--rc-green-deep);">
                                     <i data-lucide="shield" class="w-4 h-4"></i> Guardian & Emergency Contact
                                 </h4>
                                 <div class="grid md:grid-cols-3 gap-5">
@@ -367,7 +367,7 @@
                                 <i data-lucide="arrow-left" class="w-5 h-5"></i> Back
                             </button>
                             <button type="button" onclick="goToStep(4)" class="rc-btn-primary">
-                                Upload Documents <i data-lucide="paperclip" class="w-5 h-5"></i>
+                                Upload documents <i data-lucide="paperclip" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
@@ -380,7 +380,7 @@
                                     <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(47,167,92,0.12); color:var(--rc-green-deep);">
                                         <i data-lucide="user-square" class="w-5 h-5"></i>
                                     </div>
-                                    <span class="font-bold text-xs uppercase tracking-wider" style="color:var(--rc-green-deep);">Passport Size Photo</span>
+                                    <span class="font-bold text-xs" style="color:var(--rc-green-deep);">Passport size photo</span>
                                 </div>
                                 {{ form.photo }}
                                 <p class="text-[11px] font-medium text-slate-400 mt-3">JPEG/PNG only, max 2MB, passport-style portrait photo.</p>
@@ -390,7 +390,7 @@
                                     <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(28,42,74,0.08); color:var(--rc-navy);">
                                         <i data-lucide="file" class="w-5 h-5"></i>
                                     </div>
-                                    <span class="font-bold text-xs uppercase tracking-wider text-slate-500">10th Marksheet</span>
+                                    <span class="font-bold text-xs text-slate-500">10th marksheet</span>
                                 </div>
                                 {{ form.doc_10th }}
                             </div>
@@ -399,7 +399,7 @@
                                     <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(28,42,74,0.08); color:var(--rc-navy);">
                                         <i data-lucide="file" class="w-5 h-5"></i>
                                     </div>
-                                    <span class="font-bold text-xs uppercase tracking-wider text-slate-500">11th Marksheet</span>
+                                    <span class="font-bold text-xs text-slate-500">11th marksheet</span>
                                 </div>
                                 {{ form.doc_11th }}
                             </div>
@@ -408,7 +408,7 @@
                                     <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(28,42,74,0.08); color:var(--rc-navy);">
                                         <i data-lucide="file" class="w-5 h-5"></i>
                                     </div>
-                                    <span class="font-bold text-xs uppercase tracking-wider text-slate-500">12th Marksheet</span>
+                                    <span class="font-bold text-xs text-slate-500">12th marksheet</span>
                                 </div>
                                 {{ form.doc_12th }}
                             </div>
@@ -417,7 +417,7 @@
                                     <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(47,167,92,0.12); color:var(--rc-green-deep);">
                                         <i data-lucide="credit-card" class="w-5 h-5"></i>
                                     </div>
-                                    <span class="font-bold text-xs uppercase tracking-wider" style="color:var(--rc-green-deep);">Aadhaar Document</span>
+                                    <span class="font-bold text-xs" style="color:var(--rc-green-deep);">Aadhaar document</span>
                                 </div>
                                 {{ form.doc_aadhar }}
                             </div>
@@ -429,7 +429,7 @@
                                 style="background-image:linear-gradient(#ffffff 1px, transparent 1px), linear-gradient(90deg, #ffffff 1px, transparent 1px); background-size: 28px 28px;"></div>
                             <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
                                 <div>
-                                    <h4 class="text-white font-bold text-2xl mb-2" style="font-family:'Space Grotesk',sans-serif;">Registration Fee</h4>
+                                    <h4 class="text-white font-bold text-2xl mb-2" style="font-family:'Space Grotesk',sans-serif;">Registration fee</h4>
                                     <p class="text-slate-300/80">Non-refundable processing fee &middot; Payable via UPI / Bank Transfer on the next step</p>
                                 </div>
                                 <div class="text-center shrink-0">
@@ -445,7 +445,7 @@
                             <button type="submit" id="submit-btn" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-3
                                 text-white font-bold py-5 px-12 rounded-xl text-lg transition-all hover:-translate-y-0.5 active:scale-95"
                                 style="background:var(--rc-green); box-shadow:0 18px 36px -12px rgba(47,167,92,0.55);">
-                                Submit Application <i data-lucide="send" class="w-5 h-5"></i>
+                                Submit application <i data-lucide="send" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
@@ -456,15 +456,12 @@
     </section>
 
     <!-- ═══ FOOTER STRIP ═══ -->
-    <footer class="py-14 px-6" style="background:var(--rc-navy-deep);" id="contact">
+    <div class="py-14 px-6" style="background:var(--rc-navy-deep);" id="contact">
         <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
-            <div>
-                <div class="text-white font-bold text-lg mb-1" style="font-family:'Space Grotesk',sans-serif;">Royal College of Engineering &amp; Technology</div>
-                <div class="text-slate-400 text-sm">Chiramanangad P.O., Akkikavu, Thrissur, Kerala &ndash; 680604</div>
-            </div>
+            <div class="text-slate-400 text-sm">Chiramanangad P.O., Akkikavu, Thrissur, Kerala &ndash; 680604</div>
             <div class="text-slate-400 text-sm">Approved by AICTE &nbsp;|&nbsp; Affiliated to KTU &nbsp;|&nbsp; NAAC Accredited</div>
         </div>
-    </footer>
+    </div>
 
 </div><!-- end wrapper -->
 
@@ -551,7 +548,7 @@
                     .then(data => {
                         if (nextBtn) {
                             nextBtn.disabled = false;
-                            nextBtn.innerHTML = 'Location Details <i data-lucide="map-pin" class="w-5 h-5"></i>';
+                            nextBtn.innerHTML = 'Location details <i data-lucide="map-pin" class="w-5 h-5"></i>';
                             if (typeof lucide !== 'undefined') lucide.createIcons();
                         }
                         if (data.exists) {
@@ -573,7 +570,7 @@
                     .catch(() => {
                         if (nextBtn) {
                             nextBtn.disabled = false;
-                            nextBtn.innerHTML = 'Location Details <i data-lucide="map-pin" class="w-5 h-5"></i>';
+                            nextBtn.innerHTML = 'Location details <i data-lucide="map-pin" class="w-5 h-5"></i>';
                             if (typeof lucide !== 'undefined') lucide.createIcons();
                         }
                         executeStepTransition(step);

@@ -3,59 +3,59 @@
 
 {% block footer_contact %}
 <a href="tel:+914985240540" class="flex items-center gap-2 text-white font-bold hover:text-primary transition-colors">
-    <i data-lucide="phone" class="w-4 h-4 text-[#F2730F]"></i> (+91) 4985 240540
+    <i data-lucide="phone" class="w-4 h-4 text-[#CE9A33]"></i> (+91) 4985 240540
 </a>
 {% endblock %}
 
 {% block content %}
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;700;800&family=Mulish:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@600;700;800&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<div class="bg-white dark:bg-slate-950 selection:bg-[#F2730F] selection:text-white" style="--nj-blue:#0B4DA8;--nj-blue-deep:#063875;--nj-teal:#12818F;--nj-orange:#F2730F;--nj-orange-deep:#9A4607;--nj-paper:#F6F8FA;--nj-ink:#16202B;font-family:'Mulish',sans-serif;">
+<div class="bg-white dark:bg-slate-950 selection:bg-[#CE9A33] selection:text-[#16202B]" style="--nj-navy:#0D3B78;--nj-navy-deep:#061D3C;--nj-gold:#CE9A33;--nj-bronze:#8A5A16;--nj-laurel:#1F6B3D;--nj-paper:#FAF7EF;--nj-ink:#16202B;font-family:'Karla',sans-serif;">
 
-    <!-- Rebrand the shared header for Navajyothi's blue / flame-orange identity -->
+    <!-- Rebrand the shared header for Navajyothi's navy / brass-lamp identity -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const header = document.querySelector('header');
             if (header) {
                 header.classList.remove('bg-white/80', 'dark:bg-background-dark/80');
-                header.style.background = '#0B4DA8';
-                header.style.borderBottom = '1px solid #1A5FC2';
+                header.style.background = '#0D3B78';
+                header.style.borderBottom = '1px solid #1B4B86';
                 header.querySelectorAll('h2').forEach(el => { el.style.color = '#FFFFFF'; });
-                header.querySelectorAll('nav a').forEach(el => { el.style.color = '#CFE0F2'; });
+                header.querySelectorAll('nav a').forEach(el => { el.style.color = '#CBDCEF'; });
                 // P2 fix: nav Apply link is now nav_base_url + "#apply", not
                 // a bare "#apply" anchor (see college_base.html) - match by
                 // suffix so this restyle still finds it.
                 const navApply = header.querySelector('a[href$="#apply"]');
                 if (navApply) {
-                    navApply.style.background = '#F2730F';
-                    navApply.style.color = '#3D1A02';
-                    navApply.style.boxShadow = '0 10px 24px -8px rgba(242,115,15,0.5)';
+                    navApply.style.background = '#CE9A33';
+                    navApply.style.color = '#3A2606';
+                    navApply.style.boxShadow = '0 10px 24px -8px rgba(206,154,51,0.5)';
                 }
             }
         });
     </script>
 
     <!-- ═══ HERO ═══ -->
-    <section class="relative overflow-hidden pt-20 pb-24" id="about" style="background:var(--nj-blue-deep);">
+    <section class="relative overflow-hidden pt-20 pb-24" id="about" style="background:var(--nj-navy-deep);">
         <div class="relative z-10 max-w-7xl mx-auto px-6 md:px-10 grid lg:grid-cols-[1.05fr_0.95fr] gap-16 items-center">
 
             <!-- Left: copy -->
             <div>
-                <div class="bg-white rounded-2xl inline-block p-4 mb-9">
+                <div class="bg-white rounded-xl inline-block p-4 mb-9">
                     <img src="{% static 'admission_system/images/logos/navajyothi_logo_color.png' %}" alt="Navajyothi College Cherupuzha"
                         class="h-12 md:h-14 w-auto object-contain">
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3 mb-8">
                     <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-white text-xs font-semibold tracking-wide">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#F2730F]"></span> NAAC accredited &middot; Grade B++
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#CE9A33]"></span> NAAC accredited &middot; Grade B++
                     </span>
                     <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-white text-xs font-semibold tracking-wide">
                         Affiliated to Kannur University
                     </span>
                 </div>
 
-                <h1 class="font-extrabold leading-[1.05] tracking-tight mb-7" style="font-family:'Libre Franklin',sans-serif; font-weight:800; color:#FFFFFF; font-size:clamp(2.4rem,4.4vw,3.8rem);">
+                <h1 class="leading-[1.08] tracking-tight mb-7" style="font-family:'Roboto Slab',serif; font-weight:800; color:#FFFFFF; font-size:clamp(2.4rem,4.4vw,3.8rem);">
                     Lighted to enlighten
                 </h1>
 
@@ -68,7 +68,7 @@
                 <div class="flex flex-wrap items-center gap-4 mb-14">
                     <a href="#apply"
                         class="inline-flex items-center gap-3 font-bold py-4 px-9 rounded-xl text-base transition-all hover:-translate-y-0.5"
-                        style="background:var(--nj-orange); color:#3D1A02; box-shadow:0 18px 36px -12px rgba(242,115,15,0.5);">
+                        style="background:var(--nj-gold); color:#3A2606; box-shadow:0 18px 36px -12px rgba(206,154,51,0.5);">
                         Apply now <i data-lucide="arrow-right" class="w-5 h-5"></i>
                     </a>
                     <a href="#programs"
@@ -77,92 +77,148 @@
                     </a>
                 </div>
 
-                <div class="grid grid-cols-3 gap-px rounded-2xl overflow-hidden border border-white/10 max-w-xl bg-white/10">
-                    <div class="bg-[#063875] px-4 py-5 text-center">
-                        <div class="text-2xl font-extrabold text-white" style="font-family:'Libre Franklin',sans-serif;">2010</div>
-                        <div class="text-[11px] text-[#9BB4D6] font-medium mt-1">Est. as a college</div>
+                <div class="flex flex-wrap items-center gap-8 md:gap-12">
+                    <div>
+                        <div class="text-3xl font-bold text-white" style="font-family:'Roboto Slab',serif;">2010</div>
+                        <div class="text-xs text-[#9FC1EA] font-medium mt-1 tracking-wide">Est. as a college</div>
                     </div>
-                    <div class="bg-[#063875] px-4 py-5 text-center">
-                        <div class="text-2xl font-extrabold text-white" style="font-family:'Libre Franklin',sans-serif;">5</div>
-                        <div class="text-[11px] text-[#9BB4D6] font-medium mt-1">Degree programmes</div>
+                    <div class="w-px h-10 bg-white/15"></div>
+                    <div>
+                        <div class="text-3xl font-bold text-white" style="font-family:'Roboto Slab',serif;">5</div>
+                        <div class="text-xs text-[#9FC1EA] font-medium mt-1 tracking-wide">Degree programmes</div>
                     </div>
-                    <div class="bg-[#063875] px-4 py-5 text-center">
-                        <div class="text-2xl font-extrabold text-white" style="font-family:'Libre Franklin',sans-serif;">B++</div>
-                        <div class="text-[11px] text-[#9BB4D6] font-medium mt-1">NAAC grade</div>
+                    <div class="w-px h-10 bg-white/15"></div>
+                    <div>
+                        <div class="text-3xl font-bold text-white" style="font-family:'Roboto Slab',serif;">B++</div>
+                        <div class="text-xs text-[#9FC1EA] font-medium mt-1 tracking-wide">NAAC grade</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Right: original flame-over-book illustration, echoing the "Lighted to Enlighten" motto -->
+            <!-- Right: a nilavilakku (traditional Kerala brass lamp) rising from a laurel wreath,
+                 echoing the college's own crest and the literal meaning of "Navajyothi" - new light -->
             <div class="relative hidden lg:block">
-                <svg viewBox="0 0 520 520" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="260" cy="245" r="190" fill="none" stroke="#1A5FC2" stroke-width="1.5"/>
+                <svg viewBox="0 0 520 580" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A traditional brass lamp with a rising flame, framed by a laurel wreath">
+                    <defs>
+                        <radialGradient id="njGlow" cx="50%" cy="34%" r="55%">
+                            <stop offset="0%" stop-color="#F4C969" stop-opacity="0.5"/>
+                            <stop offset="100%" stop-color="#F4C969" stop-opacity="0"/>
+                        </radialGradient>
+                        <linearGradient id="njFlame" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#FCE2A1"/>
+                            <stop offset="55%" stop-color="#E7A93A"/>
+                            <stop offset="100%" stop-color="#C77F1F"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- night sky, turning to light -->
+                    <g fill="#9FC1EA" opacity="0.35">
+                        <circle cx="80" cy="90" r="2"/>
+                        <circle cx="130" cy="150" r="1.6"/>
+                        <circle cx="420" cy="100" r="2"/>
+                        <circle cx="462" cy="172" r="1.6"/>
+                        <circle cx="58" cy="232" r="1.6"/>
+                        <circle cx="442" cy="262" r="2"/>
+                        <circle cx="202" cy="58" r="1.4"/>
+                        <circle cx="330" cy="46" r="1.6"/>
+                    </g>
+
+                    <!-- medallion ring, echoing the crest -->
+                    <circle cx="260" cy="266" r="214" fill="none" stroke="#1B4B86" stroke-width="1.5" opacity="0.6"/>
+
+                    <!-- glow behind the flame -->
+                    <circle cx="261" cy="215" r="150" fill="url(#njGlow)"/>
+
                     <!-- rays -->
-                    <g stroke="#F2730F" stroke-width="3" stroke-linecap="round" opacity="0.55">
-                        <line x1="260" y1="60" x2="260" y2="95"/>
-                        <line x1="150" y1="95" x2="172" y2="118"/>
-                        <line x1="370" y1="95" x2="348" y2="118"/>
-                        <line x1="110" y1="190" x2="140" y2="195"/>
-                        <line x1="410" y1="190" x2="380" y2="195"/>
+                    <g stroke="#CE9A33" stroke-width="2.5" stroke-linecap="round" opacity="0.6">
+                        <line x1="261" y1="58" x2="261" y2="94"/>
+                        <line x1="176" y1="84" x2="195" y2="112"/>
+                        <line x1="346" y1="84" x2="327" y2="112"/>
+                        <line x1="118" y1="150" x2="149" y2="163"/>
+                        <line x1="404" y1="150" x2="373" y2="163"/>
                     </g>
-                    <!-- laurel sprigs -->
-                    <g fill="#1F7A3D">
-                        <ellipse cx="140" cy="340" rx="11" ry="20" transform="rotate(-20 140 340)"/>
-                        <ellipse cx="128" cy="375" rx="11" ry="20" transform="rotate(-5 128 375)"/>
-                        <ellipse cx="135" cy="410" rx="11" ry="20" transform="rotate(15 135 410)"/>
-                        <ellipse cx="380" cy="340" rx="11" ry="20" transform="rotate(20 380 340)"/>
-                        <ellipse cx="392" cy="375" rx="11" ry="20" transform="rotate(5 392 375)"/>
-                        <ellipse cx="385" cy="410" rx="11" ry="20" transform="rotate(-15 385 410)"/>
+
+                    <!-- flame -->
+                    <path d="M261 150 Q237 205 251 248 Q261 268 271 248 Q285 205 261 150 Z" fill="url(#njFlame)"/>
+                    <path d="M261 186 Q249 216 257 241 Q261 251 265 241 Q273 216 261 186 Z" fill="#FFF1CF"/>
+
+                    <!-- lamp bowl -->
+                    <ellipse cx="261" cy="270" rx="58" ry="12" fill="#D7A33E"/>
+                    <path d="M205 270 Q261 294 317 270 L306 290 Q261 308 216 290 Z" fill="#B9801F"/>
+
+                    <!-- stem -->
+                    <ellipse cx="261" cy="300" rx="13" ry="6" fill="#B9801F"/>
+                    <path d="M249 300 L273 300 L268 400 L254 400 Z" fill="#8A5A16"/>
+
+                    <!-- tiered base -->
+                    <ellipse cx="261" cy="402" rx="40" ry="9" fill="#9A6A1E"/>
+                    <path d="M231 408 L291 408 L304 432 L218 432 Z" fill="#8A5A16"/>
+                    <ellipse cx="261" cy="432" rx="86" ry="14" fill="#6E4A12"/>
+
+                    <!-- laurel sprigs flanking the base -->
+                    <g fill="#1F6B3D" opacity="0.92">
+                        <ellipse cx="150" cy="420" rx="10" ry="18" transform="rotate(-24 150 420)"/>
+                        <ellipse cx="136" cy="452" rx="10" ry="18" transform="rotate(-8 136 452)"/>
+                        <ellipse cx="140" cy="486" rx="10" ry="18" transform="rotate(12 140 486)"/>
+                        <ellipse cx="373" cy="420" rx="10" ry="18" transform="rotate(24 373 420)"/>
+                        <ellipse cx="387" cy="452" rx="10" ry="18" transform="rotate(8 387 452)"/>
+                        <ellipse cx="383" cy="486" rx="10" ry="18" transform="rotate(-12 383 486)"/>
                     </g>
-                    <g stroke="#1F7A3D" stroke-width="4" fill="none" stroke-linecap="round">
-                        <path d="M150 330 Q130 370 145 420"/>
-                        <path d="M370 330 Q390 370 375 420"/>
+                    <g stroke="#1F6B3D" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.92">
+                        <path d="M165 405 Q140 450 155 500"/>
+                        <path d="M358 405 Q383 450 368 500"/>
                     </g>
-                    <!-- open book -->
-                    <path d="M160 360 L260 330 L360 360 L360 382 L260 352 L160 382 Z" fill="#0B4DA8"/>
-                    <path d="M160 360 L260 330 L260 352 L160 382 Z" fill="#063875"/>
-                    <!-- flame rising from the book -->
-                    <path d="M260 210 Q244 250 254 280 Q260 295 266 280 Q276 250 260 210 Z" fill="#F2730F"/>
-                    <path d="M260 235 Q252 258 258 275 Q260 282 264 275 Q270 258 260 235 Z" fill="#FBC23C"/>
-                    <line x1="260" y1="295" x2="260" y2="330" stroke="#063875" stroke-width="6"/>
-                    <text x="148" y="480" fill="#9BB4D6" font-size="11" font-family="monospace" letter-spacing="1">LIGHTED TO ENLIGHTEN &middot; CHERUPUZHA</text>
+
+                    <text x="261" y="552" fill="#9FC1EA" font-size="13" font-family="'Karla',sans-serif" font-weight="600" letter-spacing="0.4" text-anchor="middle">Cherupuzha, Kannur</text>
                 </svg>
             </div>
         </div>
     </section>
 
-    <!-- ═══ HIGHLIGHTS STRIP ═══ -->
-    <section class="py-20 px-6 md:px-10">
-        <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-8">
-            <div class="rounded-2xl p-9 border" style="border-color:rgba(11,77,168,0.12);">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-6" style="background:rgba(11,77,168,0.08);">
-                    <i data-lucide="book-open" class="w-5 h-5" style="color:var(--nj-blue);"></i>
-                </div>
-                <h3 class="font-bold text-xl mb-3" style="font-family:'Libre Franklin',sans-serif; color:var(--nj-blue);">A campus built for growth</h3>
-                <p class="text-slate-600 leading-relaxed">
-                    A well-stocked library, a computer lab, a reprographic center and a career training center sit
-                    alongside the college canteen &mdash; a campus built for both study and placement readiness.
+    <!-- ═══ MISSION ═══ -->
+    <section class="py-24 px-6 md:px-10" style="background:var(--nj-paper);">
+        <div class="max-w-6xl mx-auto grid lg:grid-cols-[0.8fr_1.2fr] gap-14 lg:gap-20 items-start">
+            <div class="lg:sticky lg:top-28">
+                <p class="leading-[1.2]" style="font-family:'Roboto Slab',serif; font-weight:700; color:var(--nj-navy); font-size:clamp(1.7rem,2.6vw,2.3rem);">
+                    &ldquo;Lighted to enlighten&rdquo; is not a motto on a crest here &mdash; it is the working method.
                 </p>
+                <div class="mt-8 h-1 w-16 rounded-full" style="background:var(--nj-gold);"></div>
             </div>
-            <div class="rounded-2xl p-9 border" style="border-color:rgba(11,77,168,0.12);">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-6" style="background:rgba(242,115,15,0.12);">
-                    <i data-lucide="flame" class="w-5 h-5" style="color:var(--nj-orange-deep);"></i>
+            <div class="space-y-12">
+                <div class="flex gap-6">
+                    <div class="shrink-0 w-11 h-11 rounded-lg flex items-center justify-center" style="background:rgba(13,59,120,0.08); color:var(--nj-navy);">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl mb-2" style="font-family:'Roboto Slab',serif; color:var(--nj-navy);">A campus built for growth</h3>
+                        <p class="text-slate-600 leading-relaxed max-w-lg">
+                            A well-stocked library, a computer lab, a reprographic center and a career training center sit
+                            alongside the college canteen &mdash; a campus built for both study and placement readiness.
+                        </p>
+                    </div>
                 </div>
-                <h3 class="font-bold text-xl mb-3" style="font-family:'Libre Franklin',sans-serif; color:var(--nj-blue);">Run by the CST Fathers</h3>
-                <p class="text-slate-600 leading-relaxed">
-                    An academic initiative of the Little Flower Congregation's CST Fathers, recognising a
-                    community's yearning for higher education and answering it with a values-driven campus.
-                </p>
+                <div class="flex gap-6">
+                    <div class="shrink-0 w-11 h-11 rounded-lg flex items-center justify-center" style="background:rgba(206,154,51,0.16); color:var(--nj-bronze);">
+                        <i data-lucide="flame" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl mb-2" style="font-family:'Roboto Slab',serif; color:var(--nj-navy);">Run by the CST Fathers</h3>
+                        <p class="text-slate-600 leading-relaxed max-w-lg">
+                            An academic initiative of the Little Flower Congregation's CST Fathers, recognising a
+                            community's yearning for higher education and answering it with a values-driven campus.
+                        </p>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
     <!-- ═══ PROGRAMMES ═══ -->
-    <section class="py-24 px-6 md:px-10" id="programs" style="background:var(--nj-paper);">
+    <section class="py-24 px-6 md:px-10" id="programs" style="background:#ffffff;">
         <div class="max-w-7xl mx-auto">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
                 <div>
-                    <h2 class="font-extrabold tracking-tight mb-3" style="font-family:'Libre Franklin',sans-serif; color:var(--nj-blue); font-size:clamp(2.1rem,4.2vw,3.1rem);">
+                    <h2 class="tracking-tight mb-3" style="font-family:'Roboto Slab',serif; font-weight:700; color:var(--nj-navy); font-size:clamp(2.1rem,4.2vw,3.1rem);">
                         Five degree programmes
                     </h2>
                     <p class="text-slate-500 text-lg max-w-xl">Commerce, computing, social work and psychology
@@ -177,7 +233,7 @@
                         <div class="nj-course-icon">
                             <i data-lucide="{% if 'BBA' in course.name %}briefcase{% elif 'BCA' in course.name %}laptop{% elif 'BSW' in course.name %}heart-handshake{% elif 'Psychology' in course.name %}brain{% else %}landmark{% endif %}" class="w-5 h-5"></i>
                         </div>
-                        <h4 class="font-bold text-lg mb-2" style="font-family:'Libre Franklin',sans-serif; color:var(--nj-blue);">{{ course.name }}</h4>
+                        <h4 class="font-bold text-lg mb-2" style="font-family:'Roboto Slab',serif; color:var(--nj-navy);">{{ course.name }}</h4>
                         <p class="text-slate-500 text-sm leading-relaxed mb-5">{{ course.description }}</p>
                         <div class="flex flex-wrap gap-2">
                             {% for addon in course.addon_courses.all %}
@@ -194,20 +250,20 @@
     </section>
 
     <!-- ═══ ADMISSION FORM ═══ -->
-    <section class="py-24 px-4 md:px-10" id="apply">
+    <section class="py-24 px-4 md:px-10" id="apply" style="background:var(--nj-paper);">
         <div class="max-w-5xl mx-auto">
             <div class="text-center mb-16">
-                <h2 class="font-extrabold tracking-tight mb-5" style="font-family:'Libre Franklin',sans-serif; color:var(--nj-blue); font-size:clamp(2.1rem,4.2vw,3.1rem);">
+                <h2 class="tracking-tight mb-5" style="font-family:'Roboto Slab',serif; font-weight:700; color:var(--nj-navy); font-size:clamp(2.1rem,4.2vw,3.1rem);">
                     Start your application
                 </h2>
                 <p class="text-slate-500 text-lg max-w-xl mx-auto">Four short steps &mdash; your details, address,
                     family information and documents.</p>
             </div>
 
-            <div class="bg-white rounded-[2.5rem] shadow-[0_40px_90px_-30px_rgba(11,77,168,0.22)] border border-slate-100 overflow-hidden">
+            <div class="bg-white rounded-[1.75rem] shadow-[0_40px_90px_-30px_rgba(13,59,120,0.22)] border border-slate-100 overflow-hidden">
 
                 <!-- Step indicator -->
-                <div class="px-8 py-10 md:px-16" style="background:var(--nj-blue-deep);">
+                <div class="px-8 py-10 md:px-16" style="background:var(--nj-navy-deep);">
                     <div class="flex items-center justify-between max-w-3xl mx-auto">
                         <div id="step-1-btn" class="nj-step active">1<span class="nj-step-label">Identity</span></div>
                         <div class="nj-line" id="connector-1"></div>
@@ -327,7 +383,7 @@
                     <div id="step-3" class="step-content hidden space-y-8">
                         <div class="grid md:grid-cols-2 gap-8">
                             <div class="bg-slate-50 rounded-2xl p-7 space-y-5 border border-slate-100">
-                                <h4 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2" style="color:var(--nj-blue);">
+                                <h4 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2" style="color:var(--nj-navy);">
                                     <i data-lucide="user" class="w-4 h-4"></i> Father's details
                                 </h4>
                                 {{ form.father_name }}
@@ -335,15 +391,15 @@
                                 {{ form.father_occupation }}
                             </div>
                             <div class="bg-slate-50 rounded-2xl p-7 space-y-5 border border-slate-100">
-                                <h4 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2" style="color:var(--nj-blue);">
+                                <h4 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2" style="color:var(--nj-navy);">
                                     <i data-lucide="user" class="w-4 h-4"></i> Mother's details
                                 </h4>
                                 {{ form.mother_name }}
                                 {{ form.mother_mobile }}
                                 {{ form.mother_occupation }}
                             </div>
-                            <div class="md:col-span-2 rounded-2xl p-7 border-2 border-dashed space-y-5" style="background:rgba(242,115,15,0.06); border-color:rgba(242,115,15,0.35);">
-                                <h4 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2" style="color:var(--nj-orange-deep);">
+                            <div class="md:col-span-2 rounded-2xl p-7 border-2 border-dashed space-y-5" style="background:rgba(206,154,51,0.07); border-color:rgba(206,154,51,0.4);">
+                                <h4 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2" style="color:var(--nj-bronze);">
                                     <i data-lucide="shield" class="w-4 h-4"></i> Guardian &amp; emergency contact
                                 </h4>
                                 <div class="grid md:grid-cols-3 gap-5">
@@ -366,19 +422,19 @@
                     <!-- STEP 4 -->
                     <div id="step-4" class="step-content hidden space-y-8">
                         <div class="grid sm:grid-cols-2 gap-6">
-                            <div class="nj-upload-card" style="border-color:rgba(242,115,15,0.45);">
+                            <div class="nj-upload-card" style="border-color:rgba(206,154,51,0.5);">
                                 <div class="flex items-center gap-3 mb-4">
-                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(242,115,15,0.14); color:var(--nj-orange-deep);">
+                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(206,154,51,0.16); color:var(--nj-bronze);">
                                         <i data-lucide="user-square" class="w-5 h-5"></i>
                                     </div>
-                                    <span class="font-bold text-xs uppercase tracking-wider" style="color:var(--nj-orange-deep);">Passport size photo</span>
+                                    <span class="font-bold text-xs uppercase tracking-wider" style="color:var(--nj-bronze);">Passport size photo</span>
                                 </div>
                                 {{ form.photo }}
                                 <p class="text-[11px] font-medium text-slate-400 mt-3">JPEG/PNG only, max 2MB, passport-style portrait photo.</p>
                             </div>
                             <div class="nj-upload-card">
                                 <div class="flex items-center gap-3 mb-4">
-                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(11,77,168,0.08); color:var(--nj-blue);">
+                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(13,59,120,0.08); color:var(--nj-navy);">
                                         <i data-lucide="file" class="w-5 h-5"></i>
                                     </div>
                                     <span class="font-bold text-xs uppercase tracking-wider text-slate-500">10th marksheet</span>
@@ -387,7 +443,7 @@
                             </div>
                             <div class="nj-upload-card">
                                 <div class="flex items-center gap-3 mb-4">
-                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(11,77,168,0.08); color:var(--nj-blue);">
+                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(13,59,120,0.08); color:var(--nj-navy);">
                                         <i data-lucide="file" class="w-5 h-5"></i>
                                     </div>
                                     <span class="font-bold text-xs uppercase tracking-wider text-slate-500">11th marksheet</span>
@@ -396,33 +452,33 @@
                             </div>
                             <div class="nj-upload-card">
                                 <div class="flex items-center gap-3 mb-4">
-                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(11,77,168,0.08); color:var(--nj-blue);">
+                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(13,59,120,0.08); color:var(--nj-navy);">
                                         <i data-lucide="file" class="w-5 h-5"></i>
                                     </div>
                                     <span class="font-bold text-xs uppercase tracking-wider text-slate-500">12th marksheet</span>
                                 </div>
                                 {{ form.doc_12th }}
                             </div>
-                            <div class="nj-upload-card sm:col-span-2" style="border-color:rgba(242,115,15,0.45);">
+                            <div class="nj-upload-card sm:col-span-2" style="border-color:rgba(206,154,51,0.5);">
                                 <div class="flex items-center gap-3 mb-4">
-                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(242,115,15,0.14); color:var(--nj-orange-deep);">
+                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(206,154,51,0.16); color:var(--nj-bronze);">
                                         <i data-lucide="credit-card" class="w-5 h-5"></i>
                                     </div>
-                                    <span class="font-bold text-xs uppercase tracking-wider" style="color:var(--nj-orange-deep);">Aadhaar document</span>
+                                    <span class="font-bold text-xs uppercase tracking-wider" style="color:var(--nj-bronze);">Aadhaar document</span>
                                 </div>
                                 {{ form.doc_aadhar }}
                             </div>
                         </div>
 
                         <!-- Fee banner -->
-                        <div class="relative rounded-[1.75rem] overflow-hidden p-10 md:p-12" style="background:var(--nj-blue-deep);">
+                        <div class="relative rounded-[1.5rem] overflow-hidden p-10 md:p-12" style="background:var(--nj-navy-deep);">
                             <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
                                 <div>
-                                    <h4 class="text-white font-bold text-2xl mb-2" style="font-family:'Libre Franklin',sans-serif;">Registration fee</h4>
+                                    <h4 class="text-white font-bold text-2xl mb-2" style="font-family:'Roboto Slab',serif;">Registration fee</h4>
                                     <p class="text-[#9BB4D6]">Non-refundable processing fee &middot; payable via UPI / bank transfer on the next step</p>
                                 </div>
                                 <div class="text-center shrink-0">
-                                    <div class="font-extrabold tracking-tight" style="font-size:3.2rem; line-height:1; font-family:'Libre Franklin',sans-serif; color:var(--nj-orange);">&#8377;1,500</div>
+                                    <div class="font-extrabold tracking-tight" style="font-size:3.2rem; line-height:1; font-family:'Roboto Slab',serif; color:var(--nj-gold);">&#8377;1,500</div>
                                 </div>
                             </div>
                         </div>
@@ -433,7 +489,7 @@
                             </button>
                             <button type="submit" id="submit-btn" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-3
                                 font-bold py-5 px-12 rounded-xl text-lg transition-all hover:-translate-y-0.5 active:scale-95"
-                                style="background:var(--nj-orange); color:#3D1A02; box-shadow:0 18px 36px -12px rgba(242,115,15,0.5);">
+                                style="background:var(--nj-gold); color:#3A2606; box-shadow:0 18px 36px -12px rgba(206,154,51,0.5);">
                                 Submit application <i data-lucide="send" class="w-5 h-5"></i>
                             </button>
                         </div>
@@ -445,10 +501,10 @@
     </section>
 
     <!-- ═══ FOOTER STRIP ═══ -->
-    <footer class="py-14 px-6" style="background:var(--nj-blue-deep);" id="contact">
+    <footer class="py-14 px-6" style="background:var(--nj-navy-deep);" id="contact">
         <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
             <div>
-                <div class="text-white font-bold text-lg mb-1" style="font-family:'Libre Franklin',sans-serif;">Navajyothi College Cherupuzha</div>
+                <div class="text-white font-bold text-lg mb-1" style="font-family:'Roboto Slab',serif;">Navajyothi College Cherupuzha</div>
                 <div class="text-[#9BB4D6] text-sm">P.B No. 5, Cherupuzha P.O, Kannur - 670511</div>
             </div>
             <div class="text-[#9BB4D6] text-sm">Affiliated to Kannur University &nbsp;|&nbsp; Run by the CST Fathers of the Little Flower Congregation</div>
@@ -468,55 +524,65 @@
         width: 100%;
         outline: none;
         transition: all .25s ease;
+        font-family: 'Karla', sans-serif;
     }
     #navajyothi-form input:focus, #navajyothi-form select:focus, #navajyothi-form textarea:focus {
-        border-color: var(--nj-blue);
+        border-color: var(--nj-navy);
         background: white;
-        box-shadow: 0 8px 24px -8px rgba(11,77,168,0.2);
+        box-shadow: 0 8px 24px -8px rgba(13,59,120,0.2);
     }
     #navajyothi-form textarea { min-height: 110px; }
 
     .nj-field { display:flex; flex-direction:column; gap:.5rem; }
     .nj-label-text { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: #64717d; padding-left: .15rem; }
 
-    .nj-course-card { position:relative; background:#fff; border:1px solid #e2e7ec; border-top:4px solid var(--nj-blue); border-radius:1.1rem; overflow:hidden; transition:all .3s; }
-    .nj-course-card:hover { transform:translateY(-3px); box-shadow:0 26px 54px -26px rgba(11,77,168,0.28); }
-    .nj-course-card[data-course="bba"] { border-top-color:var(--nj-orange); }
-    .nj-course-card[data-course="bca"] { border-top-color:var(--nj-teal); }
-    .nj-course-card[data-course="bsw"] { border-top-color:#1F7A3D; }
-    .nj-course-card[data-course="psych"] { border-top-color:#8E6FE0; }
-    .nj-course-icon { width:2.75rem; height:2.75rem; border-radius:0.85rem; display:flex; align-items:center; justify-content:center; margin-bottom:1rem; background:rgba(11,77,168,0.08); color:var(--nj-blue); }
-    .nj-course-card[data-course="bba"] .nj-course-icon { background:rgba(242,115,15,0.14); color:var(--nj-orange-deep); }
-    .nj-course-card[data-course="bca"] .nj-course-icon { background:rgba(18,129,143,0.12); color:var(--nj-teal); }
-    .nj-course-card[data-course="bsw"] .nj-course-icon { background:rgba(31,122,61,0.12); color:#1F7A3D; }
-    .nj-course-card[data-course="psych"] .nj-course-icon { background:rgba(142,111,224,0.14); color:#6A4FC2; }
-    .nj-addon-pill { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:5px 11px; border-radius:999px; color:var(--nj-orange-deep); border:1px solid rgba(242,115,15,0.35); background:rgba(242,115,15,0.08); }
+    .nj-course-card {
+        position:relative; background:#fff; border:1px solid #e2e7ec; border-radius:0.85rem;
+        overflow:hidden; transition:box-shadow .3s, transform .3s;
+        box-shadow: inset 6px 0 0 -2px var(--nj-navy);
+    }
+    .nj-course-card:hover { transform:translateY(-3px); box-shadow: inset 6px 0 0 -2px var(--nj-navy), 0 26px 54px -26px rgba(13,59,120,0.28); }
+    .nj-course-card[data-course="bba"] { box-shadow: inset 6px 0 0 -2px var(--nj-gold); }
+    .nj-course-card[data-course="bba"]:hover { box-shadow: inset 6px 0 0 -2px var(--nj-gold), 0 26px 54px -26px rgba(206,154,51,0.3); }
+    .nj-course-card[data-course="bca"] { box-shadow: inset 6px 0 0 -2px #12818F; }
+    .nj-course-card[data-course="bca"]:hover { box-shadow: inset 6px 0 0 -2px #12818F, 0 26px 54px -26px rgba(18,129,143,0.28); }
+    .nj-course-card[data-course="bsw"] { box-shadow: inset 6px 0 0 -2px var(--nj-laurel); }
+    .nj-course-card[data-course="bsw"]:hover { box-shadow: inset 6px 0 0 -2px var(--nj-laurel), 0 26px 54px -26px rgba(31,107,61,0.28); }
+    .nj-course-card[data-course="psych"] { box-shadow: inset 6px 0 0 -2px #6A4FC2; }
+    .nj-course-card[data-course="psych"]:hover { box-shadow: inset 6px 0 0 -2px #6A4FC2, 0 26px 54px -26px rgba(106,79,194,0.28); }
+    .nj-course-icon { width:2.75rem; height:2.75rem; border-radius:0.85rem; display:flex; align-items:center; justify-content:center; margin-bottom:1rem; background:rgba(13,59,120,0.08); color:var(--nj-navy); }
+    .nj-course-card[data-course="bba"] .nj-course-icon { background:rgba(206,154,51,0.16); color:var(--nj-bronze); }
+    .nj-course-card[data-course="bca"] .nj-course-icon { background:rgba(18,129,143,0.12); color:#12818F; }
+    .nj-course-card[data-course="bsw"] .nj-course-icon { background:rgba(31,107,61,0.12); color:var(--nj-laurel); }
+    .nj-course-card[data-course="psych"] .nj-course-icon { background:rgba(106,79,194,0.14); color:#6A4FC2; }
+    .nj-addon-pill { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:5px 11px; border-radius:999px; color:var(--nj-bronze); border:1px solid rgba(206,154,51,0.4); background:rgba(206,154,51,0.08); }
 
     .nj-step {
         position: relative; display:flex; align-items:center; justify-content:center;
         width: 3.25rem; height: 3.25rem; border-radius: 1rem;
         background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5);
-        font-weight: 700; font-size: 1.1rem; transition: all .45s cubic-bezier(.34,1.56,.64,1);
+        font-weight: 700; font-size: 1.1rem; font-family:'Roboto Slab',serif;
+        transition: all .45s cubic-bezier(.34,1.56,.64,1);
         flex-shrink: 0; z-index: 2;
     }
     @media(min-width:768px){ .nj-step{ width:4rem; height:4rem; font-size:1.3rem; } }
-    .nj-step.active { background:white; color:var(--nj-blue); transform:scale(1.12); box-shadow:0 12px 30px -8px rgba(0,0,0,.35); }
-    .nj-step.completed { background:var(--nj-orange); color:#3D1A02; }
-    .nj-step-label { position:absolute; bottom:-1.9rem; left:50%; transform:translateX(-50%); font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.2em; color:rgba(255,255,255,0.4); white-space:nowrap; }
-    .nj-step.active .nj-step-label { color:#F2730F; }
+    .nj-step.active { background:white; color:var(--nj-navy); transform:scale(1.12); box-shadow:0 12px 30px -8px rgba(0,0,0,.35); }
+    .nj-step.completed { background:var(--nj-gold); color:#3A2606; }
+    .nj-step-label { position:absolute; bottom:-1.9rem; left:50%; transform:translateX(-50%); font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.2em; color:rgba(255,255,255,0.4); white-space:nowrap; font-family:'Karla',sans-serif; }
+    .nj-step.active .nj-step-label { color:#CE9A33; }
     @media(max-width:640px){ .nj-step-label{ display:none; } }
     .nj-line { flex:1; height:4px; background:rgba(255,255,255,0.12); border-radius:999px; position:relative; overflow:hidden; margin: 0 .5rem; }
-    .nj-line::after { content:''; position:absolute; inset:0; background:var(--nj-orange); transform:translateX(-100%); transition:transform .7s ease; }
+    .nj-line::after { content:''; position:absolute; inset:0; background:var(--nj-gold); transform:translateX(-100%); transition:transform .7s ease; }
     .nj-line.active::after { transform:translateX(0); }
 
-    .nj-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:.65rem; background:var(--nj-blue); color:white; font-weight:700; padding:1.1rem 2.4rem; border-radius:1rem; font-size:1rem; transition:all .25s; box-shadow:0 10px 24px -8px rgba(11,77,168,0.35); width:100%; }
+    .nj-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:.65rem; background:var(--nj-navy); color:white; font-weight:700; padding:1.1rem 2.4rem; border-radius:1rem; font-size:1rem; transition:all .25s; box-shadow:0 10px 24px -8px rgba(13,59,120,0.35); width:100%; }
     @media(min-width:640px){ .nj-btn-primary{ width:auto; } }
-    .nj-btn-primary:hover { background:var(--nj-blue-deep); transform:translateY(-2px); }
+    .nj-btn-primary:hover { background:var(--nj-navy-deep); transform:translateY(-2px); }
     .nj-btn-back { display:inline-flex; align-items:center; gap:.5rem; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.15em; color:#94a3b8; transition:all .25s; }
-    .nj-btn-back:hover { color:var(--nj-blue); transform:translateX(-4px); }
+    .nj-btn-back:hover { color:var(--nj-navy); transform:translateX(-4px); }
 
     .nj-upload-card { padding:1.6rem; border:2px dashed #e0e5ea; border-radius:1.4rem; background:#f7f8fa; transition:all .3s; }
-    .nj-upload-card:hover { border-color:var(--nj-blue); background:white; }
+    .nj-upload-card:hover { border-color:var(--nj-navy); background:white; }
 </style>
 
 <script>

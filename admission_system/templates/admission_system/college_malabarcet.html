@@ -8,9 +8,9 @@
 {% endblock %}
 
 {% block content %}
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@400..900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<div class="bg-white dark:bg-slate-950 selection:bg-[#0094D6] selection:text-white" style="--mc-blue:#0094D6;--mc-blue-deep:#063B5C;--mc-green:#6FAE1E;--mc-green-deep:#3B6D11;--mc-red:#D81E1E;--mc-red-deep:#791F1F;--mc-paper:#F5F8FA;--mc-ink:#10181F;font-family:'IBM Plex Sans',sans-serif;">
+<div class="bg-white dark:bg-slate-950 selection:bg-[#0094D6] selection:text-white" style="--mc-blue:#0094D6;--mc-blue-deep:#063B5C;--mc-green:#6FAE1E;--mc-green-deep:#3B6D11;--mc-red:#D81E1E;--mc-red-deep:#791F1F;--mc-paper:#F5F8FA;--mc-ink:#10181F;font-family:'Figtree',sans-serif;">
 
     <!-- Rebrand the shared header for MCET's sail-blue identity -->
     <script>
@@ -61,7 +61,7 @@
                     </span>
                 </div>
 
-                <h1 class="font-extrabold leading-[1.04] tracking-tight mb-7" style="font-family:'Syne',sans-serif; font-weight:800; color:#FFFFFF; font-size:clamp(2.4rem,4.4vw,3.8rem);">
+                <h1 class="font-extrabold leading-[1.04] tracking-tight mb-7" style="font-family:'Chivo',sans-serif; font-weight:800; color:#FFFFFF; font-size:clamp(2.4rem,4.4vw,3.8rem);">
                     Better education for a better world
                 </h1>
 
@@ -85,15 +85,15 @@
 
                 <div class="grid grid-cols-3 gap-px rounded-2xl overflow-hidden border border-white/10 max-w-xl bg-white/10">
                     <div class="bg-[#0A3252] px-4 py-5 text-center">
-                        <div class="text-2xl font-extrabold text-white" style="font-family:'Syne',sans-serif;">2009</div>
+                        <div class="text-2xl font-extrabold text-white" style="font-family:'Chivo',sans-serif;">2009</div>
                         <div class="text-[11px] text-[#8FB4C9] font-medium mt-1">Founded</div>
                     </div>
                     <div class="bg-[#0A3252] px-4 py-5 text-center">
-                        <div class="text-2xl font-extrabold text-white" style="font-family:'Syne',sans-serif;">9</div>
+                        <div class="text-2xl font-extrabold text-white" style="font-family:'Chivo',sans-serif;">9</div>
                         <div class="text-[11px] text-[#8FB4C9] font-medium mt-1">Degree programmes</div>
                     </div>
                     <div class="bg-[#0A3252] px-4 py-5 text-center">
-                        <div class="text-2xl font-extrabold text-white" style="font-family:'Syne',sans-serif;">5</div>
+                        <div class="text-2xl font-extrabold text-white" style="font-family:'Chivo',sans-serif;">5</div>
                         <div class="text-[11px] text-[#8FB4C9] font-medium mt-1">B.Tech branches</div>
                     </div>
                 </div>
@@ -146,7 +146,7 @@
                 <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-6" style="background:rgba(0,148,214,0.1);">
                     <i data-lucide="cpu" class="w-5 h-5" style="color:var(--mc-blue);"></i>
                 </div>
-                <h3 class="font-bold text-xl mb-3" style="font-family:'Syne',sans-serif; color:var(--mc-blue-deep);">Five engineering branches</h3>
+                <h3 class="font-bold text-xl mb-3" style="font-family:'Chivo',sans-serif; color:var(--mc-blue-deep);">Five engineering branches</h3>
                 <p class="text-slate-600 leading-relaxed">
                     Computer Science, AI &amp; Machine Learning, Biomedical, Mechatronics, and Electronics &amp;
                     Computer Engineering &mdash; with CSE and Mechatronics carrying NBA accreditation.
@@ -156,7 +156,7 @@
                 <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-6" style="background:rgba(216,30,30,0.1);">
                     <i data-lucide="building-2" class="w-5 h-5" style="color:var(--mc-red-deep);"></i>
                 </div>
-                <h3 class="font-bold text-xl mb-3" style="font-family:'Syne',sans-serif; color:var(--mc-blue-deep);">A campus built around students</h3>
+                <h3 class="font-bold text-xl mb-3" style="font-family:'Chivo',sans-serif; color:var(--mc-blue-deep);">A campus built around students</h3>
                 <p class="text-slate-600 leading-relaxed">
                     Run by the IQRA Education &amp; Charitable Trust, the Desamangalam campus offers a library,
                     hostel, canteen, sports facilities and transportation alongside its classrooms and labs.
@@ -170,7 +170,7 @@
         <div class="max-w-7xl mx-auto">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
                 <div>
-                    <h2 class="font-extrabold tracking-tight mb-3" style="font-family:'Syne',sans-serif; color:var(--mc-blue-deep); font-size:clamp(2.1rem,4.2vw,3.1rem);">
+                    <h2 class="font-extrabold tracking-tight mb-3" style="font-family:'Chivo',sans-serif; color:var(--mc-blue-deep); font-size:clamp(2.1rem,4.2vw,3.1rem);">
                         Nine degree programmes
                     </h2>
                     <p class="text-slate-500 text-lg max-w-xl">Five B.Tech branches, two M.Tech specializations, and
@@ -185,7 +185,7 @@
                         <div class="mc-course-icon">
                             <i data-lucide="{% if 'Computer Science' in course.name and 'M.Tech' not in course.name %}cpu{% elif 'Artificial Intelligence' in course.name and course.name == 'Artificial Intelligence & Machine Learning' %}bot{% elif 'Biomedical' in course.name %}heart-pulse{% elif 'Mechatronics' in course.name %}cog{% elif 'Electronics' in course.name %}circuit-board{% elif 'BBA' in course.name %}briefcase{% elif 'BCA' in course.name %}laptop{% elif 'Environmental' in course.name %}leaf{% else %}graduation-cap{% endif %}" class="w-5 h-5"></i>
                         </div>
-                        <h4 class="font-bold text-lg mb-2" style="font-family:'Syne',sans-serif; color:var(--mc-blue-deep);">{{ course.name }}</h4>
+                        <h4 class="font-bold text-lg mb-2" style="font-family:'Chivo',sans-serif; color:var(--mc-blue-deep);">{{ course.name }}</h4>
                         <p class="text-slate-500 text-sm leading-relaxed mb-5">{{ course.description }}</p>
                         {% if course.addon_courses.all %}
                         <div class="flex flex-wrap gap-2">
@@ -207,7 +207,7 @@
     <section class="py-24 px-4 md:px-10" id="apply">
         <div class="max-w-5xl mx-auto">
             <div class="text-center mb-16">
-                <h2 class="font-extrabold tracking-tight mb-5" style="font-family:'Syne',sans-serif; color:var(--mc-blue-deep); font-size:clamp(2.1rem,4.2vw,3.1rem);">
+                <h2 class="font-extrabold tracking-tight mb-5" style="font-family:'Chivo',sans-serif; color:var(--mc-blue-deep); font-size:clamp(2.1rem,4.2vw,3.1rem);">
                     Start your application
                 </h2>
                 <p class="text-slate-500 text-lg max-w-xl mx-auto">Four short steps &mdash; your details, address,
@@ -428,11 +428,11 @@
                         <div class="relative rounded-[1.75rem] overflow-hidden p-10 md:p-12" style="background:var(--mc-blue-deep);">
                             <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
                                 <div>
-                                    <h4 class="text-white font-bold text-2xl mb-2" style="font-family:'Syne',sans-serif;">Registration fee</h4>
+                                    <h4 class="text-white font-bold text-2xl mb-2" style="font-family:'Chivo',sans-serif;">Registration fee</h4>
                                     <p class="text-[#AFD2E4]">Non-refundable processing fee &middot; payable via UPI / bank transfer on the next step</p>
                                 </div>
                                 <div class="text-center shrink-0">
-                                    <div class="font-extrabold tracking-tight" style="font-size:3.2rem; line-height:1; font-family:'Syne',sans-serif; color:var(--mc-blue);">&#8377;1,500</div>
+                                    <div class="font-extrabold tracking-tight" style="font-size:3.2rem; line-height:1; font-family:'Chivo',sans-serif; color:var(--mc-blue);">&#8377;1,500</div>
                                 </div>
                             </div>
                         </div>
@@ -458,7 +458,7 @@
     <footer class="py-14 px-6" style="background:var(--mc-blue-deep);" id="contact">
         <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
             <div>
-                <div class="text-white font-bold text-lg mb-1" style="font-family:'Syne',sans-serif;">Malabar College of Engineering &amp; Technology</div>
+                <div class="text-white font-bold text-lg mb-1" style="font-family:'Chivo',sans-serif;">Malabar College of Engineering &amp; Technology</div>
                 <div class="text-[#AFD2E4] text-sm">Desamangalam, Pallur (PO), Cheruthuruthy, Thrissur - 679532</div>
             </div>
             <div class="text-[#AFD2E4] text-sm">Run by IQRA Education &amp; Charitable Trust &nbsp;|&nbsp; Approved by AICTE &nbsp;|&nbsp; Affiliated to APJAKTU</div>

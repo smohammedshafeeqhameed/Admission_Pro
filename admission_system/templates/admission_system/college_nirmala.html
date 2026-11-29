@@ -7,78 +7,85 @@
 {% endblock %}
 
 {% block content %}
-<div class="bg-white dark:bg-slate-950 font-sans selection:bg-[#253E7D] selection:text-white">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<div class="bg-white dark:bg-slate-950 selection:bg-[#253E7D] selection:text-white" id="nmc-wrap" style="font-family:'Manrope',sans-serif;">
+<style>
+    #nmc-wrap h1, #nmc-wrap h2, #nmc-wrap h3, #nmc-wrap h4, #nmc-wrap .nmc-display { font-family:'Playfair Display',serif; }
+</style>
 
     <!-- ═══ HERO ═══ -->
     <section class="relative min-h-screen flex flex-col justify-between overflow-hidden pt-24" id="about">
-        <!-- Background layers -->
+        <!-- Background: a stained-glass-arch motif in place of a stock photo,
+             fitting a Catholic-diocese institution rather than a generic
+             campus photo -->
         <div class="absolute inset-0">
-            <div class="absolute inset-0 bg-slate-900">
-                <div class="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-overlay"
-                    style="background-image:url('https://images.unsplash.com/photo-1583373834259-46cc92173cb7?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80')">
-                </div>
-            </div>
-            <div class="absolute inset-0 bg-gradient-to-br from-[#253E7D] via-[#253E7D]/80 to-[#1a2d5a]"></div>
+            <div class="absolute inset-0 bg-gradient-to-br from-[#253E7D] via-[#253E7D]/90 to-[#1a2d5a]"></div>
+            <svg class="absolute inset-0 w-full h-full opacity-[0.1]" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+                <g fill="none" stroke="#B6E3D4" stroke-width="2.5">
+                    <path d="M400 650 L400 350 A150 150 0 0 1 700 350 L700 650"/>
+                    <path d="M460 650 L460 400 A90 90 0 0 1 640 400 L640 650"/>
+                    <line x1="550" y1="200" x2="550" y2="650"/>
+                </g>
+                <g fill="none" stroke="#B6E3D4" stroke-width="2.5">
+                    <path d="M100 650 L100 400 A110 110 0 0 1 320 400 L320 650"/>
+                    <line x1="210" y1="290" x2="210" y2="650"/>
+                </g>
+            </svg>
             <div
                 class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(182,227,212,0.12),transparent_65%)]">
             </div>
-            <!-- Animated blobs -->
-            <div class="absolute top-24 right-12 w-96 h-96 bg-[#B6E3D4]/10 rounded-full blur-3xl animate-pulse"></div>
-            <div class="absolute bottom-32 left-16 w-72 h-72 bg-white/5 rounded-full blur-2xl animate-pulse"
-                style="animation-delay:1.5s"></div>
         </div>
 
         <div class="relative z-10 text-center px-4 md:px-8 max-w-7xl mx-auto flex-1 flex flex-col justify-center py-20">
             <!-- Badge -->
             <div class="flex flex-wrap justify-center gap-4 mb-14">
                 <div
-                    class="inline-flex items-center gap-3 px-7 py-3 rounded-full bg-white/10 backdrop-blur-2xl border border-white/20 text-white text-[10px] md:text-xs font-black uppercase tracking-[0.4em] animate-in fade-in zoom-in duration-1000 shadow-2xl">
+                    class="inline-flex items-center gap-3 px-6 py-2.5 rounded-full bg-white/10 backdrop-blur-2xl border border-white/20 text-white text-xs font-bold shadow-lg">
                     <span
-                        class="w-2.5 h-2.5 rounded-full bg-[#B6E3D4] shadow-[0_0_12px_#B6E3D4] animate-pulse shrink-0"></span>
-                    Admissions Open 2026–27
+                        class="w-2.5 h-2.5 rounded-full bg-[#B6E3D4] shadow-[0_0_12px_#B6E3D4] shrink-0"></span>
+                    Admissions open 2026&ndash;27
                 </div>
                 <div
-                    class="inline-flex items-center gap-3 px-7 py-3 rounded-full bg-white/10 backdrop-blur-2xl border border-white/20 text-white text-[10px] md:text-xs font-black uppercase tracking-[0.4em] animate-in fade-in zoom-in duration-1000 shadow-2xl">
+                    class="inline-flex items-center gap-3 px-6 py-2.5 rounded-full bg-white/10 backdrop-blur-2xl border border-white/20 text-white text-xs font-bold shadow-lg">
                     <i data-lucide="shield-check" class="w-4 h-4 text-[#B6E3D4]"></i>
-                    APPROVED BY AICTE
+                    AICTE approved
                 </div>
             </div>
 
             <!-- College Logo -->
-            <div class="mb-8 mx-auto w-32 h-32 sm:w-44 sm:h-44 rounded-full border-[6px] border-[#B6E3D4]/20 shadow-[0_20px_50px_-10px_rgba(182,227,212,0.3)] overflow-hidden bg-white flex items-center justify-center animate-in zoom-in duration-700 transform hover:scale-105 transition-all p-6">
+            <div class="mb-8 mx-auto w-28 h-28 sm:w-36 sm:h-36 rounded-full border-4 border-[#B6E3D4]/20 shadow-[0_20px_50px_-10px_rgba(182,227,212,0.3)] overflow-hidden bg-white flex items-center justify-center p-5">
                 {% if college.logo_url %}
                 <img src="{{ college.logo_url }}" alt="{{ college.name }} Logo" class="w-full h-full object-contain">
                 {% else %}
-                <i data-lucide="graduation-cap" class="w-16 h-16 text-[#B6E3D4]"></i>
+                <i data-lucide="graduation-cap" class="w-14 h-14 text-[#B6E3D4]"></i>
                 {% endif %}
             </div>
 
             <!-- Headline -->
-            <h1 class="text-white font-black leading-[0.88] tracking-tighter mb-12 animate-in slide-in-from-bottom-16 duration-700"
-                style="font-size:clamp(3.5rem,11vw,9rem)">
-                Nirmala <span class="text-[#B6E3D4] italic">College</span><br />Mulanthuruthy
+            <h1 class="text-white font-bold leading-[1.05] tracking-tight mb-8"
+                style="font-size:clamp(2.6rem,6vw,4.6rem)">
+                Nirmala College, Muvattupuzha
             </h1>
 
             <!-- Sub -->
-            <p class="text-blue-100/80 font-semibold leading-relaxed mb-16 mx-auto animate-in fade-in slide-in-from-bottom-10 duration-1000"
-                style="max-width:52rem;font-size:clamp(1rem,2.5vw,1.5rem)">
+            <p class="text-blue-100/80 font-medium leading-relaxed mb-14 mx-auto"
+                style="max-width:46rem;font-size:clamp(1rem,1.8vw,1.25rem)">
                 A premier autonomous co-educational institution established in 1965 under the Diocese of Kothamangalam,
                 offering excellence in Arts, Science, Commerce and Management.
             </p>
 
             <!-- CTAs -->
-            <div
-                class="flex flex-col sm:flex-row gap-5 justify-center items-center animate-in fade-in slide-in-from-bottom-12 duration-1000">
+            <div class="flex flex-col sm:flex-row gap-5 justify-center items-center">
                 <a href="#apply"
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-4 bg-white text-[#253E7D] font-black py-6 px-14 rounded-[2rem] text-xl hover:bg-[#B6E3D4] hover:shadow-[0_25px_60px_-10px_rgba(182,227,212,0.6)] transition-all hover:-translate-y-2 active:scale-95">
-                    Apply Now <i data-lucide="arrow-right" class="w-6 h-6"></i>
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-white text-[#253E7D] font-bold py-5 px-11 rounded-2xl text-base hover:bg-[#B6E3D4] hover:shadow-[0_25px_60px_-10px_rgba(182,227,212,0.6)] transition-all hover:-translate-y-1 active:scale-95">
+                    Apply now <i data-lucide="arrow-right" class="w-5 h-5"></i>
                 </a>
                 {% comment %} P1 fix: this pointed at "#programs", but the section on
                    this page is actually id="courses" (see below) - the ids
                    never matched, so clicking the button did nothing. {% endcomment %}
                 <a href="#courses"
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-4 bg-white/10 backdrop-blur-xl text-white border border-white/25 font-bold py-6 px-14 rounded-[2rem] text-xl hover:bg-white/20 transition-all">
-                    Explore Programs <i data-lucide="layout-grid" class="w-6 h-6"></i>
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-white/10 backdrop-blur-xl text-white border border-white/25 font-semibold py-5 px-10 rounded-2xl text-base hover:bg-white/20 transition-all">
+                    Explore programmes <i data-lucide="layout-grid" class="w-5 h-5"></i>
                 </a>
             </div>
         </div>
@@ -89,17 +96,17 @@
                 <div
                     class="grid grid-cols-3 md:grid-cols-3 gap-0 bg-white/10 backdrop-blur-xl rounded-[2rem] border border-white/20 overflow-hidden text-white text-center py-8 md:py-10">
                     <div class="px-6 md:px-12 border-r border-white/10">
-                        <div class="text-4xl md:text-5xl font-black text-[#B6E3D4]">60+</div>
-                        <div class="text-xs font-bold uppercase tracking-widest opacity-60 mt-1">Years of Excellence
+                        <div class="nmc-display text-4xl md:text-5xl font-bold text-[#B6E3D4]">60+</div>
+                        <div class="text-xs font-semibold opacity-70 mt-1">Years of excellence
                         </div>
                     </div>
                     <div class="px-6 md:px-12 border-r border-white/10">
-                        <div class="text-4xl md:text-5xl font-black text-[#B6E3D4]">20+</div>
-                        <div class="text-xs font-bold uppercase tracking-widest opacity-60 mt-1">Programmes</div>
+                        <div class="nmc-display text-4xl md:text-5xl font-bold text-[#B6E3D4]">20+</div>
+                        <div class="text-xs font-semibold opacity-70 mt-1">Programmes</div>
                     </div>
                     <div class="px-6 md:px-12">
-                        <div class="text-4xl md:text-5xl font-black text-[#B6E3D4]">15+</div>
-                        <div class="text-xs font-bold uppercase tracking-widest opacity-60 mt-1">Departments</div>
+                        <div class="nmc-display text-4xl md:text-5xl font-bold text-[#B6E3D4]">15+</div>
+                        <div class="text-xs font-semibold opacity-70 mt-1">Departments</div>
                     </div>
                 </div>
             </div>
@@ -112,11 +119,9 @@
             <!-- Section header -->
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-10 mb-24">
                 <div>
-                    <span class="text-[#253E7D] font-black tracking-[0.5em] uppercase text-xs block mb-5">Academic
-                        Catalogue</span>
-                    <h2 class="font-black text-slate-900 dark:text-white leading-none tracking-tighter"
-                        style="font-size:clamp(2.5rem,7vw,6rem)">
-                        Programmes<br /><span class="text-[#253E7D]/20 dark:text-white/10">We Offer</span>
+                    <h2 class="nmc-display font-bold text-slate-900 dark:text-white leading-none tracking-tight"
+                        style="font-size:clamp(2.1rem,4.8vw,3.6rem)">
+                        Programmes we offer
                     </h2>
                 </div>
                 <p class="text-slate-500 font-semibold text-lg max-w-sm leading-relaxed">
@@ -163,11 +168,9 @@
         <div class="max-w-5xl mx-auto">
             <!-- Header -->
             <div class="text-center mb-24">
-                <span class="text-[#253E7D] font-black tracking-[0.5em] uppercase text-xs block mb-6">Online
-                    Admission</span>
-                <h2 class="font-black text-slate-900 dark:text-white tracking-tighter leading-none mb-8"
-                    style="font-size:clamp(2.5rem,7vw,6rem)">
-                    Begin Your<br /><span class="text-[#253E7D]">Journey</span>
+                <h2 class="nmc-display font-bold text-slate-900 dark:text-white leading-none mb-8"
+                    style="font-size:clamp(2.1rem,4.8vw,3.6rem)">
+                    Start your application
                 </h2>
                 <p class="text-slate-500 font-semibold text-xl max-w-2xl mx-auto">
                     Complete the 4-step form below to submit your application.
@@ -200,7 +203,7 @@
                     {% if messages %}
                     <div class="space-y-4 mb-12" id="form-messages">
                         {% for message in messages %}
-                        <div class="p-6 rounded-2xl border-2 flex items-center gap-5 font-bold text-lg animate-in zoom-in
+                        <div class="p-6 rounded-2xl border-2 flex items-center gap-5 font-bold text-lg
                             {% if message.tags == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-800
                             {% else %}bg-red-50 border-red-200 text-red-800{% endif %}">
                             <i data-lucide="{% if message.tags == 'success' %}check-circle{% else %}alert-circle{% endif %}"
@@ -215,23 +218,23 @@
                     <div id="step-1" class="step-content space-y-10">
                         <div class="grid md:grid-cols-2 gap-8">
                             <div class="nmc-field">
-                                <label class="nmc-label-text">Program of Choice</label>
+                                <label class="nmc-label-text">Programme</label>
                                 {{ form.course }}
                             </div>
                             <div class="nmc-field">
-                                <label class="nmc-label-text">Add-on Course</label>
+                                <label class="nmc-label-text">Specialization (add-on)</label>
                                 {{ form.addon_course }}
                             </div>
                             <div class="md:col-span-2 nmc-field">
-                                <label class="nmc-label-text">Reference Source</label>
+                                <label class="nmc-label-text">How did you hear about us?</label>
                                 {{ form.source }}
                             </div>
                             <div class="md:col-span-2 nmc-field">
-                                <label class="nmc-label-text">Full Name (as per certificates)</label>
+                                <label class="nmc-label-text">Full name (as per certificates)</label>
                                 {{ form.name }}
                             </div>
                             <div class="nmc-field">
-                                <label class="nmc-label-text">Date of Birth</label>
+                                <label class="nmc-label-text">Date of birth</label>
                                 {{ form.dob }}
                             </div>
                             <div class="nmc-field">
@@ -239,19 +242,19 @@
                                 {{ form.gender }}
                             </div>
                             <div class="nmc-field">
-                                <label class="nmc-label-text">Aadhaar Number</label>
+                                <label class="nmc-label-text">Aadhaar number</label>
                                 {{ form.aadhar_number }}
                             </div>
                             <div class="nmc-field">
-                                <label class="nmc-label-text">Mobile Number</label>
+                                <label class="nmc-label-text">Mobile number</label>
                                 {{ form.phone }}
                             </div>
                             <div class="nmc-field">
-                                <label class="nmc-label-text">Email Address</label>
+                                <label class="nmc-label-text">Email address</label>
                                 {{ form.email }}
                             </div>
                             <div class="nmc-field">
-                                <label class="nmc-label-text">Blood Group</label>
+                                <label class="nmc-label-text">Blood group</label>
                                 {{ form.blood_group }}
                             </div>
                             <div class="nmc-field">
@@ -261,7 +264,7 @@
                         </div>
                         <div class="flex justify-end pt-8">
                             <button type="button" onclick="goToStep(2)" class="nmc-btn-primary">
-                                Location Details <i data-lucide="map-pin" class="w-5 h-5"></i>
+                                Location details <i data-lucide="map-pin" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
@@ -270,11 +273,11 @@
                     <div id="step-2" class="step-content hidden space-y-10">
                         <div class="space-y-8">
                             <div class="nmc-field">
-                                <label class="nmc-label-text">Permanent Address</label>
+                                <label class="nmc-label-text">Permanent address</label>
                                 {{ form.permanent_address }}
                             </div>
                             <div class="nmc-field">
-                                <label class="nmc-label-text">Correspondence Address</label>
+                                <label class="nmc-label-text">Correspondence address</label>
                                 {{ form.correspondence_address }}
                             </div>
                             <div class="grid md:grid-cols-2 gap-8">
@@ -283,7 +286,7 @@
                                     {{ form.state }}
                                 </div>
                                 <div class="nmc-field">
-                                    <label class="nmc-label-text">City / Town</label>
+                                    <label class="nmc-label-text">City / town</label>
                                     {{ form.city }}
                                 </div>
                             </div>
@@ -293,7 +296,7 @@
                                 <i data-lucide="arrow-left" class="w-5 h-5"></i> Back
                             </button>
                             <button type="button" onclick="goToStep(3)" class="nmc-btn-primary">
-                                Family Details <i data-lucide="users" class="w-5 h-5"></i>
+                                Family details <i data-lucide="users" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
@@ -342,7 +345,7 @@
                                 <i data-lucide="arrow-left" class="w-5 h-5"></i> Back
                             </button>
                             <button type="button" onclick="goToStep(4)" class="nmc-btn-primary">
-                                Upload Documents <i data-lucide="paperclip" class="w-5 h-5"></i>
+                                Upload documents <i data-lucide="paperclip" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
@@ -357,7 +360,7 @@
                                         <i data-lucide="user-square" class="w-5 h-5"></i>
                                     </div>
                                     <span class="font-black text-xs uppercase tracking-widest text-teal-600">Passport
-                                        Size Photo</span>
+                                        size photo</span>
                                 </div>
                                 {{ form.photo }}
                                 <p class="text-[11px] font-bold text-slate-400 mt-3">JPEG/PNG only, max 2MB, passport-style portrait photo.</p>
@@ -368,8 +371,7 @@
                                         class="w-10 h-10 rounded-xl bg-[#253E7D]/10 text-[#253E7D] flex items-center justify-center">
                                         <i data-lucide="file" class="w-5 h-5"></i>
                                     </div>
-                                    <span class="font-black text-xs uppercase tracking-widest text-slate-500">10th
-                                        Marksheet</span>
+                                    <span class="font-bold text-sm text-slate-500">10th marksheet</span>
                                 </div>
                                 {{ form.doc_10th }}
                             </div>
@@ -379,8 +381,7 @@
                                         class="w-10 h-10 rounded-xl bg-[#253E7D]/10 text-[#253E7D] flex items-center justify-center">
                                         <i data-lucide="file" class="w-5 h-5"></i>
                                     </div>
-                                    <span class="font-black text-xs uppercase tracking-widest text-slate-500">11th
-                                        Marksheet</span>
+                                    <span class="font-bold text-sm text-slate-500">11th marksheet</span>
                                 </div>
                                 {{ form.doc_11th }}
                             </div>
@@ -390,8 +391,7 @@
                                         class="w-10 h-10 rounded-xl bg-[#253E7D]/10 text-[#253E7D] flex items-center justify-center">
                                         <i data-lucide="file" class="w-5 h-5"></i>
                                     </div>
-                                    <span class="font-black text-xs uppercase tracking-widest text-slate-500">12th
-                                        Marksheet</span>
+                                    <span class="font-bold text-sm text-slate-500">12th marksheet</span>
                                 </div>
                                 {{ form.doc_12th }}
                             </div>
@@ -401,8 +401,7 @@
                                         class="w-10 h-10 rounded-xl bg-[#B6E3D4]/30 text-teal-600 flex items-center justify-center">
                                         <i data-lucide="credit-card" class="w-5 h-5"></i>
                                     </div>
-                                    <span class="font-black text-xs uppercase tracking-widest text-teal-600">Aadhaar
-                                        Document</span>
+                                    <span class="font-bold text-sm text-teal-600">Aadhaar document</span>
                                 </div>
                                 {{ form.doc_aadhar }}
                             </div>
@@ -416,17 +415,14 @@
                             </div>
                             <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
                                 <div>
-                                    <h4 class="text-white font-black text-3xl mb-3">Registration Fee</h4>
+                                    <h4 class="text-white font-black text-3xl mb-3">Registration fee</h4>
                                     <p class="text-blue-200/70 font-semibold text-lg">
                                         Non-refundable processing fee · Payable via Google Pay / UPI QR
                                     </p>
                                 </div>
                                 <div class="text-center">
-                                    <div class="text-[#B6E3D4] font-black tracking-tighter"
+                                    <div class="text-[#B6E3D4] font-bold tracking-tight"
                                         style="font-size:4rem;line-height:1">₹1,500</div>
-                                    <div
-                                        class="text-blue-200/50 text-xs font-black uppercase tracking-widest mt-2 animate-pulse">
-                                        Gateway Active</div>
                                 </div>
                             </div>
                         </div>
@@ -439,7 +435,7 @@
                                 bg-[#B6E3D4] text-[#1a2d5a] font-black py-6 px-14 rounded-[2rem] text-xl
                                 hover:bg-white hover:shadow-[0_20px_50px_-10px_rgba(37,62,125,0.4)]
                                 transition-all hover:-translate-y-1 active:scale-95">
-                                Submit Application <i data-lucide="send" class="w-6 h-6"></i>
+                                Submit application <i data-lucide="send" class="w-6 h-6"></i>
                             </button>
                         </div>
                     </div>
@@ -449,11 +445,11 @@
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer
-        class="py-16 bg-[#1a2d5a] text-white/30 text-xs font-bold tracking-[0.5em] uppercase text-center border-t border-white/5" id="contact">
+    <!-- Footer strip -->
+    <div
+        class="py-16 bg-[#1a2d5a] text-white/40 text-sm font-semibold text-center border-t border-white/5" id="contact">
         Nirmala College, Muvattupuzha · Diocese of Kothamangalam · Est. 1965
-    </footer>
+    </div>
 
 </div><!-- end wrapper -->
 
@@ -517,11 +513,10 @@
         bottom: -2.5rem;
         left: 50%;
         transform: translateX(-50%);
-        font-size: 9px;
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: .35em;
-        color: rgba(255, 255, 255, 0.4);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .1em;
+        color: rgba(255, 255, 255, 0.5);
         white-space: nowrap;
         transition: all .4s;
     }
@@ -568,10 +563,9 @@
     }
 
     .nmc-label-text {
-        font-size: 10px;
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: .35em;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .02em;
         color: var(--nmc-blue);
         padding-left: .5rem;
     }
@@ -640,10 +634,9 @@
         display: inline-flex;
         align-items: center;
         gap: .5rem;
-        font-size: 11px;
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: .4em;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: .02em;
         color: #94a3b8;
         transition: all .3s;
     }
@@ -712,7 +705,7 @@
                     .then(data => {
                         if (nextBtn) {
                             nextBtn.disabled = false;
-                            nextBtn.innerHTML = 'Location Details <i data-lucide="map-pin" class="w-5 h-5"></i>';
+                            nextBtn.innerHTML = 'Location details <i data-lucide="map-pin" class="w-5 h-5"></i>';
                             if (typeof lucide !== 'undefined') lucide.createIcons();
                         }
                         if (data.exists) {
@@ -722,7 +715,7 @@
                                 alertDiv.id = 'duplicate-alert';
                                 currentStepEl.insertBefore(alertDiv, currentStepEl.firstChild);
                             }
-                            alertDiv.className = 'p-6 rounded-2xl bg-red-50 text-red-800 border-red-200 border-2 mb-10 font-bold flex items-center gap-4 animate-in zoom-in duration-300 relative';
+                            alertDiv.className = 'p-6 rounded-2xl bg-red-50 text-red-800 border-red-200 border-2 mb-10 font-bold flex items-center gap-4 relative';
                             alertDiv.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 shrink-0 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div class="flex-1">${data.message}</div>`;
                             document.getElementById('apply').scrollIntoView({ behavior: 'smooth' });
                             return;
@@ -734,7 +727,7 @@
                     .catch(() => {
                         if (nextBtn) {
                             nextBtn.disabled = false;
-                            nextBtn.innerHTML = 'Location Details <i data-lucide="map-pin" class="w-5 h-5"></i>';
+                            nextBtn.innerHTML = 'Location details <i data-lucide="map-pin" class="w-5 h-5"></i>';
                             if (typeof lucide !== 'undefined') lucide.createIcons();
                         }
                         executeStepTransition(step);

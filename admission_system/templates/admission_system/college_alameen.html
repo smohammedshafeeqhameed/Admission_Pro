@@ -3,14 +3,14 @@
 
 {% block footer_contact %}
 <a href="tel:+919946106370" class="flex items-center gap-2 text-white font-bold hover:text-primary transition-colors">
-    <i data-lucide="phone" class="w-4 h-4 text-[#F0900A]"></i> +91 99461 06370
+    <i data-lucide="phone" class="w-4 h-4 text-[#E8900D]"></i> +91 99461 06370
 </a>
 {% endblock %}
 
 {% block content %}
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<div class="bg-white dark:bg-slate-950 selection:bg-[#F0900A] selection:text-white" style="--aa-navy:#0A3A59;--aa-navy-deep:#052840;--aa-sky:#1C8FCB;--aa-gold:#F0900A;--aa-amber-deep:#9A5A06;--aa-paper:#F6F7F4;--aa-ink:#122530;font-family:'Source Sans 3',sans-serif;">
+<div class="bg-white dark:bg-slate-950 selection:bg-[#E8900D] selection:text-white" style="--aa-navy:#0A3A59;--aa-navy-deep:#052840;--aa-steel:#2E6A8F;--aa-gold:#E8900D;--aa-amber-deep:#8A530B;--aa-paper:#F6F7F4;--aa-ink:#122530;font-family:'Source Sans 3',sans-serif;">
 
     <!-- Rebrand the shared header for Al-Ameen's navy / gold identity -->
     <script>
@@ -28,12 +28,12 @@
                 // from success.html/manual_payment.html. That changed the
                 // href this selector needs to match - switched to a
                 // "href ends with #apply" match so this college's own
-                // brand restyle (orange CTA) still finds it.
+                // brand restyle (gold CTA) still finds it.
                 const navApply = header.querySelector('a[href$="#apply"]');
                 if (navApply) {
-                    navApply.style.background = '#F0900A';
+                    navApply.style.background = '#E8900D';
                     navApply.style.color = '#2E1A02';
-                    navApply.style.boxShadow = '0 10px 24px -8px rgba(240,144,10,0.5)';
+                    navApply.style.boxShadow = '0 10px 24px -8px rgba(232,144,13,0.5)';
                 }
             }
         });
@@ -41,18 +41,20 @@
 
     <!-- ═══ HERO ═══ -->
     <section class="relative overflow-hidden pt-20 pb-24" id="about" style="background:var(--aa-navy);">
+        <!-- faint drafting-blueprint grid, echoing engineering-drawing paper -->
+        <div class="absolute inset-0 opacity-[0.06]" style="background-image:linear-gradient(#ffffff 1px, transparent 1px), linear-gradient(90deg, #ffffff 1px, transparent 1px); background-size:42px 42px;"></div>
         <div class="relative z-10 max-w-7xl mx-auto px-6 md:px-10 grid lg:grid-cols-[1.05fr_0.95fr] gap-16 items-center">
 
             <!-- Left: copy -->
             <div>
-                <div class="bg-white rounded-2xl inline-block p-4 mb-9">
+                <div class="bg-white rounded-xl inline-block p-4 mb-9">
                     <img src="{% static 'admission_system/images/logos/alameen_logo_color.png' %}" alt="Al-Ameen Engineering College"
                         class="h-12 md:h-14 w-auto object-contain">
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3 mb-8">
                     <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-white text-xs font-semibold tracking-wide">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#F0900A]"></span> AICTE approved
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#E8900D]"></span> AICTE approved
                     </span>
                     <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-white text-xs font-semibold tracking-wide">
                         Affiliated to APJ Abdul Kalam Technological University
@@ -72,7 +74,7 @@
                 <div class="flex flex-wrap items-center gap-4 mb-14">
                     <a href="#apply"
                         class="inline-flex items-center gap-3 font-bold py-4 px-9 rounded-xl text-base transition-all hover:-translate-y-0.5"
-                        style="background:var(--aa-gold); color:#2E1A02; box-shadow:0 18px 36px -12px rgba(240,144,10,0.5);">
+                        style="background:var(--aa-gold); color:#2E1A02; box-shadow:0 18px 36px -12px rgba(232,144,13,0.5);">
                         Apply now <i data-lucide="arrow-right" class="w-5 h-5"></i>
                     </a>
                     <a href="#programs"
@@ -81,94 +83,118 @@
                     </a>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-px rounded-2xl overflow-hidden border border-white/10 max-w-xl bg-white/10">
-                    <div class="bg-[#0A3A59] px-4 py-5 text-center">
-                        <div class="text-2xl font-extrabold text-white" style="font-family:'Big Shoulders Display',sans-serif;">21</div>
-                        <div class="text-[11px] text-[#8FB2C7] font-medium mt-1">Years young</div>
+                <div class="flex flex-wrap items-center gap-7 md:gap-10">
+                    <div>
+                        <div class="text-3xl font-extrabold text-white" style="font-family:'Big Shoulders Display',sans-serif;">21</div>
+                        <div class="text-[11px] text-[#8FB2C7] font-medium mt-1 tracking-wide">Years young</div>
                     </div>
-                    <div class="bg-[#0A3A59] px-4 py-5 text-center">
-                        <div class="text-2xl font-extrabold text-white" style="font-family:'Big Shoulders Display',sans-serif;">7</div>
-                        <div class="text-[11px] text-[#8FB2C7] font-medium mt-1">B.Tech branches</div>
+                    <div class="w-px h-10 bg-white/15"></div>
+                    <div>
+                        <div class="text-3xl font-extrabold text-white" style="font-family:'Big Shoulders Display',sans-serif;">7</div>
+                        <div class="text-[11px] text-[#8FB2C7] font-medium mt-1 tracking-wide">B.Tech branches</div>
                     </div>
-                    <div class="bg-[#0A3A59] px-4 py-5 text-center">
-                        <div class="text-2xl font-extrabold text-white" style="font-family:'Big Shoulders Display',sans-serif;">2</div>
-                        <div class="text-[11px] text-[#8FB2C7] font-medium mt-1">M.Tech programmes</div>
+                    <div class="w-px h-10 bg-white/15"></div>
+                    <div>
+                        <div class="text-3xl font-extrabold text-white" style="font-family:'Big Shoulders Display',sans-serif;">2</div>
+                        <div class="text-[11px] text-[#8FB2C7] font-medium mt-1 tracking-wide">M.Tech programmes</div>
                     </div>
-                    <div class="bg-[#0A3A59] px-4 py-5 text-center">
-                        <div class="text-2xl font-extrabold text-white" style="font-family:'Big Shoulders Display',sans-serif;">11</div>
-                        <div class="text-[11px] text-[#8FB2C7] font-medium mt-1">Total programmes</div>
+                    <div class="w-px h-10 bg-white/15"></div>
+                    <div>
+                        <div class="text-3xl font-extrabold text-white" style="font-family:'Big Shoulders Display',sans-serif;">11</div>
+                        <div class="text-[11px] text-[#8FB2C7] font-medium mt-1 tracking-wide">Total programmes</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Right: precision-dial motif, echoing the gear-and-instrument identity and the campus's own fieldwork photo -->
+            <!-- Right: a drafting compass opened over blueprint paper, with the
+                 logo's own gear and diamond-crown motifs worked in behind it -->
             <div class="relative hidden lg:block">
-                <svg viewBox="0 0 520 520" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="260" cy="260" r="230" fill="none" stroke="#164A6C" stroke-width="1.5"/>
-                    <circle cx="260" cy="260" r="190" fill="none" stroke="#164A6C" stroke-width="1"/>
-                    <g stroke="#2E6A8F" stroke-width="2">
-                        <line x1="260" y1="30" x2="260" y2="60"/>
-                        <line x1="260" y1="460" x2="260" y2="490"/>
-                        <line x1="30" y1="260" x2="60" y2="260"/>
-                        <line x1="460" y1="260" x2="490" y2="260"/>
+                <svg viewBox="0 0 520 540" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A technical drafting compass open over blueprint paper, with a gear and diamond cluster behind it">
+                    <circle cx="260" cy="260" r="225" fill="none" stroke="#164A6C" stroke-width="1.5"/>
+                    <circle cx="260" cy="260" r="186" fill="none" stroke="#164A6C" stroke-width="1" stroke-dasharray="2 6" opacity="0.8"/>
+
+                    <!-- gear, echoing the logo, sitting behind the compass -->
+                    <g fill="none" stroke="#2E6A8F" stroke-width="10" opacity="0.5">
+                        <circle cx="260" cy="250" r="92"/>
                     </g>
-                    <g stroke="#2E6A8F" stroke-width="1" opacity="0.6">
-                        <line x1="113" y1="113" x2="134" y2="134"/>
-                        <line x1="407" y1="113" x2="386" y2="134"/>
-                        <line x1="113" y1="407" x2="134" y2="386"/>
-                        <line x1="407" y1="407" x2="386" y2="386"/>
+                    <g fill="#2E6A8F" opacity="0.5">
+                        <rect x="252" y="140" width="16" height="26" rx="3"/>
+                        <rect x="252" y="334" width="16" height="26" rx="3"/>
+                        <rect x="140" y="242" width="26" height="16" rx="3"/>
+                        <rect x="334" y="242" width="26" height="16" rx="3"/>
+                        <rect x="178" y="166" width="16" height="26" rx="3" transform="rotate(-45 186 179)"/>
+                        <rect x="326" y="166" width="16" height="26" rx="3" transform="rotate(45 334 179)"/>
+                        <rect x="178" y="312" width="16" height="26" rx="3" transform="rotate(45 186 325)"/>
+                        <rect x="326" y="312" width="16" height="26" rx="3" transform="rotate(-45 334 325)"/>
                     </g>
-                    <!-- tripod -->
-                    <g stroke="#1C8FCB" stroke-width="6" stroke-linecap="round" opacity="0.9">
-                        <line x1="260" y1="330" x2="180" y2="480"/>
-                        <line x1="260" y1="330" x2="260" y2="490"/>
-                        <line x1="260" y1="330" x2="340" y2="480"/>
+
+                    <!-- diamond cluster, echoing the logo's crown -->
+                    <g fill="#E8900D" opacity="0.85">
+                        <rect x="252" y="56" width="18" height="18" transform="rotate(45 261 65)"/>
+                        <rect x="226" y="76" width="16" height="16" transform="rotate(45 234 84)"/>
+                        <rect x="280" y="76" width="16" height="16" transform="rotate(45 288 84)"/>
                     </g>
-                    <!-- instrument head -->
-                    <circle cx="260" cy="260" r="80" fill="#F0900A"/>
-                    <circle cx="260" cy="260" r="80" fill="none" stroke="#0A3A59" stroke-width="4"/>
-                    <circle cx="260" cy="260" r="46" fill="#0A3A59"/>
-                    <rect x="236" y="178" width="48" height="60" rx="8" fill="#0A3A59"/>
-                    <circle cx="260" cy="200" r="14" fill="#F0900A"/>
-                    <g stroke="#FFFFFF" stroke-width="2" opacity="0.5">
-                        <line x1="260" y1="220" x2="260" y2="300"/>
-                        <line x1="220" y1="260" x2="300" y2="260"/>
-                    </g>
-                    <text x="130" y="505" fill="#8FB2C7" font-size="11" font-family="monospace" letter-spacing="1">AEC &middot; SHORNUR, PALAKKAD</text>
+
+                    <!-- the compass itself -->
+                    <circle cx="260" cy="150" r="9" fill="#F3F6F8"/>
+                    <path d="M260 150 L186 420" stroke="#F3F6F8" stroke-width="9" stroke-linecap="round"/>
+                    <path d="M260 150 L334 420" stroke="#F3F6F8" stroke-width="9" stroke-linecap="round"/>
+                    <path d="M260 150 L186 420" stroke="var(--aa-navy)" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M260 150 L334 420" stroke="var(--aa-navy)" stroke-width="3" stroke-linecap="round"/>
+                    <!-- hinge -->
+                    <circle cx="260" cy="150" r="13" fill="var(--aa-gold)" stroke="var(--aa-navy)" stroke-width="3"/>
+                    <!-- pencil tip -->
+                    <path d="M334 420 L344 448 L324 436 Z" fill="var(--aa-gold)"/>
+                    <!-- needle point -->
+                    <path d="M186 420 L178 444 L194 432 Z" fill="#CBD9E3"/>
+
+                    <text x="260" y="500" fill="#8FB2C7" font-size="13" font-family="'Source Sans 3',sans-serif" font-weight="600" letter-spacing="0.4" text-anchor="middle">Kulappully &middot; Shornur, Palakkad</text>
                 </svg>
             </div>
         </div>
     </section>
 
-    <!-- ═══ VISION / MISSION STRIP ═══ -->
-    <section class="py-20 px-6 md:px-10">
-        <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-8">
-            <div class="rounded-2xl p-9 border" style="border-color:rgba(10,58,89,0.12);">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-6" style="background:rgba(10,58,89,0.08);">
-                    <i data-lucide="target" class="w-5 h-5" style="color:var(--aa-navy);"></i>
-                </div>
-                <h3 class="font-bold text-xl mb-3" style="font-family:'Big Shoulders Display',sans-serif; color:var(--aa-navy);">Vision</h3>
-                <p class="text-slate-600 leading-relaxed">
-                    To be the most dynamic engineering college in Palakkad district, empowering students to become
-                    contributing affiliates of a technological society through rigorous, hands-on education.
+    <!-- ═══ VISION / MISSION ═══ -->
+    <section class="py-24 px-6 md:px-10" style="background:var(--aa-paper);">
+        <div class="max-w-6xl mx-auto grid lg:grid-cols-[0.8fr_1.2fr] gap-14 lg:gap-20 items-start">
+            <div class="lg:sticky lg:top-28">
+                <p class="leading-[1.2]" style="font-family:'Big Shoulders Display',sans-serif; font-weight:700; color:var(--aa-navy); font-size:clamp(1.8rem,2.8vw,2.5rem);">
+                    The most dynamic engineering college in Palakkad district.
                 </p>
+                <div class="mt-8 h-1 w-16 rounded-full" style="background:var(--aa-gold);"></div>
             </div>
-            <div class="rounded-2xl p-9 border" style="border-color:rgba(10,58,89,0.12);">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-6" style="background:rgba(240,144,10,0.1);">
-                    <i data-lucide="compass" class="w-5 h-5" style="color:var(--aa-gold);"></i>
+            <div class="space-y-12">
+                <div class="flex gap-6">
+                    <div class="shrink-0 w-11 h-11 rounded-lg flex items-center justify-center" style="background:rgba(10,58,89,0.08); color:var(--aa-navy);">
+                        <i data-lucide="target" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl mb-2" style="font-family:'Big Shoulders Display',sans-serif; color:var(--aa-navy);">Vision</h3>
+                        <p class="text-slate-600 leading-relaxed max-w-lg">
+                            To be the most dynamic engineering college in Palakkad district, empowering students to become
+                            contributing affiliates of a technological society through rigorous, hands-on education.
+                        </p>
+                    </div>
                 </div>
-                <h3 class="font-bold text-xl mb-3" style="font-family:'Big Shoulders Display',sans-serif; color:var(--aa-navy);">Mission</h3>
-                <p class="text-slate-600 leading-relaxed">
-                    Quality education and benevolent service for the blooming generation &mdash; an intellectually
-                    diverse campus, state-of-the-art facilities and guidance that prepares students for multifaceted
-                    career opportunities.
-                </p>
+                <div class="flex gap-6">
+                    <div class="shrink-0 w-11 h-11 rounded-lg flex items-center justify-center" style="background:rgba(232,144,13,0.14); color:var(--aa-amber-deep);">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl mb-2" style="font-family:'Big Shoulders Display',sans-serif; color:var(--aa-navy);">Mission</h3>
+                        <p class="text-slate-600 leading-relaxed max-w-lg">
+                            Quality education and benevolent service for the blooming generation &mdash; an intellectually
+                            diverse campus, state-of-the-art facilities and guidance that prepares students for multifaceted
+                            career opportunities.
+                        </p>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
     <!-- ═══ PROGRAMMES ═══ -->
-    <section class="py-24 px-6 md:px-10" id="programs" style="background:var(--aa-paper);">
+    <section class="py-24 px-6 md:px-10" id="programs" style="background:#ffffff;">
         <div class="max-w-7xl mx-auto">
             <!-- P1 fix: every sibling college template has an id="courses"
                  anchor inside its programmes section (in addition to
@@ -189,7 +215,7 @@
                 </div>
             </div>
 
-            <h3 class="font-bold text-sm uppercase tracking-[0.18em] mb-5" style="color:var(--aa-amber-deep);">B.Tech programmes</h3>
+            <h3 class="font-bold text-sm tracking-[0.1em] mb-5 inline-flex items-center gap-2 px-3 py-1 rounded-md" style="font-family:'Big Shoulders Display',sans-serif; color:var(--aa-amber-deep); background:rgba(232,144,13,0.08);">B.TECH PROGRAMMES</h3>
             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-16" id="btech-courses">
                 {% for course in courses %}
                 {% if 'B.Tech' in course.name %}
@@ -206,7 +232,7 @@
                 {% endfor %}
             </div>
 
-            <h3 class="font-bold text-sm uppercase tracking-[0.18em] mb-5" style="color:var(--aa-amber-deep);">Undergraduate programmes &middot; with specializations</h3>
+            <h3 class="font-bold text-sm tracking-[0.1em] mb-5 inline-flex items-center gap-2 px-3 py-1 rounded-md" style="font-family:'Big Shoulders Display',sans-serif; color:var(--aa-amber-deep); background:rgba(232,144,13,0.08);">UNDERGRADUATE &middot; WITH SPECIALIZATIONS</h3>
             <div class="grid sm:grid-cols-2 gap-7 mb-16" id="ug-courses">
                 {% for course in courses %}
                 {% if 'BCA' in course.name or 'BBA' in course.name %}
@@ -230,7 +256,7 @@
                 {% endfor %}
             </div>
 
-            <h3 class="font-bold text-sm uppercase tracking-[0.18em] mb-5" style="color:var(--aa-amber-deep);">M.Tech programmes</h3>
+            <h3 class="font-bold text-sm tracking-[0.1em] mb-5 inline-flex items-center gap-2 px-3 py-1 rounded-md" style="font-family:'Big Shoulders Display',sans-serif; color:var(--aa-amber-deep); background:rgba(232,144,13,0.08);">M.TECH PROGRAMMES</h3>
             <div class="grid sm:grid-cols-2 gap-6" id="mtech-courses">
                 {% for course in courses %}
                 {% if 'M.Tech' in course.name %}
@@ -250,7 +276,7 @@
     </section>
 
     <!-- ═══ ADMISSION FORM ═══ -->
-    <section class="py-24 px-4 md:px-10" id="apply">
+    <section class="py-24 px-4 md:px-10" id="apply" style="background:var(--aa-paper);">
         <div class="max-w-5xl mx-auto">
             <div class="text-center mb-16">
                 <h2 class="font-extrabold tracking-tight mb-5" style="font-family:'Big Shoulders Display',sans-serif; color:var(--aa-navy); font-size:clamp(2.1rem,4.2vw,3.1rem);">
@@ -260,7 +286,7 @@
                     family information and documents.</p>
             </div>
 
-            <div class="bg-white rounded-[2.5rem] shadow-[0_40px_90px_-30px_rgba(10,58,89,0.22)] border border-slate-100 overflow-hidden">
+            <div class="bg-white rounded-[1.75rem] shadow-[0_40px_90px_-30px_rgba(10,58,89,0.22)] border border-slate-100 overflow-hidden">
 
                 <!-- Step indicator -->
                 <div class="px-8 py-10 md:px-16" style="background:var(--aa-navy-deep);">
@@ -398,7 +424,7 @@
                                 {{ form.mother_mobile }}
                                 {{ form.mother_occupation }}
                             </div>
-                            <div class="md:col-span-2 rounded-2xl p-7 border-2 border-dashed space-y-5" style="background:rgba(240,144,10,0.06); border-color:rgba(240,144,10,0.35);">
+                            <div class="md:col-span-2 rounded-2xl p-7 border-2 border-dashed space-y-5" style="background:rgba(232,144,13,0.06); border-color:rgba(232,144,13,0.35);">
                                 <h4 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2" style="color:var(--aa-amber-deep);">
                                     <i data-lucide="shield" class="w-4 h-4"></i> Guardian &amp; emergency contact
                                 </h4>
@@ -422,9 +448,9 @@
                     <!-- STEP 4 -->
                     <div id="step-4" class="step-content hidden space-y-8">
                         <div class="grid sm:grid-cols-2 gap-6">
-                            <div class="aa-upload-card" style="border-color:rgba(240,144,10,0.45);">
+                            <div class="aa-upload-card" style="border-color:rgba(232,144,13,0.5);">
                                 <div class="flex items-center gap-3 mb-4">
-                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(240,144,10,0.14); color:var(--aa-amber-deep);">
+                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(232,144,13,0.14); color:var(--aa-amber-deep);">
                                         <i data-lucide="user-square" class="w-5 h-5"></i>
                                     </div>
                                     <span class="font-bold text-xs uppercase tracking-wider" style="color:var(--aa-amber-deep);">Passport size photo</span>
@@ -459,9 +485,9 @@
                                 </div>
                                 {{ form.doc_12th }}
                             </div>
-                            <div class="aa-upload-card sm:col-span-2" style="border-color:rgba(240,144,10,0.45);">
+                            <div class="aa-upload-card sm:col-span-2" style="border-color:rgba(232,144,13,0.5);">
                                 <div class="flex items-center gap-3 mb-4">
-                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(240,144,10,0.14); color:var(--aa-amber-deep);">
+                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(232,144,13,0.14); color:var(--aa-amber-deep);">
                                         <i data-lucide="credit-card" class="w-5 h-5"></i>
                                     </div>
                                     <span class="font-bold text-xs uppercase tracking-wider" style="color:var(--aa-amber-deep);">Aadhaar document</span>
@@ -471,7 +497,7 @@
                         </div>
 
                         <!-- Fee banner -->
-                        <div class="relative rounded-[1.75rem] overflow-hidden p-10 md:p-12" style="background:var(--aa-navy-deep);">
+                        <div class="relative rounded-[1.5rem] overflow-hidden p-10 md:p-12" style="background:var(--aa-navy-deep);">
                             <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
                                 <div>
                                     <h4 class="text-white font-bold text-2xl mb-2" style="font-family:'Big Shoulders Display',sans-serif;">Registration fee</h4>
@@ -489,7 +515,7 @@
                             </button>
                             <button type="submit" id="submit-btn" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-3
                                 font-bold py-5 px-12 rounded-xl text-lg transition-all hover:-translate-y-0.5 active:scale-95"
-                                style="background:var(--aa-gold); color:#2E1A02; box-shadow:0 18px 36px -12px rgba(240,144,10,0.5);">
+                                style="background:var(--aa-gold); color:#2E1A02; box-shadow:0 18px 36px -12px rgba(232,144,13,0.5);">
                                 Submit application <i data-lucide="send" class="w-5 h-5"></i>
                             </button>
                         </div>
@@ -526,35 +552,42 @@
         transition: all .25s ease;
     }
     #alameen-form input:focus, #alameen-form select:focus, #alameen-form textarea:focus {
-        border-color: var(--aa-sky);
+        border-color: var(--aa-steel);
         background: white;
-        box-shadow: 0 8px 24px -8px rgba(28,143,203,0.25);
+        box-shadow: 0 8px 24px -8px rgba(46,106,143,0.25);
     }
     #alameen-form textarea { min-height: 110px; }
 
     .aa-field { display:flex; flex-direction:column; gap:.5rem; }
     .aa-label-text { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: #6b7681; padding-left: .15rem; }
 
-    .aa-course-card { position:relative; background:#fff; border:1px solid #e6e9ec; border-top:4px solid var(--aa-navy); border-radius:1.1rem; overflow:hidden; transition:all .3s; }
-    .aa-course-card:hover { transform:translateY(-3px); box-shadow:0 26px 54px -26px rgba(10,58,89,0.28); }
-    .aa-course-card--gold { border-top-color:var(--aa-gold); }
-    .aa-course-card--outline { border-top-color:var(--aa-sky); }
+    .aa-course-card {
+        position:relative; background:#fff; border:1px solid #e6e9ec; border-radius:0.85rem;
+        overflow:hidden; transition:box-shadow .3s, transform .3s;
+        box-shadow: inset 6px 0 0 -2px var(--aa-navy);
+    }
+    .aa-course-card:hover { transform:translateY(-3px); box-shadow: inset 6px 0 0 -2px var(--aa-navy), 0 26px 54px -26px rgba(10,58,89,0.28); }
+    .aa-course-card--gold { box-shadow: inset 6px 0 0 -2px var(--aa-gold); }
+    .aa-course-card--gold:hover { box-shadow: inset 6px 0 0 -2px var(--aa-gold), 0 26px 54px -26px rgba(232,144,13,0.3); }
+    .aa-course-card--outline { box-shadow: inset 6px 0 0 -2px var(--aa-steel); }
+    .aa-course-card--outline:hover { box-shadow: inset 6px 0 0 -2px var(--aa-steel), 0 26px 54px -26px rgba(46,106,143,0.28); }
     .aa-course-icon { width:2.75rem; height:2.75rem; border-radius:0.85rem; display:flex; align-items:center; justify-content:center; margin-bottom:1rem; background:rgba(10,58,89,0.08); color:var(--aa-navy); }
-    .aa-course-icon--gold { background:rgba(240,144,10,0.12); color:var(--aa-amber-deep); }
-    .aa-addon-pill { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:5px 11px; border-radius:999px; color:var(--aa-amber-deep); border:1px solid rgba(240,144,10,0.35); background:rgba(240,144,10,0.08); }
+    .aa-course-icon--gold { background:rgba(232,144,13,0.14); color:var(--aa-amber-deep); }
+    .aa-addon-pill { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:5px 11px; border-radius:999px; color:var(--aa-amber-deep); border:1px solid rgba(232,144,13,0.4); background:rgba(232,144,13,0.08); }
 
     .aa-step {
         position: relative; display:flex; align-items:center; justify-content:center;
         width: 3.25rem; height: 3.25rem; border-radius: 1rem;
         background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5);
-        font-weight: 700; font-size: 1.1rem; transition: all .45s cubic-bezier(.34,1.56,.64,1);
+        font-weight: 700; font-size: 1.1rem; font-family:'Big Shoulders Display',sans-serif;
+        transition: all .45s cubic-bezier(.34,1.56,.64,1);
         flex-shrink: 0; z-index: 2;
     }
     @media(min-width:768px){ .aa-step{ width:4rem; height:4rem; font-size:1.3rem; } }
     .aa-step.active { background:white; color:var(--aa-navy); transform:scale(1.12); box-shadow:0 12px 30px -8px rgba(0,0,0,.35); }
     .aa-step.completed { background:var(--aa-gold); color:#2E1A02; }
     .aa-step-label { position:absolute; bottom:-1.9rem; left:50%; transform:translateX(-50%); font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.2em; color:rgba(255,255,255,0.4); white-space:nowrap; }
-    .aa-step.active .aa-step-label { color:#F0900A; }
+    .aa-step.active .aa-step-label { color:#E8900D; }
     @media(max-width:640px){ .aa-step-label{ display:none; } }
     .aa-line { flex:1; height:4px; background:rgba(255,255,255,0.12); border-radius:999px; position:relative; overflow:hidden; margin: 0 .5rem; }
     .aa-line::after { content:''; position:absolute; inset:0; background:var(--aa-gold); transform:translateX(-100%); transition:transform .7s ease; }

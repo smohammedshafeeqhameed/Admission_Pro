@@ -7,32 +7,21 @@
 {% endblock %}
 
 {% block content %}
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
     :root {
-        --ymbc-navy: #242f51; /* Official dark navy */
-        --ymbc-blue: #106eea; /* Official bright blue */
-        --ymbc-red: #f5300f; /* Official red accent */
-        --ymbc-gold: #ffc600; /* Official gold accent */
+        --ymbc-navy: #242f51;
+        --ymbc-blue: #106eea;
+        --ymbc-red: #f5300f;
+        --ymbc-gold: #ffc600;
     }
 
-    * {
-        font-family: 'Roboto', sans-serif !important;
+    #ymbc-wrap { font-family: 'Hanken Grotesk', sans-serif; }
+    #ymbc-wrap h1, #ymbc-wrap h2, #ymbc-wrap h3, #ymbc-wrap h4, .ymbc-display {
+        font-family: 'Sora', sans-serif;
     }
 
-    .ymbc-gradient {
-        background: linear-gradient(135deg, var(--ymbc-navy) 0%, #1e2640 100%);
-    }
-
-    .ymbc-accent-bg {
-        background-color: var(--ymbc-blue) !important;
-    }
-
-    .ymbc-text-accent {
-        color: var(--ymbc-blue) !important;
-    }
-    
-    /* Override tailwind orange classes to use official blue/red */
+    /* Bring Tailwind's default orange utilities in line with YMBC's own brand blue/gold */
     .bg-orange-500, .hover\:bg-orange-600:hover { background-color: var(--ymbc-blue) !important; }
     .text-orange-500, .hover\:text-orange-400:hover, .text-orange-400, .text-orange-600 { color: var(--ymbc-blue) !important; }
     .border-orange-500 { border-color: var(--ymbc-blue) !important; }
@@ -40,13 +29,11 @@
     .shadow-orange-500\/20 { box-shadow: 0 10px 15px -3px rgba(16, 110, 234, 0.2) !important; }
 </style>
 
-<!-- Top News Bar (Mimicking official site) -->
-<div class="bg-orange-500 text-white py-2 px-6 md:px-20 lg:px-40 text-xs font-bold overflow-hidden whitespace-nowrap">
-    <div class="flex items-center gap-4 animate-pulse">
-        <span class="bg-white text-orange-600 px-2 py-0.5 rounded text-[10px] uppercase">News</span>
-        <marquee scrollamount="5">Admissions Open for Academic Year 2026-27 | BCA, B.Com, BBA Applications Invited |
-            NAAC B++ Rated Institution</marquee>
-    </div>
+<div id="ymbc-wrap">
+
+<!-- Admissions strip -->
+<div class="bg-[#242f51] text-white py-2.5 px-6 md:px-20 lg:px-40 text-sm font-medium text-center">
+    Admissions open for 2026&ndash;27 &middot; BCA, B.Com, BBA applications invited &middot; NAAC B++ accredited
 </div>
 
 <!-- Custom Header Overwrite -->
@@ -72,7 +59,7 @@
             // suffix so this restyle still finds it.
             const applyBtns = document.querySelectorAll('header a[href$="#apply"], #mobile-menu a[href$="#apply"]');
             applyBtns.forEach(btn => {
-                btn.className = "bg-[#f19e12] text-white px-6 py-2.5 rounded-full font-black text-[10px] uppercase tracking-[0.2em] transition-all hover:scale-105 shadow-md hover:shadow-lg active:scale-95 border-none flex items-center justify-center";
+                btn.className = "bg-[#106eea] text-white px-6 py-2.5 rounded-full font-semibold text-sm transition-all hover:scale-105 shadow-md hover:shadow-lg active:scale-95 border-none flex items-center justify-center";
                 btn.style.setProperty('color', 'white', 'important');
             });
         }
@@ -80,74 +67,64 @@
 </script>
 
 <!-- Hero Section -->
-<section class="relative h-[700px] flex items-center justify-center overflow-hidden">
-    <div class="absolute inset-0 z-0 bg-cover bg-center scale-105 transition-transform duration-1000"
-        style="background-image: linear-gradient(rgba(36, 47, 81, 0.75), rgba(30, 38, 64, 0.85)), url('https://images.unsplash.com/photo-1541339907198-e08756ebafe3?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');">
-    </div>
+<section class="relative py-28 md:py-36 flex items-center justify-center overflow-hidden" style="background:linear-gradient(160deg, #242f51 0%, #1a2340 100%);">
+    <!-- Three-block campus motif: YMBC's real campus is organised into three
+         named blocks (Administrative, Marian, Media & Design) -->
+    <svg class="absolute inset-0 w-full h-full opacity-[0.1]" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="80" y="380" width="260" height="220" rx="10" stroke="#ffffff" stroke-width="2"/>
+        <rect x="470" y="280" width="260" height="320" rx="10" stroke="#ffc600" stroke-width="2.5"/>
+        <rect x="860" y="420" width="260" height="180" rx="10" stroke="#ffffff" stroke-width="2"/>
+        <circle cx="600" cy="150" r="60" stroke="#ffffff" stroke-width="1.5"/>
+        <circle cx="600" cy="150" r="30" stroke="#ffffff" stroke-width="1.5"/>
+        <path d="M340 480 H470 M730 440 H860" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6 6"/>
+    </svg>
+
     <div class="relative z-10 text-center px-4 max-w-5xl">
-        <div class="flex flex-wrap justify-center gap-4 mb-10">
-            <div
-                class="inline-flex items-center gap-3 bg-white/10 backdrop-blur-md border border-white/20 text-white font-black px-6 py-2 rounded-full text-[10px] uppercase tracking-[0.3em]">
-                <span class="w-2 h-2 rounded-full bg-orange-500 animate-ping"></span>
-                Admissions Open 2026-27
-            </div>
-            <div
-                class="inline-flex items-center gap-3 bg-white/10 backdrop-blur-md border border-white/20 text-white font-black px-6 py-2 rounded-full text-[10px] uppercase tracking-[0.3em]">
-                <i data-lucide="shield-check" class="w-4 h-4 text-orange-500"></i>
-                APPROVED BY AICTE
-            </div>
+        <div class="flex flex-wrap justify-center gap-3 mb-10">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-white text-xs font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#ffc600]"></span> Admissions open for 2026&ndash;27
+            </span>
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-white text-xs font-semibold">
+                NAAC B++ &middot; AICTE approved
+            </span>
         </div>
 
-        <div class="mb-10 relative">
-            <h1 class="text-white text-5xl md:text-8xl font-black leading-none tracking-tighter mb-4 drop-shadow-2xl">
-                YELDO MAR <br>
-                <span class="text-orange-500">BASELIOS</span> COLLEGE
-            </h1>
-            <div class="h-1.5 w-32 bg-orange-500 mx-auto rounded-full"></div>
-        </div>
+        <h1 class="ymbc-display text-white font-bold leading-[1.05] tracking-tight mb-6" style="font-size:clamp(2.3rem,5.2vw,4rem);">
+            Yeldo Mar Baselios College
+        </h1>
 
-        <p
-            class="text-slate-100 text-xl md:text-2xl max-w-3xl mx-auto mb-12 leading-relaxed font-medium drop-shadow-md italic">
-            "Education is a Human Right, the choice of a college is your right."
+        <p class="text-slate-300 text-lg md:text-xl max-w-2xl mx-auto mb-12 leading-relaxed">
+            A Christian-minority, self-financing college in Kothamangalam, built around media, design and
+            job-oriented degree programmes &mdash; affiliated to Mahatma Gandhi University.
         </p>
 
-        <div class="flex flex-col sm:flex-row gap-6 justify-center">
-            <a class="bg-orange-500 text-white font-black py-5 px-12 rounded-sm text-lg hover:bg-orange-600 hover:scale-105 transition-all shadow-2xl shadow-orange-500/20 uppercase tracking-widest"
-                href="#apply">Apply Online</a>
-            <a class="bg-transparent text-white border-2 border-white font-black py-5 px-12 rounded-sm text-lg hover:bg-white hover:text-[#242f51] transition-all uppercase tracking-widest"
-                href="#courses">Prospectus</a>
-        </div>
-    </div>
-
-    <!-- NAAC Badge Mockup -->
-    <div
-        class="absolute bottom-10 right-10 hidden lg:block bg-white p-4 rounded-xl shadow-2xl border-t-4 border-orange-500">
-        <div class="text-center">
-            <div class="text-[#242f51] font-black text-2xl">NAAC</div>
-            <div class="text-orange-500 font-extrabold text-3xl">B++</div>
-            <div class="text-slate-400 text-[10px] font-bold uppercase tracking-widest">Accredited</div>
+        <div class="flex flex-col sm:flex-row gap-5 justify-center">
+            <a class="bg-[#106eea] text-white font-semibold py-4 px-10 rounded-xl text-base hover:bg-[#0d5ac4] hover:-translate-y-0.5 transition-all shadow-lg"
+                href="#apply">Apply online</a>
+            <a class="bg-transparent text-white border border-white/30 font-semibold py-4 px-10 rounded-xl text-base hover:bg-white/10 transition-all"
+                href="#courses">View programmes</a>
         </div>
     </div>
 </section>
 
-<!-- Stats Section (New for YMBC) -->
-<section class="py-12 bg-[#242f51] text-white">
+<!-- Facts strip: real, verifiable identity rather than generic marketing stats -->
+<section class="py-12 bg-[#1a2340] text-white">
     <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 px-6">
         <div class="text-center">
-            <div class="text-4xl font-black text-orange-500">25+</div>
-            <div class="text-xs font-bold uppercase tracking-widest opacity-80">Years of Legacy</div>
+            <div class="ymbc-display text-3xl font-bold text-[#ffc600]">2003</div>
+            <div class="text-xs font-medium opacity-70 mt-1">Established</div>
         </div>
         <div class="text-center">
-            <div class="text-4xl font-black text-orange-500">5000+</div>
-            <div class="text-xs font-bold uppercase tracking-widest opacity-80">Alumni Network</div>
+            <div class="ymbc-display text-3xl font-bold text-[#ffc600]">B++</div>
+            <div class="text-xs font-medium opacity-70 mt-1">NAAC grade</div>
         </div>
         <div class="text-center">
-            <div class="text-4xl font-black text-orange-500">50+</div>
-            <div class="text-xs font-bold uppercase tracking-widest opacity-80">Industry Partners</div>
+            <div class="ymbc-display text-3xl font-bold text-[#ffc600]">MGU</div>
+            <div class="text-xs font-medium opacity-70 mt-1">Kottayam affiliated</div>
         </div>
         <div class="text-center">
-            <div class="text-4xl font-black text-orange-500">100%</div>
-            <div class="text-xs font-bold uppercase tracking-widest opacity-80">Placement Support</div>
+            <div class="ymbc-display text-3xl font-bold text-[#ffc600]">3</div>
+            <div class="text-xs font-medium opacity-70 mt-1">Campus blocks</div>
         </div>
     </div>
 </section>
@@ -157,19 +134,9 @@
     <div class="grid lg:grid-cols-2 gap-24 items-center max-w-7xl mx-auto">
         <div class="relative">
             <div class="absolute -top-16 -left-16 w-64 h-64 bg-orange-500/5 rounded-full blur-3xl -z-10"></div>
-            <div class="flex items-center gap-4 mb-8">
-                <div class="h-1px w-12 bg-orange-500"></div>
-                <h2 class="text-[#242f51] font-black tracking-[0.4em] uppercase text-xs">Discover YMBC</h2>
-            </div>
 
-            <h3
-                class="text-5xl md:text-6xl font-black mb-10 text-slate-900 dark:text-white leading-[1.1] tracking-tight">
-                Empowering <span class="relative inline-block">
-                    Minds
-                    <svg class="absolute -bottom-2 left-0 w-full" viewBox="0 0 100 10" preserveAspectRatio="none">
-                        <path d="M0 5 Q 25 0, 50 5 T 100 5" stroke="#FF9900" stroke-width="4" fill="transparent" />
-                    </svg>
-                </span> <br>Since 1995.
+            <h3 class="ymbc-display text-4xl md:text-5xl font-bold mb-10 text-slate-900 dark:text-white leading-[1.1] tracking-tight">
+                A Christian-minority college built for media, design and job-ready careers
             </h3>
 
             <div
@@ -181,14 +148,12 @@
                 <div
                     class="flex items-start gap-4 p-6 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 transition-all hover:shadow-xl hover:-translate-y-1">
                     <div
-                        class="w-14 h-14 rounded-2xl bg-orange-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-orange-500/20">
+                        class="w-14 h-14 rounded-2xl bg-[#106eea] text-white flex items-center justify-center shrink-0 shadow-lg shadow-orange-500/20">
                         <i data-lucide="award" class="w-7 h-7"></i>
                     </div>
                     <div>
-                        <h4
-                            class="font-black text-slate-900 dark:text-white uppercase text-[10px] tracking-widest mb-1">
-                            Accreditation</h4>
-                        <p class="text-sm font-bold text-slate-500">NAAC B++ Rated Institution</p>
+                        <h4 class="font-bold text-slate-900 dark:text-white text-sm mb-1">Accreditation</h4>
+                        <p class="text-sm font-medium text-slate-500">NAAC B++, approved by AICTE</p>
                     </div>
                 </div>
                 <div
@@ -197,24 +162,28 @@
                         <i data-lucide="users" class="w-7 h-7"></i>
                     </div>
                     <div>
-                        <h4 class="font-black text-blue-200 uppercase text-[10px] tracking-widest mb-1">Mentorship</h4>
-                        <p class="text-sm font-bold text-white">Expert Academic Faculty</p>
+                        <h4 class="font-bold text-blue-200 text-sm mb-1">Affiliation</h4>
+                        <p class="text-sm font-medium text-white">Mahatma Gandhi University, Kottayam</p>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="grid grid-cols-2 gap-4">
-           
-            <div class="space-y-4 pt-12">
-                <img class="rounded-2xl w-full h-48 object-cover shadow-xl"
-                    src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
-                    alt="Students">
-                <div class="bg-orange-500 p-8 rounded-2xl text-white shadow-xl">
-                    <i data-lucide="quote" class="w-10 h-10 mb-4 opacity-50"></i>
-                    <p class="font-bold text-lg leading-snug">"Empowering students to reach their full potential through
-                        holistic development."</p>
-                </div>
-            </div>
+        <div class="relative">
+            <!-- Three campus blocks: Administrative, Marian, Media & Design -->
+            <svg viewBox="0 0 440 460" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="30" y="230" width="170" height="150" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+                <rect x="230" y="150" width="180" height="230" rx="14" fill="#242f51"/>
+                <rect x="60" y="30" width="150" height="150" rx="14" fill="#fffbea" stroke="#ffc600" stroke-width="2"/>
+                <path d="M200 90 H230" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5 5"/>
+                <path d="M160 230 V180" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5 5"/>
+                <text x="105" y="118" text-anchor="middle" fill="#242f51" font-size="13" font-weight="700" font-family="sans-serif">Marian</text>
+                <text x="105" y="136" text-anchor="middle" fill="#242f51" font-size="13" font-weight="700" font-family="sans-serif">Block</text>
+                <text x="320" y="258" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" font-family="sans-serif">Media &amp;</text>
+                <text x="320" y="276" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" font-family="sans-serif">Design Block</text>
+                <text x="115" y="313" text-anchor="middle" fill="#242f51" font-size="13" font-weight="700" font-family="sans-serif">Admin</text>
+                <text x="115" y="331" text-anchor="middle" fill="#242f51" font-size="13" font-weight="700" font-family="sans-serif">Block</text>
+            </svg>
+            <p class="text-center text-sm text-slate-400 mt-4">The YMBC campus in Kothamangalam is organised into three named blocks.</p>
         </div>
     </div>
 </section>
@@ -224,18 +193,10 @@
     <div class="max-w-7xl mx-auto">
         <div class="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-8">
             <div class="space-y-4">
-                <div class="flex items-center gap-4">
-                    <div class="h-px w-8 bg-[#242f51]"></div>
-                    <h2 class="text-[#242f51] font-black tracking-[0.3em] uppercase text-[10px]">Excellence in Education
-                    </h2>
-                </div>
-                <h3 class="text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight">Academic
-                    <br>Offerings
-                </h3>
+                <h3 class="ymbc-display text-4xl md:text-5xl font-bold text-slate-900 dark:text-white tracking-tight">Programmes on offer</h3>
             </div>
             <p class="max-w-md text-slate-500 font-medium text-lg leading-relaxed">
-                Discover our specialized undergraduate and postgraduate programs designed to build strong foundations
-                for your career.
+                Undergraduate and postgraduate programmes in media, design, computer applications and commerce.
             </p>
         </div>
 
@@ -252,14 +213,14 @@
                         class="w-16 h-16 bg-slate-50 dark:bg-slate-800 rounded-2xl flex items-center justify-center text-[#242f51] mb-8 group-hover:bg-[#242f51] group-hover:text-white transition-all duration-500">
                         <i data-lucide="graduation-cap" class="w-8 h-8"></i>
                     </div>
-                    <h4 class="text-2xl font-black mb-4 text-slate-900 dark:text-white leading-tight">{{ course.name }}
+                    <h4 class="ymbc-display text-2xl font-bold mb-4 text-slate-900 dark:text-white leading-tight">{{ course.name }}
                     </h4>
                     <p class="text-slate-500 dark:text-slate-400 mb-8 leading-relaxed font-medium">
                         Comprehensive curriculum focused on industry requirements and leadership development.
                     </p>
                     <a href="#apply"
-                        class="inline-flex items-center gap-2 text-[#242f51] font-black uppercase text-[10px] tracking-[0.2em] hover:gap-4 transition-all">
-                        Enroll Now <i data-lucide="chevron-right" class="w-4 h-4 text-orange-500"></i>
+                        class="inline-flex items-center gap-2 text-[#242f51] font-semibold text-sm hover:gap-4 transition-all">
+                        Enroll now <i data-lucide="chevron-right" class="w-4 h-4 text-[#106eea]"></i>
                     </a>
                 </div>
             </div>
@@ -280,27 +241,26 @@
                 <div id="connector-2" class="ymbc-step-connector"></div>
                 <div id="step-3-btn" class="ymbc-step-badge">3<span class="ymbc-step-label">Documents</span></div>
             </div>
-            <div class="text-[10px] font-extrabold uppercase tracking-[0.3em] text-[#242f51] opacity-40">Section <span
+            <div class="text-xs font-semibold text-[#242f51] opacity-50">Section <span
                     id="current-step-num">1</span>/3</div>
         </div>
 
         <div class="flex flex-col lg:flex-row bg-[#242f51] rounded-[4rem] overflow-hidden shadow-3xl text-white">
-            <div class="lg:w-1/3 p-12 lg:p-16 ymbc-gradient flex flex-col justify-between">
+            <div class="lg:w-1/3 p-12 lg:p-16" style="background:linear-gradient(135deg, #242f51 0%, #1a2340 100%);">
                 <div>
-                    <h2 class="text-4xl font-black mb-8 leading-tight">Join the <span
-                            class="text-orange-500">YMBC</span> <br>Community</h2>
+                    <h2 class="ymbc-display text-3xl font-bold mb-8 leading-tight">Start your application</h2>
                     <p class="text-blue-100/80 mb-12 text-lg leading-relaxed font-medium">Please provide accurate
                         information to ensure a smooth admission process.</p>
                 </div>
 
                 <div class="space-y-8">
                     <div class="flex items-center gap-5">
-                        <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-orange-400">
+                        <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-[#ffc600]">
                             <i data-lucide="help-circle" class="w-6 h-6"></i>
                         </div>
                         <div>
-                            <p class="text-[10px] font-black uppercase tracking-widest text-blue-200">Need Help?</p>
-                            <p class="text-lg font-bold italic">admissions@ymbc.edu.in</p>
+                            <p class="text-xs font-semibold text-blue-200">Need help?</p>
+                            <p class="text-lg font-bold">admissions@ymbc.edu.in</p>
                         </div>
                     </div>
                 </div>
@@ -325,7 +285,7 @@
                     {% endif %}
 
                     <!-- Step 1: Personal -->
-                    <div id="step-1" class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                    <div id="step-1" class="space-y-8">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div class="md:col-span-2 space-y-2">
                                 <label class="ymbc-label">Course Selection</label>
@@ -333,7 +293,7 @@
                                 {{ form.addon_course }}
                             </div>
                             <div class="md:col-span-2 space-y-2">
-                                <label class="ymbc-label">Reference Source</label>
+                                <label class="ymbc-label">How did you hear about us?</label>
                                 {{ form.source }}
                             </div>
                             <div class="space-y-2">
@@ -341,7 +301,7 @@
                                 {{ form.name }}
                             </div>
                             <div class="space-y-2">
-                                <label class="ymbc-label">Date of Birth</label>
+                                <label class="ymbc-label">Date of birth</label>
                                 {{ form.dob }}
                             </div>
                             <div class="space-y-2">
@@ -349,19 +309,19 @@
                                 {{ form.gender }}
                             </div>
                             <div class="space-y-2">
-                                <label class="ymbc-label">Aadhaar Number</label>
+                                <label class="ymbc-label">Aadhaar number</label>
                                 {{ form.aadhar_number }}
                             </div>
                             <div class="space-y-2">
-                                <label class="ymbc-label">Mobile Number</label>
+                                <label class="ymbc-label">Mobile number</label>
                                 {{ form.phone }}
                             </div>
                             <div class="space-y-2">
-                                <label class="ymbc-label">Email ID</label>
+                                <label class="ymbc-label">Email address</label>
                                 {{ form.email }}
                             </div>
                             <div class="space-y-2">
-                                <label class="ymbc-label">Blood Group</label>
+                                <label class="ymbc-label">Blood group</label>
                                 {{ form.blood_group }}
                             </div>
                             <div class="space-y-2">
@@ -369,11 +329,11 @@
                                 {{ form.category }}
                             </div>
                             <div class="md:col-span-2 space-y-2">
-                                <label class="ymbc-label">Permanent Address</label>
+                                <label class="ymbc-label">Permanent address</label>
                                 {{ form.permanent_address }}
                             </div>
                             <div class="md:col-span-2 space-y-2">
-                                <label class="ymbc-label">Correspondence Address</label>
+                                <label class="ymbc-label">Correspondence address</label>
                                 {{ form.correspondence_address }}
                             </div>
                             <div class="space-y-2">
@@ -387,20 +347,20 @@
                         </div>
                         <div class="pt-10 flex justify-end">
                             <button type="button" onclick="nextYmbcStep(2)"
-                                class="h-16 px-12 bg-[#242f51] text-white font-black rounded-2xl hover:bg-orange-600 transition-all flex items-center gap-4 group">
-                                Next: Family Info <i data-lucide="arrow-right"
+                                class="h-16 px-12 bg-[#242f51] text-white font-semibold rounded-2xl hover:bg-[#106eea] transition-all flex items-center gap-4 group">
+                                Next: family info <i data-lucide="arrow-right"
                                     class="w-5 h-5 group-hover:translate-x-2 transition-transform"></i>
                             </button>
                         </div>
                     </div>
 
                     <!-- Step 2: Family -->
-                    <div id="step-2" class="hidden space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                    <div id="step-2" class="hidden space-y-10">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
                             <div class="space-y-6">
                                 <h4
-                                    class="text-orange-500 font-black uppercase tracking-widest text-xs border-l-4 border-orange-500 pl-3">
-                                    Father's Information</h4>
+                                    class="text-[#106eea] font-bold text-sm border-l-4 border-[#106eea] pl-3">
+                                    Father's details</h4>
                                 <div class="space-y-4">
                                     {{ form.father_name }}
                                     {{ form.father_mobile }}
@@ -409,8 +369,8 @@
                             </div>
                             <div class="space-y-6">
                                 <h4
-                                    class="text-orange-500 font-black uppercase tracking-widest text-xs border-l-4 border-orange-500 pl-3">
-                                    Mother's Information</h4>
+                                    class="text-[#106eea] font-bold text-sm border-l-4 border-[#106eea] pl-3">
+                                    Mother's details</h4>
                                 <div class="space-y-4">
                                     {{ form.mother_name }}
                                     {{ form.mother_mobile }}
@@ -419,8 +379,8 @@
                             </div>
                             <div class="md:col-span-2 space-y-6 pt-6 border-t border-slate-100 dark:border-slate-800">
                                 <h4
-                                    class="text-orange-500 font-black uppercase tracking-widest text-xs border-l-4 border-orange-500 pl-3">
-                                    Guardian & Communication</h4>
+                                    class="text-[#106eea] font-bold text-sm border-l-4 border-[#106eea] pl-3">
+                                    Guardian &amp; emergency contact</h4>
                                 <div class="grid md:grid-cols-3 gap-6">
                                     {{ form.guardian_name }}
                                     {{ form.guardian_mobile }}
@@ -430,38 +390,37 @@
                         </div>
                         <div class="pt-10 flex justify-between items-center">
                             <button type="button" onclick="nextYmbcStep(1)"
-                                class="text-slate-400 font-black uppercase text-[10px] tracking-widest hover:text-orange-500 transition-colors">Go
-                                Back</button>
+                                class="text-slate-400 font-semibold text-sm hover:text-orange-500 transition-colors">Back</button>
                             <button type="button" onclick="nextYmbcStep(3)"
-                                class="h-16 px-12 bg-[#242f51] text-white font-black rounded-2xl hover:bg-orange-600 transition-all flex items-center gap-4 group">
-                                Next: Documents <i data-lucide="arrow-right"
+                                class="h-16 px-12 bg-[#242f51] text-white font-semibold rounded-2xl hover:bg-[#106eea] transition-all flex items-center gap-4 group">
+                                Next: documents <i data-lucide="arrow-right"
                                     class="w-5 h-5 group-hover:translate-x-2 transition-transform"></i>
                             </button>
                         </div>
                     </div>
 
                     <!-- Step 3: Documents -->
-                    <div id="step-3" class="hidden space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                    <div id="step-3" class="hidden space-y-10">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div class="ymbc-doc-card">
-                                <p class="ymbc-label mb-3">Passport Size Photo</p>
+                                <p class="ymbc-label mb-3">Passport size photo</p>
                                 {{ form.photo }}
                                 <p class="text-[11px] font-bold text-slate-400 mt-3">JPEG/PNG only, max 2MB, passport-style portrait photo.</p>
                             </div>
                             <div class="ymbc-doc-card">
-                                <p class="ymbc-label mb-3">10th Documents</p>
+                                <p class="ymbc-label mb-3">10th documents</p>
                                 {{ form.doc_10th }}
                             </div>
                             <div class="ymbc-doc-card">
-                                <p class="ymbc-label mb-3">11th Documents (Optional)</p>
+                                <p class="ymbc-label mb-3">11th documents (optional)</p>
                                 {{ form.doc_11th }}
                             </div>
                             <div class="ymbc-doc-card">
-                                <p class="ymbc-label mb-3">12th Documents (Optional)</p>
+                                <p class="ymbc-label mb-3">12th documents (optional)</p>
                                 {{ form.doc_12th }}
                             </div>
                             <div class="ymbc-doc-card">
-                                <p class="ymbc-label mb-3">Aadhaar Card</p>
+                                <p class="ymbc-label mb-3">Aadhaar card</p>
                                 {{ form.doc_aadhar }}
                             </div>
                         </div>
@@ -470,21 +429,19 @@
                             class="bg-orange-50 dark:bg-orange-900/10 p-8 rounded-3xl border-2 border-orange-100 dark:border-orange-900/20 text-orange-800 dark:text-orange-200">
                             <div class="flex items-center gap-4 mb-3">
                                 <i data-lucide="alert-circle" class="w-6 h-6"></i>
-                                <span class="font-black uppercase tracking-widest text-sm text-orange-600">Secure
-                                    Payment Required</span>
+                                <span class="font-bold text-sm text-orange-600">Registration fee</span>
                             </div>
                             <p class="font-medium">Finalizing the application requires a mandatory registration fee of
-                                <span class="text-2xl font-black">₹1,500</span>. You will be redirected to the Google Pay / UPI payment page.
+                                <span class="text-2xl font-black">₹1,500</span>, payable via Google Pay / UPI on the next page.
                             </p>
                         </div>
 
                         <div class="pt-10 flex justify-between items-center">
                             <button type="button" onclick="nextYmbcStep(2)"
-                                class="text-slate-400 font-black uppercase text-[10px] tracking-widest hover:text-orange-500 transition-colors">Go
-                                Back</button>
+                                class="text-slate-400 font-semibold text-sm hover:text-orange-500 transition-colors">Back</button>
                             <button type="submit" id="submit-btn"
-                                class="hidden h-20 px-16 bg-orange-500 text-white font-black rounded-2xl shadow-3xl shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all uppercase tracking-widest text-sm">
-                                Submit & pay ₹1,500
+                                class="hidden h-20 px-16 bg-orange-500 text-white font-bold rounded-2xl shadow-3xl shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all text-base">
+                                Submit &amp; pay &#8377;1,500
                             </button>
                         </div>
                     </div>
@@ -496,11 +453,9 @@
 
 <style>
     .ymbc-label {
-        text-transform: uppercase;
-        letter-spacing: 0.2em;
-        font-weight: 900;
-        font-size: 10px;
-        color: #94a3b8;
+        font-weight: 700;
+        font-size: 12px;
+        color: #64748b;
         display: block;
         margin-left: 0.25rem;
     }
@@ -542,10 +497,8 @@
         bottom: -1.75rem;
         left: 50%;
         transform: translateX(-50%);
-        font-size: 9px;
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: 0.2em;
+        font-size: 11px;
+        font-weight: 700;
         color: #94a3b8;
         white-space: nowrap;
         display: none;
@@ -638,7 +591,7 @@
                     .then(data => {
                         if (nextBtn) {
                             nextBtn.disabled = false;
-                            nextBtn.innerHTML = 'Next: Family Info <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-2 transition-transform"></i>';
+                            nextBtn.innerHTML = 'Next: family info <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-2 transition-transform"></i>';
                             if (typeof lucide !== 'undefined') lucide.createIcons();
                         }
                         if (data.exists) {
@@ -648,7 +601,7 @@
                                 alertDiv.id = 'duplicate-alert';
                                 currentStepEl.insertBefore(alertDiv, currentStepEl.firstChild);
                             }
-                            alertDiv.className = 'p-5 rounded-2xl bg-red-50 text-red-700 border-red-100 border-2 mb-10 font-black flex items-center gap-3 animate-in zoom-in duration-300 relative';
+                            alertDiv.className = 'p-5 rounded-2xl bg-red-50 text-red-700 border-red-100 border-2 mb-10 font-black flex items-center gap-3 relative';
                             alertDiv.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div class="flex-1">${data.message}</div>`;
                             document.getElementById('apply').scrollIntoView({ behavior: 'smooth' });
                             return;
@@ -660,7 +613,7 @@
                     .catch(() => {
                         if (nextBtn) {
                             nextBtn.disabled = false;
-                            nextBtn.innerHTML = 'Next: Family Info <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-2 transition-transform"></i>';
+                            nextBtn.innerHTML = 'Next: family info <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-2 transition-transform"></i>';
                             if (typeof lucide !== 'undefined') lucide.createIcons();
                         }
                         executeStepTransitionYmbc(step);
@@ -702,25 +655,26 @@
 <section class="py-20 px-6 md:px-20 lg:px-40 bg-[#242f51] text-white border-b border-white/10" id="contact">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-16">
         <div class="max-w-xs">
-            <h4 class="text-orange-500 font-black uppercase tracking-widest text-sm mb-6">Contact Us</h4>
+            <h4 class="text-[#ffc600] font-semibold text-sm mb-6">Contact us</h4>
             <div class="space-y-4 text-sm font-medium leading-relaxed opacity-80">
-                <p>Yeldo Mar Baselios College <br>Marian Village, Puthuppady P.O.<br>Ernakulam, Kerala - 686673</p>
+                <p>Yeldo Mar Baselios College <br>Marian Village, Puthuppady P.O.<br>Kothamangalam, Ernakulam, Kerala &ndash; 686673</p>
             </div>
         </div>
         <div class="max-w-xs">
-            <h4 class="text-orange-500 font-black uppercase tracking-widest text-sm mb-6">Quick Connectivity</h4>
+            <h4 class="text-[#ffc600] font-semibold text-sm mb-6">Online</h4>
             <div class="space-y-3 text-sm font-bold">
-                <p class="flex items-center gap-3"><i data-lucide="globe" class="w-4 h-4 text-orange-500"></i>
+                <p class="flex items-center gap-3"><i data-lucide="globe" class="w-4 h-4 text-[#ffc600]"></i>
                     www.ymbc.edu.in</p>
             </div>
         </div>
         <div class="flex-1 text-right">
             <img src="/static/admission_system/images/ymbc_logo_white.png" alt="YMBC Logo"
                 class="h-16 w-auto ml-auto mb-6">
-            <p class="text-xs font-black uppercase tracking-widest opacity-50">Empowering Excellence <br>Since 1995</p>
+            <p class="text-xs font-medium opacity-50">Est. 2003 &middot; Sophia Educational Agency</p>
         </div>
     </div>
 </section>
+</div><!-- end #ymbc-wrap -->
 
 <script>
     // Initialize Lucide for the page

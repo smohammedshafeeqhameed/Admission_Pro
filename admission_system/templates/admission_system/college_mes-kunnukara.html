@@ -1,48 +1,60 @@
 {% extends 'admission_system/college_base.html' %}
 {% load static %}
-{% block title %}MES GROUP OF INSTITUTIONS{% endblock %}
+{% block title %}MES Group of Institutions{% endblock %}
+
+{% block footer_contact %}
+<a href="tel:+919072277245" class="flex items-center gap-2 text-white font-bold hover:text-primary transition-colors">
+    <i data-lucide="phone" class="w-4 h-4 text-[#FFD700]"></i> +91 90722 77245
+</a>
+{% endblock %}
 
 {% block content %}
-<div class="bg-white dark:bg-slate-950 font-sans">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@600;700;800&family=Mulish:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<div class="bg-white dark:bg-slate-950" id="mes-wrap" style="font-family:'Mulish',sans-serif;">
+<style>
+    #mes-wrap h1, #mes-wrap h2, #mes-wrap h3, #mes-wrap h4, #mes-wrap .mes-display { font-family:'Spectral',serif; }
+</style>
 
     <!-- ═══ HERO ═══ -->
     <section class="relative min-h-screen flex items-center justify-center overflow-hidden pt-24" id="about">
         <div class="absolute inset-0 bg-[#0a2e0d]">
-            <div class="absolute inset-0 bg-cover bg-center opacity-20"
-                style="background-image:url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80')">
-            </div>
+            <!-- Laurel-and-star motif in place of a stock photo, echoing the
+                 "Excellence" / heritage-institution identity the brand's
+                 own copy claims rather than a generic campus photo -->
+            <svg class="absolute inset-0 w-full h-full opacity-[0.08]" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+                <g fill="none" stroke="#FFD700" stroke-width="2.5">
+                    <path d="M400 620 C 300 580, 260 480, 280 380 C 290 440, 330 490, 400 510"/>
+                    <path d="M400 620 C 500 580, 540 480, 520 380 C 510 440, 470 490, 400 510"/>
+                    <path d="M400 620 C 320 600, 290 540, 300 460"/>
+                    <path d="M400 620 C 480 600, 510 540, 500 460"/>
+                </g>
+                <circle cx="400" cy="300" r="55" fill="none" stroke="#FFD700" stroke-width="2.5"/>
+                <path d="M400 245 L408 275 L438 275 L414 293 L423 323 L400 305 L377 323 L386 293 L362 275 L392 275 Z" fill="#FFD700"/>
+            </svg>
             <div class="absolute inset-0 bg-gradient-to-br from-[#1B5E20] via-[#1B5E20]/85 to-[#0a2e0d]"></div>
             <div class="absolute top-0 right-0 w-[36rem] h-[36rem] bg-[#FFD700]/8 rounded-full blur-[100px]"></div>
             <div class="absolute bottom-0 left-0 w-[28rem] h-[28rem] bg-[#FFD700]/5 rounded-full blur-[80px]"></div>
-            <!-- Subtle dot grid -->
-            <div class="absolute inset-0 opacity-[0.04]"
-                style="background-image:radial-gradient(circle,#fff 1px,transparent 1px);background-size:40px 40px">
-            </div>
         </div>
 
         <div class="relative z-10 text-center px-4 md:px-8 max-w-6xl mx-auto">
             <!-- Badges -->
-            <div class="inline-flex flex-wrap justify-center gap-3 mb-12 animate-in fade-in zoom-in duration-1000">
+            <div class="inline-flex flex-wrap justify-center gap-3 mb-12">
                 <span
-                    class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 text-white text-[10px] font-black uppercase tracking-[0.35em]">
-                    <i data-lucide="award" class="w-3.5 h-3.5 text-[#FFD700]"></i> Excellence in Education
+                    class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 text-white text-xs font-bold">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#FFD700]"></i> AICTE approved
                 </span>
                 <span
-                    class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 text-white text-[10px] font-black uppercase tracking-[0.35em]">
-                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#FFD700]"></i> APPROVED BY AICTE
-                </span>
-                <span
-                    class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 text-white text-[10px] font-black uppercase tracking-[0.35em]">
+                    class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 text-white text-xs font-bold">
                     <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#FFD700]"></i> Est. 2004
                 </span>
                 <span
-                    class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#FFD700]/20 backdrop-blur-xl border border-[#FFD700]/40 text-[#FFD700] text-[10px] font-black uppercase tracking-[0.35em] animate-pulse">
-                    <i data-lucide="zap" class="w-3.5 h-3.5"></i> Admissions Open 2026
+                    class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#FFD700]/20 backdrop-blur-xl border border-[#FFD700]/40 text-[#FFD700] text-xs font-bold">
+                    <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> Admissions open 2026
                 </span>
             </div>
 
             <!-- College Logo -->
-            <div class="mb-6 mx-auto w-24 h-24 sm:w-32 sm:h-32 rounded-full border-4 border-white/20 shadow-2xl overflow-hidden bg-white flex items-center justify-center animate-in zoom-in duration-700 p-4">
+            <div class="mb-6 mx-auto w-24 h-24 sm:w-32 sm:h-32 rounded-full border-4 border-white/20 shadow-2xl overflow-hidden bg-white flex items-center justify-center p-4">
                 {% if college.logo_url %}
                 <img src="{{ college.logo_url }}" alt="{{ college.name }} Logo" class="w-full h-full object-contain">
                 {% else %}
@@ -51,26 +63,24 @@
             </div>
 
             <!-- Headline -->
-            <h1 class="text-white font-black tracking-tighter leading-[0.88] mb-10 animate-in slide-in-from-bottom-16 duration-700"
-                style="font-size:clamp(3rem,9vw,8rem)">
-                MES GROUP OF<br />
-                <span class="text-[#FFD700]">INSTITUTIONS</span>
+            <h1 class="text-white font-bold tracking-tight leading-[1.05] mb-8"
+                style="font-size:clamp(2.4rem,5.4vw,4.2rem)">
+                MES Group of Institutions
             </h1>
-            <p class="text-green-100/70 font-semibold leading-relaxed mb-16 mx-auto animate-in fade-in duration-1000"
-                style="max-width:48rem;font-size:clamp(1rem,2.2vw,1.35rem)">
-                Kunnukara, Ernakulam · A Muslim Education Society institution offering excellence in Commerce,
-                Management, Psychology, and Technology.
+            <p class="text-green-100/70 font-medium leading-relaxed mb-14 mx-auto"
+                style="max-width:44rem;font-size:clamp(1rem,1.8vw,1.2rem)">
+                Kunnukara, Ernakulam &middot; a Muslim Education Society institution offering excellence in
+                commerce, management, psychology and technology.
             </p>
 
-            <div
-                class="flex flex-col sm:flex-row gap-5 justify-center items-center animate-in fade-in slide-in-from-bottom-12 duration-1000">
+            <div class="flex flex-col sm:flex-row gap-5 justify-center items-center">
                 <a href="#apply"
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-[#FFD700] text-[#1B5E20] font-black py-6 px-14 rounded-[1.75rem] text-xl hover:bg-yellow-300 hover:shadow-[0_20px_50px_-10px_rgba(255,215,0,0.5)] transition-all hover:-translate-y-2 active:scale-95">
-                    Apply Now <i data-lucide="arrow-right" class="w-6 h-6"></i>
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-[#FFD700] text-[#1B5E20] font-bold py-5 px-11 rounded-2xl text-base hover:bg-yellow-300 hover:shadow-[0_20px_50px_-10px_rgba(255,215,0,0.5)] transition-all hover:-translate-y-1 active:scale-95">
+                    Apply now <i data-lucide="arrow-right" class="w-5 h-5"></i>
                 </a>
                 <a href="#programs"
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-white/10 backdrop-blur-xl text-white border border-white/25 font-bold py-6 px-14 rounded-[1.75rem] text-xl hover:bg-white/20 transition-all">
-                    View Programs <i data-lucide="book-open" class="w-6 h-6"></i>
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-white/10 backdrop-blur-xl text-white border border-white/25 font-semibold py-5 px-10 rounded-2xl text-base hover:bg-white/20 transition-all">
+                    View programmes <i data-lucide="book-open" class="w-5 h-5"></i>
                 </a>
             </div>
         </div>
@@ -80,23 +90,23 @@
             <div
                 class="max-w-4xl mx-auto grid grid-cols-4 bg-white/10 backdrop-blur-xl rounded-[2rem] border border-white/15 text-center text-white py-7">
                 <div class="px-4 border-r border-white/10">
-                    <div class="font-black text-[#FFD700]" style="font-size:clamp(1.5rem,4vw,2.5rem)">20+</div>
-                    <div class="text-[9px] md:text-xs font-bold uppercase tracking-widest opacity-50 mt-1">Years
-                        of<br />Excellence</div>
+                    <div class="mes-display font-bold text-[#FFD700]" style="font-size:clamp(1.5rem,4vw,2.5rem)">20+</div>
+                    <div class="text-[10px] md:text-xs font-semibold opacity-60 mt-1">Years
+                        of<br />excellence</div>
                 </div>
                 <div class="px-4 border-r border-white/10">
-                    <div class="font-black text-[#FFD700]" style="font-size:clamp(1.5rem,4vw,2.5rem)">13+</div>
-                    <div class="text-[9px] md:text-xs font-bold uppercase tracking-widest opacity-50 mt-1">UG &amp;
-                        PG<br />Programs</div>
+                    <div class="mes-display font-bold text-[#FFD700]" style="font-size:clamp(1.5rem,4vw,2.5rem)">13+</div>
+                    <div class="text-[10px] md:text-xs font-semibold opacity-60 mt-1">UG &amp;
+                        PG<br />programs</div>
                 </div>
                 <div class="px-4 border-r border-white/10">
-                    <div class="font-black text-[#FFD700]" style="font-size:clamp(1.5rem,4vw,2.5rem)">6</div>
-                    <div class="text-[9px] md:text-xs font-bold uppercase tracking-widest opacity-50 mt-1">
-                        Academic<br />Departments</div>
+                    <div class="mes-display font-bold text-[#FFD700]" style="font-size:clamp(1.5rem,4vw,2.5rem)">6</div>
+                    <div class="text-[10px] md:text-xs font-semibold opacity-60 mt-1">
+                        Academic<br />departments</div>
                 </div>
                 <div class="px-4">
-                    <div class="font-black text-[#FFD700]" style="font-size:clamp(1.5rem,4vw,2.5rem)">MES</div>
-                    <div class="text-[9px] md:text-xs font-bold uppercase tracking-widest opacity-50 mt-1">Muslim
+                    <div class="mes-display font-bold text-[#FFD700]" style="font-size:clamp(1.5rem,4vw,2.5rem)">MES</div>
+                    <div class="text-[10px] md:text-xs font-semibold opacity-60 mt-1">Muslim
                         Education<br />Society</div>
                 </div>
             </div>
@@ -108,11 +118,9 @@
     <section class="pt-24 pb-36 px-6 md:px-16 lg:px-28" id="courses">
         <div class="max-w-7xl mx-auto">
             <div class="text-center mb-20">
-                <span class="text-[#1B5E20] font-black tracking-[0.5em] uppercase text-xs block mb-5">Academic
-                    Programmes</span>
-                <h2 class="font-black text-slate-900 dark:text-white tracking-tighter leading-none"
-                    style="font-size:clamp(2.5rem,7vw,5.5rem)">
-                    What We <span class="text-[#1B5E20]">Offer</span>
+                <h2 class="mes-display font-bold text-slate-900 dark:text-white tracking-tight leading-none"
+                    style="font-size:clamp(2.2rem,5vw,3.8rem)">
+                    Academic programmes
                 </h2>
             </div>
 
@@ -126,18 +134,18 @@
                         class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-[#FFD700]/10 group-hover:scale-150 transition-transform duration-700">
                     </div>
                     <div
-                        class="w-13 h-13 w-12 h-12 bg-[#1B5E20] text-white rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-[#1B5E20]/25 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500">
+                        class="w-12 h-12 bg-[#1B5E20] text-white rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-[#1B5E20]/25 group-hover:scale-110 transition-transform duration-500">
                         <i data-lucide="book-open" class="w-6 h-6"></i>
                     </div>
                     <h3
-                        class="font-black text-slate-900 dark:text-white text-lg leading-tight mb-3 group-hover:text-[#1B5E20] transition-colors">
+                        class="font-bold text-slate-900 dark:text-white text-lg leading-tight mb-3 group-hover:text-[#1B5E20] transition-colors">
                         {{ course.name }}
                     </h3>
                     <p class="text-slate-500 text-sm font-medium leading-relaxed line-clamp-3">{{ course.description }}
                     </p>
                     <div
-                        class="mt-7 pt-5 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-[#1B5E20]">
-                        <span class="w-2 h-2 rounded-full bg-[#FFD700]"></span> Recognized Course
+                        class="mt-7 pt-5 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 text-xs font-semibold text-[#1B5E20]">
+                        <span class="w-2 h-2 rounded-full bg-[#FFD700]"></span> Recognized course
                     </div>
                 </div>
                 {% endfor %}
@@ -151,18 +159,17 @@
         </div>
         <div class="relative z-10 max-w-6xl mx-auto px-6 md:px-16">
             <div class="text-center mb-20">
-                <h2 class="font-black text-white tracking-tighter leading-none mb-4"
-                    style="font-size:clamp(2rem,6vw,5rem)">Why Choose <span class="text-[#FFD700]">MES?</span></h2>
+                <h2 class="mes-display font-bold text-white tracking-tight leading-none mb-4"
+                    style="font-size:clamp(1.9rem,4.5vw,3.3rem)">Why choose MES</h2>
             </div>
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                {% for item in 'Legacy,Values,Community,Excellence'|make_list %}{% endfor %}
                 <div
                     class="bg-white/10 rounded-[2rem] p-8 text-white text-center border border-white/10 hover:bg-white/15 transition-all hover:-translate-y-2">
                     <div
                         class="w-14 h-14 bg-[#FFD700] rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
                         <i data-lucide="star" class="w-7 h-7 text-[#1B5E20] fill-[#1B5E20]"></i>
                     </div>
-                    <h4 class="font-black text-lg mb-2">20+ Years Legacy</h4>
+                    <h4 class="font-bold text-lg mb-2">20+ years' legacy</h4>
                     <p class="text-green-200/60 text-sm font-medium">Established in 2004, MES has been a trusted name in
                         quality education in Kerala.</p>
                 </div>
@@ -172,9 +179,9 @@
                         class="w-14 h-14 bg-[#FFD700] rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
                         <i data-lucide="heart" class="w-7 h-7 text-[#1B5E20] fill-[#1B5E20]"></i>
                     </div>
-                    <h4 class="font-black text-lg mb-2">Value-Based Education</h4>
+                    <h4 class="font-bold text-lg mb-2">Value-based education</h4>
                     <p class="text-green-200/60 text-sm font-medium">Rooted in the principles of the Muslim Education
-                        Society — integrity, inclusivity, and growth.</p>
+                        Society &mdash; integrity, inclusivity and growth.</p>
                 </div>
                 <div
                     class="bg-white/10 rounded-[2rem] p-8 text-white text-center border border-white/10 hover:bg-white/15 transition-all hover:-translate-y-2">
@@ -182,7 +189,7 @@
                         class="w-14 h-14 bg-[#FFD700] rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
                         <i data-lucide="users" class="w-7 h-7 text-[#1B5E20]"></i>
                     </div>
-                    <h4 class="font-black text-lg mb-2">Diverse Community</h4>
+                    <h4 class="font-bold text-lg mb-2">Diverse community</h4>
                     <p class="text-green-200/60 text-sm font-medium">A welcoming campus that brings together students
                         from all backgrounds across Kerala.</p>
                 </div>
@@ -192,7 +199,7 @@
                         class="w-14 h-14 bg-[#FFD700] rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
                         <i data-lucide="trophy" class="w-7 h-7 text-[#1B5E20]"></i>
                     </div>
-                    <h4 class="font-black text-lg mb-2">Academic Excellence</h4>
+                    <h4 class="font-bold text-lg mb-2">Academic excellence</h4>
                     <p class="text-green-200/60 text-sm font-medium">Consistently strong results and a curriculum
                         aligned with university standards.</p>
                 </div>
@@ -204,14 +211,12 @@
     <section class="py-40 px-4 md:px-16 lg:px-28 bg-slate-50 dark:bg-slate-900/40" id="apply">
         <div class="max-w-4xl mx-auto">
             <div class="text-center mb-20">
-                <span class="text-[#1B5E20] font-black tracking-[0.5em] uppercase text-xs block mb-5">Online
-                    Admission</span>
-                <h2 class="font-black text-slate-900 dark:text-white tracking-tighter leading-none mb-6"
-                    style="font-size:clamp(2.5rem,6vw,5rem)">
-                    Begin Your<br /><span class="text-[#1B5E20]">MES Journey</span>
+                <h2 class="mes-display font-bold text-slate-900 dark:text-white tracking-tight leading-none mb-6"
+                    style="font-size:clamp(2.2rem,5vw,3.8rem)">
+                    Start your application
                 </h2>
-                <p class="text-slate-500 font-semibold text-lg max-w-xl mx-auto">
-                    Four simple steps to complete your application.
+                <p class="text-slate-500 font-medium text-lg max-w-xl mx-auto">
+                    Four short steps &mdash; your details, address, family information and documents.
                 </p>
             </div>
 
@@ -238,7 +243,7 @@
                     {% if messages %}
                     <div class="space-y-4 mb-10" id="form-messages">
                         {% for message in messages %}
-                        <div class="p-5 rounded-2xl border-2 flex items-center gap-4 font-bold text-base animate-in zoom-in
+                        <div class="p-5 rounded-2xl border-2 flex items-center gap-4 font-bold text-base
                             {% if message.tags == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-800
                             {% else %}bg-red-50 border-red-200 text-red-800{% endif %}">
                             <i data-lucide="{% if message.tags == 'success' %}check-circle{% else %}alert-circle{% endif %}"
@@ -253,23 +258,23 @@
                     <div id="step-1" class="step-content space-y-8">
                         <div class="grid md:grid-cols-2 gap-7">
                             <div class="mes-field">
-                                <label class="mes-label">Program of Choice</label>
+                                <label class="mes-label">Programme</label>
                                 {{ form.course }}
                             </div>
                             <div class="mes-field">
-                                <label class="mes-label">Add-on Course</label>
+                                <label class="mes-label">Specialization (add-on)</label>
                                 {{ form.addon_course }}
                             </div>
                             <div class="md:col-span-2 mes-field">
-                                <label class="mes-label">Reference Source</label>
+                                <label class="mes-label">Reference source</label>
                                 {{ form.source }}
                             </div>
                             <div class="md:col-span-2 mes-field">
-                                <label class="mes-label">Full Name (as per certificates)</label>
+                                <label class="mes-label">Full name (as per certificates)</label>
                                 {{ form.name }}
                             </div>
                             <div class="mes-field">
-                                <label class="mes-label">Date of Birth</label>
+                                <label class="mes-label">Date of birth</label>
                                 {{ form.dob }}
                             </div>
                             <div class="mes-field">
@@ -277,19 +282,19 @@
                                 {{ form.gender }}
                             </div>
                             <div class="mes-field">
-                                <label class="mes-label">Aadhaar Number</label>
+                                <label class="mes-label">Aadhaar number</label>
                                 {{ form.aadhar_number }}
                             </div>
                             <div class="mes-field">
-                                <label class="mes-label">Mobile Number</label>
+                                <label class="mes-label">Mobile number</label>
                                 {{ form.phone }}
                             </div>
                             <div class="mes-field">
-                                <label class="mes-label">Email Address</label>
+                                <label class="mes-label">Email address</label>
                                 {{ form.email }}
                             </div>
                             <div class="mes-field">
-                                <label class="mes-label">Blood Group</label>
+                                <label class="mes-label">Blood group</label>
                                 {{ form.blood_group }}
                             </div>
                             <div class="mes-field">
@@ -299,7 +304,7 @@
                         </div>
                         <div class="flex justify-end pt-6">
                             <button type="button" onclick="goToStep(2)" class="mes-btn">
-                                Location Details <i data-lucide="map-pin" class="w-5 h-5"></i>
+                                Location details <i data-lucide="map-pin" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
@@ -307,11 +312,11 @@
                     <!-- Step 2 -->
                     <div id="step-2" class="step-content hidden space-y-7">
                         <div class="mes-field">
-                            <label class="mes-label">Permanent Address</label>
+                            <label class="mes-label">Permanent address</label>
                             {{ form.permanent_address }}
                         </div>
                         <div class="mes-field">
-                            <label class="mes-label">Correspondence Address</label>
+                            <label class="mes-label">Correspondence address</label>
                             {{ form.correspondence_address }}
                         </div>
                         <div class="grid md:grid-cols-2 gap-7">
@@ -320,7 +325,7 @@
                                 {{ form.state }}
                             </div>
                             <div class="mes-field">
-                                <label class="mes-label">City / Town</label>
+                                <label class="mes-label">City / town</label>
                                 {{ form.city }}
                             </div>
                         </div>
@@ -329,7 +334,7 @@
                                 <i data-lucide="arrow-left" class="w-5 h-5"></i> Back
                             </button>
                             <button type="button" onclick="goToStep(3)" class="mes-btn">
-                                Family Details <i data-lucide="users" class="w-5 h-5"></i>
+                                Family details <i data-lucide="users" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
@@ -375,7 +380,7 @@
                                 <i data-lucide="arrow-left" class="w-5 h-5"></i> Back
                             </button>
                             <button type="button" onclick="goToStep(4)" class="mes-btn">
-                                Upload Documents <i data-lucide="paperclip" class="w-5 h-5"></i>
+                                Upload documents <i data-lucide="paperclip" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
@@ -390,7 +395,7 @@
                                         <i data-lucide="user-square" class="w-5 h-5"></i>
                                     </div>
                                     <span class="font-black text-xs uppercase tracking-widest text-yellow-600">Passport
-                                        Size Photo</span>
+                                        size photo</span>
                                 </div>
                                 {{ form.photo }}
                                 <p class="text-[11px] font-bold text-slate-400 mt-3">JPEG/PNG only, max 2MB, passport-style portrait photo.</p>
@@ -402,7 +407,7 @@
                                         <i data-lucide="file" class="w-5 h-5"></i>
                                     </div>
                                     <span class="font-black text-xs uppercase tracking-widest text-slate-400">10th
-                                        Marksheet</span>
+                                        marksheet</span>
                                 </div>
                                 {{ form.doc_10th }}
                             </div>
@@ -413,7 +418,7 @@
                                         <i data-lucide="file" class="w-5 h-5"></i>
                                     </div>
                                     <span class="font-black text-xs uppercase tracking-widest text-slate-400">11th
-                                        Marksheet</span>
+                                        marksheet</span>
                                 </div>
                                 {{ form.doc_11th }}
                             </div>
@@ -424,7 +429,7 @@
                                         <i data-lucide="file" class="w-5 h-5"></i>
                                     </div>
                                     <span class="font-black text-xs uppercase tracking-widest text-slate-400">12th
-                                        Marksheet</span>
+                                        marksheet</span>
                                 </div>
                                 {{ form.doc_12th }}
                             </div>
@@ -435,7 +440,7 @@
                                         <i data-lucide="credit-card" class="w-5 h-5"></i>
                                     </div>
                                     <span class="font-black text-xs uppercase tracking-widest text-yellow-600">Aadhaar
-                                        Document</span>
+                                        document</span>
                                 </div>
                                 {{ form.doc_aadhar }}
                             </div>
@@ -449,15 +454,12 @@
                             </div>
                             <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-8">
                                 <div>
-                                    <h4 class="text-white font-black text-2xl mb-2">Registration Fee</h4>
+                                    <h4 class="text-white font-black text-2xl mb-2">Registration fee</h4>
                                     <p class="text-green-200/60 font-semibold">Non-refundable processing fee · Payable via Google Pay / UPI QR</p>
                                 </div>
                                 <div class="text-center shrink-0">
-                                    <div class="text-[#FFD700] font-black tracking-tighter"
-                                        style="font-size:3.5rem;line-height:1">₹1,500</div>
-                                    <div
-                                        class="text-green-300/40 text-[10px] font-black uppercase tracking-widest mt-1 animate-pulse">
-                                        Gateway Active</div>
+                                    <div class="mes-display text-[#FFD700] font-bold tracking-tight"
+                                        style="font-size:3.2rem;line-height:1">&#8377;1,500</div>
                                 </div>
                             </div>
                         </div>
@@ -470,7 +472,7 @@
                                 bg-[#FFD700] text-[#1B5E20] font-black py-5 px-14 rounded-[1.75rem] text-xl
                                 hover:bg-yellow-300 hover:shadow-[0_15px_40px_-8px_rgba(255,215,0,0.5)]
                                 transition-all hover:-translate-y-1 active:scale-95">
-                                Submit Application <i data-lucide="send" class="w-6 h-6"></i>
+                                Submit application <i data-lucide="send" class="w-6 h-6"></i>
                             </button>
                         </div>
                     </div>
@@ -480,26 +482,11 @@
         </div>
     </section>
 
-    <footer
-        class="py-16 bg-[#0a2e0d] text-center border-t border-white/5" id="contact">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="flex flex-col items-center gap-6">
-                <div class="w-16 h-16 bg-white rounded-full p-3 shadow-2xl shadow-black/50 flex items-center justify-center">
-                    {% if college.logo_url %}
-                    <img src="{{ college.logo_url }}" alt="Logo" class="w-full h-full object-contain">
-                    {% else %}
-                    <i data-lucide="graduation-cap" class="w-8 h-8 text-[#1B5E20]"></i>
-                    {% endif %}
-                </div>
-                <div class="text-white/30 text-[10px] font-black tracking-[0.5em] uppercase mb-2">
-                    MES GROUP OF INSTITUTIONS · Kunnukara
-                </div>
-                <a href="tel:+919072277245" class="text-white/40 text-[10px] font-black tracking-[0.2em] uppercase flex items-center justify-center gap-2 hover:text-white transition-colors">
-                    <i data-lucide="phone" class="w-3 h-3"></i> +91 90722 77245
-                </a>
-            </div>
+    <div class="py-10 px-6 bg-[#0a2e0d] text-center border-t border-white/5" id="contact">
+        <div class="text-white/40 text-xs font-semibold tracking-wide">
+            MES Group of Institutions &middot; Kunnukara, Ernakulam
         </div>
-    </footer>
+    </div>
 
 </div>
 
@@ -562,9 +549,9 @@
         left: 50%;
         transform: translateX(-50%);
         font-size: 9px;
-        font-weight: 900;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: .35em;
+        letter-spacing: .2em;
         color: rgba(255, 255, 255, 0.35);
         white-space: nowrap;
         transition: all .4s;
@@ -612,12 +599,12 @@
     }
 
     .mes-label {
-        font-size: 10px;
-        font-weight: 900;
+        font-size: 11px;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: .35em;
-        color: var(--mes-green);
-        padding-left: .5rem;
+        letter-spacing: .1em;
+        color: #64748b;
+        padding-left: .15rem;
     }
 
     input,
@@ -654,10 +641,10 @@
         gap: .65rem;
         background: var(--mes-green);
         color: white;
-        font-weight: 900;
-        padding: 1.1rem 2.75rem;
+        font-weight: 700;
+        padding: 1.1rem 2.4rem;
         border-radius: 1.25rem;
-        font-size: 1.05rem;
+        font-size: 1rem;
         box-shadow: 0 8px 24px -6px rgba(27, 94, 32, 0.4);
         transition: all .3s;
         width: 100%;
@@ -683,10 +670,10 @@
         display: inline-flex;
         align-items: center;
         gap: .4rem;
-        font-size: 11px;
-        font-weight: 900;
+        font-size: 12px;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: .4em;
+        letter-spacing: .12em;
         color: #94a3b8;
         transition: all .3s;
     }
@@ -753,7 +740,7 @@
                     .then(data => {
                         if (nextBtn) {
                             nextBtn.disabled = false;
-                            nextBtn.innerHTML = 'Location Details <i data-lucide="map-pin" class="w-5 h-5"></i>';
+                            nextBtn.innerHTML = 'Location details <i data-lucide="map-pin" class="w-5 h-5"></i>';
                             if (typeof lucide !== 'undefined') lucide.createIcons();
                         }
                         if (data.exists) {
@@ -763,7 +750,7 @@
                                 alertDiv.id = 'duplicate-alert';
                                 currentStepEl.insertBefore(alertDiv, currentStepEl.firstChild);
                             }
-                            alertDiv.className = 'p-5 rounded-2xl bg-red-50 text-red-800 border-red-200 border-2 mb-8 font-bold flex items-center gap-4 animate-in zoom-in duration-300 relative';
+                            alertDiv.className = 'p-5 rounded-2xl bg-red-50 text-red-800 border-red-200 border-2 mb-8 font-bold flex items-center gap-4 relative';
                             alertDiv.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div class="flex-1">${data.message}</div>`;
                             document.getElementById('apply').scrollIntoView({ behavior: 'smooth' });
                             return;
@@ -775,7 +762,7 @@
                     .catch(() => {
                         if (nextBtn) {
                             nextBtn.disabled = false;
-                            nextBtn.innerHTML = 'Location Details <i data-lucide="map-pin" class="w-5 h-5"></i>';
+                            nextBtn.innerHTML = 'Location details <i data-lucide="map-pin" class="w-5 h-5"></i>';
                             if (typeof lucide !== 'undefined') lucide.createIcons();
                         }
                         executeStepTransition(step);

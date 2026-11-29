@@ -1,40 +1,30 @@
 {% extends 'admission_system/college_base.html' %}
 {% load static %}
 
+{% block footer_contact %}
+<a href="tel:+918714829995" class="flex items-center gap-2 text-white font-bold hover:text-primary transition-colors">
+    <i data-lucide="phone" class="w-4 h-4 text-[#f19e12]"></i> +91 87148 29995
+</a>
+{% endblock %}
+
 {% block content %}
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800;900&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
     :root {
-        --elims-blue: #2b6eb5; /* Primary brand blue */
-        --elims-navy: #1a4d80; /* Main navigation navy */
-        --elims-orange: #f19e12; /* Official accent orange */
-        --elims-yellow: #fdb813; /* Secondary yellow */
-        --elims-green: #8dc63f; /* Logo green */
+        --el-blue: #2b6eb5;
+        --el-navy-deep: #123152;
+        --el-orange: #f19e12;
+        --el-orange-deep: #b5720a;
+        --el-green: #8dc63f;
+        --el-pink: #e8438f;
     }
-
-    * {
-        font-family: 'Roboto', sans-serif !important;
-    }
-
-    .elims-gradient {
-        background: linear-gradient(135deg, var(--elims-navy) 0%, #102e4d 100%);
-    }
-
-    .elims-orange-bg {
-        background-color: var(--elims-orange) !important;
-    }
-
-    .elims-blue-bg {
-        background-color: var(--elims-blue) !important;
-    }
-
-    /* Override tailwind secondary/primary for ELIMS */
-    .text-secondary { color: var(--elims-orange) !important; }
-    .bg-secondary { background-color: var(--elims-orange) !important; }
-    .border-secondary { border-color: var(--elims-orange) !important; }
-    .text-primary { color: var(--elims-blue) !important; }
-    .bg-primary { background-color: var(--elims-blue) !important; }
-    .hover\:bg-secondary:hover { background-color: #d68a0f !important; }
+    .font-el-display { font-family: 'Urbanist', sans-serif; }
+    .text-secondary { color: var(--el-orange) !important; }
+    .bg-secondary { background-color: var(--el-orange) !important; }
+    .border-secondary { border-color: var(--el-orange) !important; }
+    .text-primary { color: var(--el-blue) !important; }
+    .bg-primary { background-color: var(--el-blue) !important; }
+    .hover\:bg-secondary:hover { background-color: var(--el-orange-deep) !important; }
 </style>
 
 <script>
@@ -43,222 +33,152 @@
         if (header) {
             header.classList.remove('bg-white/80', 'dark:bg-background-dark/80');
             header.classList.add('bg-white', 'text-slate-900', 'border-b', 'border-slate-100', 'shadow-sm');
-
-            header.querySelectorAll('h2, a, span.material-symbols-outlined').forEach(el => {
+            header.querySelectorAll('h2, a').forEach(el => {
                 el.classList.add('text-slate-900');
-                el.classList.remove('text-slate-900', 'dark:text-slate-100', 'text-primary', 'text-white');
+                el.classList.remove('dark:text-slate-100', 'text-white');
             });
-
             // P2 fix: nav Apply link is now nav_base_url + "#apply", not a
             // bare "#apply" anchor (see college_base.html) - match by
             // suffix so this restyle still finds it.
             const applyBtns = document.querySelectorAll('header a[href$="#apply"], #mobile-menu a[href$="#apply"]');
             applyBtns.forEach(btn => {
-                btn.className = "bg-[#f19e12] text-white px-6 py-2.5 rounded-full font-black text-[10px] uppercase tracking-[0.2em] transition-all hover:scale-105 shadow-md hover:shadow-lg active:scale-95 border-none flex items-center justify-center";
-                btn.style.setProperty('color', 'white', 'important');
+                btn.className = "bg-[#f19e12] text-white px-6 py-2.5 rounded-full font-bold text-xs uppercase tracking-[0.15em] transition-all hover:scale-105 shadow-md hover:shadow-lg active:scale-95 border-none flex items-center justify-center";
             });
         }
     });
 </script>
 
-<!-- Top Bar (Mimicking official ELIMS site) -->
-<div class="bg-[#2b6eb5] text-white py-2.5 px-6 md:px-20 lg:px-40 text-[10px] font-bold overflow-hidden border-b border-white/5">
+<!-- Top bar -->
+<div class="bg-[#2b6eb5] text-white py-2.5 px-6 md:px-20 lg:px-40 text-[11px] font-semibold border-b border-white/5">
     <div class="flex flex-col md:flex-row items-center justify-between gap-2 max-w-7xl mx-auto">
-        <div class="flex items-center gap-6">
-            <a href="mailto:info@elims.edu.in" class="hidden md:flex items-center gap-2 hover:underline"><i data-lucide="mail" class="w-3 h-3 text-[#f19e12]"></i> info@elims.edu.in</a>
-        </div>
-        <div class="flex items-center gap-4">
-            <span class="bg-[#f19e12] text-white px-2 py-0.5 rounded text-[8px] uppercase animate-pulse">Update</span>
-            <marquee class="w-48 md:w-96" scrollamount="3">Admission Open for 2026-27 | MBA, MCA, B.Com, BBA Applications Invited</marquee>
+        <a href="mailto:info@elims.edu.in" class="hidden md:flex items-center gap-2 hover:underline"><i data-lucide="mail" class="w-3 h-3 text-[#f19e12]"></i> info@elims.edu.in</a>
+        <div class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#f19e12]"></span>
+            <span>Admissions open 2026&ndash;27 &middot; MBA, MCA, B.Com, BBA</span>
         </div>
     </div>
 </div>
 
-<div class="bg-white dark:bg-slate-950 font-sans selection:bg-secondary selection:text-primary">
-    <!-- Hero Section -->
-    <section class="relative min-h-[700px] flex flex-col justify-between overflow-hidden pt-20" id="about">
-        <!-- Modern Layered Background -->
-        <div class="absolute inset-0 z-0 bg-[#1a4d80]">
-            <div class="absolute inset-0 bg-cover bg-center opacity-30 mix-blend-overlay scale-110"
-                style="background-image: url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');">
-            </div>
-            <div class="absolute inset-0 bg-gradient-to-tr from-[#1a4d80] via-[#1a4d80]/60 to-transparent"></div>
-            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(241,158,18,0.15),transparent_60%)]"></div>
-            <!-- Animated pattern overlay -->
-            <div class="absolute inset-0 opacity-[0.03] animate-pulse"
-                style="background-image: radial-gradient(circle, #fff 1px, transparent 1px); background-size: 50px 50px;"></div>
-        </div>
+<div class="bg-white dark:bg-slate-950 font-sans selection:bg-secondary selection:text-white" style="font-family:'Roboto',sans-serif;">
 
-        <div class="relative z-10 text-center px-4 md:px-6 max-w-6xl mx-auto flex-1 flex flex-col justify-center py-16">
-            <div
-                class="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 text-white text-[10px] md:text-xs font-black uppercase tracking-[0.25em] mb-8 animate-in fade-in zoom-in duration-1000">
-                <span class="flex h-2 w-2 rounded-full bg-[#f19e12] shadow-[0_0_10px_#f19e12]"></span>
-                Affiliated to University of Calicut
+    <!-- ═══ HERO ═══ -->
+    <section class="relative overflow-hidden pt-20 pb-24" id="about" style="background:var(--el-navy-deep);">
+        <!-- the logo's own four-pointed pinwheel marks, reinterpreted as a
+             quiet radiant pattern rather than a stock campus photo -->
+        <svg class="absolute inset-0 w-full h-full opacity-[0.1]" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+            <g stroke-linecap="round" stroke-width="10" opacity="0.9">
+                <path d="M60 60 L140 140" stroke="#2b6eb5"/>
+                <path d="M340 60 L260 140" stroke="#e8438f"/>
+                <path d="M60 340 L140 260" stroke="#f19e12"/>
+                <path d="M340 340 L260 260" stroke="#8dc63f"/>
+            </g>
+        </svg>
+        <div class="absolute inset-0" style="background:radial-gradient(circle at 75% 20%, rgba(241,158,18,0.15), transparent 55%);"></div>
+
+        <div class="relative z-10 max-w-6xl mx-auto px-6 md:px-10 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-white text-xs font-semibold tracking-wide mb-9">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#f19e12]"></span> Affiliated to University of Calicut
             </div>
 
-            <!-- Main Headline -->
-            <h1 class="text-white font-black leading-[0.88] tracking-tighter mb-10 animate-in slide-in-from-bottom-16 duration-700"
-                style="font-size: clamp(3rem, 10vw, 7.5rem)">
-                Elijah Institute of<br class="hidden md:block"/> <span class="text-[#f19e12] italic">Management Studies</span>
+            <h1 class="font-el-display text-white font-extrabold leading-[1.05] tracking-tight mb-7" style="font-size:clamp(2.4rem,5.2vw,4rem);">
+                ELIMS College of Arts &amp; Science
             </h1>
 
-            <p class="text-blue-100/90 font-semibold leading-relaxed mb-14 mx-auto animate-in fade-in slide-in-from-bottom-10 duration-1000"
-                style="max-width: 52rem; font-size: clamp(1rem, 2.5vw, 1.45rem)">
-                Empowering the next generation of global leaders through ethical education and industry-aligned academic excellence in Thrissur.
+            <p class="text-blue-100/85 text-lg md:text-xl max-w-2xl mx-auto mb-12 leading-relaxed">
+                Empowering the next generation through ethical education and industry-aligned academic
+                excellence in Thrissur.
             </p>
 
-            <div class="flex flex-col sm:flex-row gap-6 justify-center items-center animate-in fade-in slide-in-from-bottom-12 duration-1200">
-                <a class="w-full sm:w-auto h-20 px-12 bg-[#f19e12] text-white font-black rounded-3xl text-xl hover:bg-[#d68a0f] hover:scale-105 transition-all shadow-2xl shadow-[#f19e12]/20 flex items-center justify-center gap-4 group"
+            <div class="flex flex-col sm:flex-row gap-5 justify-center items-center">
+                <a class="w-full sm:w-auto font-bold py-4 px-10 rounded-full text-base transition-all hover:-translate-y-0.5 flex items-center justify-center gap-3"
+                    style="background:var(--el-orange); color:#2E1A02; box-shadow:0 18px 36px -12px rgba(241,158,18,0.45);"
                     href="#apply">
-                    Apply Online <i data-lucide="arrow-right" class="w-6 h-6 group-hover:translate-x-2 transition-transform"></i>
+                    Apply online <i data-lucide="arrow-right" class="w-5 h-5"></i>
                 </a>
-                <a class="w-full sm:w-auto h-20 px-12 bg-white/5 backdrop-blur-2xl text-white border-2 border-white/20 font-black rounded-3xl text-xl hover:bg-white/10 transition-all flex items-center justify-center gap-4"
+                <a class="w-full sm:w-auto bg-white/10 text-white border border-white/25 font-semibold py-4 px-9 rounded-full text-base transition-all hover:bg-white/15 flex items-center justify-center gap-3"
                     href="#courses">
-                    View Programs <i data-lucide="layers" class="w-6 h-6"></i>
+                    View programmes <i data-lucide="layers" class="w-5 h-5"></i>
                 </a>
             </div>
         </div>
-
-        <!-- Bottom wave decoration -->
-        <div class="relative z-10 w-full overflow-hidden leading-none rotate-180">
-            <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120"
-                preserveAspectRatio="none" class="relative block w-[200%] h-12 md:h-24 fill-white dark:fill-slate-950">
-                <path
-                    d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z">
-                </path>
-            </svg>
-        </div>
     </section>
 
-    <!-- ═══ THE ELIMS ADVANTAGE (VALUE PROPS) ═══ -->
-    <section class="py-24 md:py-32 px-6 md:px-20 lg:px-40 bg-white dark:bg-slate-950 relative overflow-hidden">
+    <!-- ═══ THE ELIMS ADVANTAGE ═══ -->
+    <section class="py-24 px-6 md:px-10 lg:px-20" style="background:var(--el-paper,#F7FAFC);">
         <div class="max-w-7xl mx-auto">
-            <div class="text-center mb-20 space-y-6">
-                <h2 class="text-primary font-black tracking-[0.4em] uppercase text-xs">Excellence Pillars</h2>
-                {% comment %} P3 fix: "ELIMS" was styled at 30% opacity of the brand
-                   color against a white background - far too light to read
-                   next to the surrounding full-opacity slate-900 text.
-                   Kept the brand-color accent and italic styling, just at
-                   full opacity so it actually meets contrast. {% endcomment %}
-                <h3 class="text-4xl md:text-7xl font-black text-slate-900 dark:text-white leading-tight tracking-tighter">
-                    The <span class="text-primary italic font-medium">ELIMS</span> Advantage
-                </h3>
+            <div class="text-center mb-16 max-w-2xl mx-auto">
+                <h2 class="font-el-display font-extrabold tracking-tight mb-4 text-slate-900" style="font-size:clamp(2rem,3.8vw,2.8rem);">
+                    The ELIMS advantage
+                </h2>
+                <p class="text-slate-500 text-lg">A trusted institution with a strong alumni network, built on
+                    industry-aligned teaching and modern infrastructure.</p>
             </div>
 
-            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-                <!-- Pillar 1 -->
-                <div class="p-10 rounded-[2.5rem] bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800 hover:border-primary/20 transition-all hover:-translate-y-2 group">
-                    <div class="w-14 h-14 rounded-2xl bg-primary text-white flex items-center justify-center mb-8 shadow-lg shadow-primary/20">
-                        <i data-lucide="history" class="w-7 h-7"></i>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-7">
+                <div class="el-pillar-card">
+                    <div class="w-12 h-12 rounded-xl bg-primary text-white flex items-center justify-center mb-6">
+                        <i data-lucide="history" class="w-6 h-6"></i>
                     </div>
-                    <h4 class="text-xl font-black mb-4 text-slate-900 dark:text-white">44-Year Legacy</h4>
-                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-relaxed">A trusted institution with deep roots and a massive alumni network across the globe.</p>
+                    <h4 class="font-el-display text-lg font-bold mb-3 text-slate-900">A lasting legacy</h4>
+                    <p class="text-slate-500 text-sm leading-relaxed">A trusted institution with deep roots and a
+                        strong alumni network.</p>
                 </div>
-
-                <!-- Pillar 2 -->
-                <div class="p-10 rounded-[2.5rem] bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800 hover:border-primary/20 transition-all hover:-translate-y-2 group">
-                    <div class="w-14 h-14 rounded-2xl bg-secondary text-primary flex items-center justify-center mb-8 shadow-lg shadow-secondary/20">
-                        <i data-lucide="award" class="w-7 h-7"></i>
+                <div class="el-pillar-card">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-6" style="background:rgba(241,158,18,0.14); color:var(--el-orange-deep);">
+                        <i data-lucide="award" class="w-6 h-6"></i>
                     </div>
-                    <h4 class="text-xl font-black mb-4 text-slate-900 dark:text-white">Professional Faculty</h4>
-                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-relaxed">Mentorship from industry veterans and PhD scholars committed to academic growth.</p>
+                    <h4 class="font-el-display text-lg font-bold mb-3 text-slate-900">Professional faculty</h4>
+                    <p class="text-slate-500 text-sm leading-relaxed">Mentorship from industry veterans and
+                        scholars committed to academic growth.</p>
                 </div>
-
-                <!-- Pillar 3 -->
-                <div class="p-10 rounded-[2.5rem] bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800 hover:border-primary/20 transition-all hover:-translate-y-2 group">
-                    <div class="w-14 h-14 rounded-2xl bg-primary text-white flex items-center justify-center mb-8 shadow-lg shadow-primary/20">
-                        <i data-lucide="handshake" class="w-7 h-7"></i>
+                <div class="el-pillar-card">
+                    <div class="w-12 h-12 rounded-xl bg-primary text-white flex items-center justify-center mb-6">
+                        <i data-lucide="handshake" class="w-6 h-6"></i>
                     </div>
-                    <h4 class="text-xl font-black mb-4 text-slate-900 dark:text-white">Live Internships</h4>
-                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-relaxed">Real-world experience through structured internships at top-tier firms.</p>
+                    <h4 class="font-el-display text-lg font-bold mb-3 text-slate-900">Live internships</h4>
+                    <p class="text-slate-500 text-sm leading-relaxed">Real-world experience through structured
+                        internships at partner firms.</p>
                 </div>
-
-                <!-- Pillar 4 -->
-                <div class="p-10 rounded-[2.5rem] bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800 hover:border-primary/20 transition-all hover:-translate-y-2 group">
-                    <div class="w-14 h-14 rounded-2xl bg-secondary text-primary flex items-center justify-center mb-8 shadow-lg shadow-secondary/20">
-                        <i data-lucide="microscope" class="w-7 h-7"></i>
+                <div class="el-pillar-card">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-6" style="background:rgba(241,158,18,0.14); color:var(--el-orange-deep);">
+                        <i data-lucide="microscope" class="w-6 h-6"></i>
                     </div>
-                    <h4 class="text-xl font-black mb-4 text-slate-900 dark:text-white">Infrastructural Edge</h4>
-                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-relaxed">Smart classrooms and research labs designed to foster innovation.</p>
+                    <h4 class="font-el-display text-lg font-bold mb-3 text-slate-900">Infrastructural edge</h4>
+                    <p class="text-slate-500 text-sm leading-relaxed">Smart classrooms and research labs designed
+                        to foster innovation.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- ═══ CORPORATE CONNECT (PARTNERS) ═══ -->
-    <section class="py-24 bg-slate-50 dark:bg-slate-900/20 border-y border-slate-100 dark:border-slate-800/50">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="flex flex-col lg:flex-row items-center justify-between gap-12">
-                <div class="max-w-xs text-center lg:text-left">
-                    <h4 class="text-2xl font-black text-slate-900 dark:text-white leading-tight underline decoration-secondary decoration-4 underline-offset-8">Corporate Connections</h4>
-                    <p class="text-slate-500 text-sm font-bold mt-4 uppercase tracking-[0.2em]">Global Recruitment Network</p>
-                </div>
-                
-                <div class="flex-1 overflow-hidden">
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 items-center justify-center opacity-30 grayscale hover:grayscale-0 transition-all duration-700">
-                        <div class="flex flex-col items-center">
-                            <span class="font-black text-2xl tracking-tighter text-slate-600 dark:text-slate-200">HDFC BANK</span>
-                            <span class="text-[8px] font-black tracking-widest uppercase">Finance Partner</span>
-                        </div>
-                        <div class="flex flex-col items-center">
-                            <span class="font-black text-2xl tracking-tighter text-slate-600 dark:text-slate-200">ICICI SECURITIES</span>
-                            <span class="text-[8px] font-black tracking-widest uppercase">Wealth Manager</span>
-                        </div>
-                        <div class="flex flex-col items-center">
-                            <span class="font-black text-2xl tracking-tighter text-slate-600 dark:text-slate-200">INFOEDGE</span>
-                            <span class="text-[8px] font-black tracking-widest uppercase">Tech Partner</span>
-                        </div>
-                        <div class="flex flex-col items-center">
-                            <span class="font-black text-2xl tracking-tighter text-slate-600 dark:text-slate-200">MUTHOOT</span>
-                            <span class="text-[8px] font-black tracking-widest uppercase">Core Placement</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Institutional Highlights -->
-    <section class="py-24 px-6 md:px-20 lg:px-40" id="courses">
+    <!-- ═══ PROGRAMMES ═══ -->
+    <section class="py-24 px-6 md:px-10 lg:px-20" id="courses" style="background:#ffffff;">
         <div class="max-w-7xl mx-auto">
-            <div class="grid lg:grid-cols-2 gap-20 items-end mb-20">
-                <div class="space-y-6">
-                    <h2 class="text-primary font-black tracking-[0.4em] uppercase text-[10px] md:text-xs">Curriculum
-                        Excellence</h2>
-                    <h3
-                        class="text-4xl md:text-6xl font-black text-slate-900 dark:text-white leading-[1.1] tracking-tight">
-                        Specialized <span class="text-primary/40 italic">MBA</span> Programs</h3>
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
+                <div>
+                    <h2 class="font-el-display font-extrabold tracking-tight mb-3 text-slate-900" style="font-size:clamp(2.1rem,4.2vw,3.1rem);">
+                        Specialized programmes
+                    </h2>
+                    <p class="text-slate-500 text-lg max-w-xl">Affiliated to the University of Calicut, our
+                        curriculum is designed to mould value-driven professionals.</p>
                 </div>
-                <p class="text-slate-500 font-medium text-lg lg:max-w-md">Affiliated with the University of Calicut, our
-                    curriculum is designed to mold value-driven managers.</p>
             </div>
 
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
                 {% for course in courses %}
-                <div
-                    class="group bg-white dark:bg-slate-900 p-12 rounded-[3.5rem] border-2 border-slate-100 dark:border-slate-800 hover:border-secondary transition-all duration-700 hover:shadow-[0_40px_80px_-20px_rgba(0,51,102,0.15)] hover:-translate-y-4 relative overflow-hidden flex flex-col justify-between min-h-[480px]">
-                    
-                    <!-- Decorative back elements -->
-                    <div class="absolute -right-16 -top-16 w-48 h-48 bg-primary/5 rounded-full group-hover:scale-150 transition-transform duration-1000"></div>
-                    
-                    <div class="relative z-10 flex-1">
-                        <div class="w-20 h-20 bg-primary text-white rounded-3xl flex items-center justify-center mb-10 shadow-2xl shadow-primary/30 transform group-hover:rotate-6 transition-all duration-500">
-                            <i data-lucide="graduation-cap" class="w-10 h-10"></i>
+                <div class="el-course-card">
+                    <div class="p-8">
+                        <div class="w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center mb-6">
+                            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
                         </div>
-                        
-                        <h4 class="text-3xl font-black mb-6 leading-tight text-slate-900 dark:text-white group-hover:text-primary transition-colors">
+                        <h4 class="font-el-display font-bold text-xl mb-3 text-slate-900">
                             {{ course.name }}
                         </h4>
-                        
-                        <p class="text-slate-500 dark:text-slate-400 font-bold leading-relaxed text-base mb-10 opacity-80 group-hover:opacity-100 transition-opacity">
+                        <p class="text-slate-500 leading-relaxed mb-6">
                             {{ course.description }}
                         </p>
-                    </div>
-
-                    <div class="relative z-10">
-                        <div class="flex items-center gap-4 text-primary font-black text-xs uppercase tracking-[0.2em] border-t border-slate-100 dark:border-slate-800/60 pt-10">
-                            <div class="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_#FFCC00]"></div>
-                            APPROVED BY AICTE
+                        <div class="flex items-center gap-2 text-primary font-semibold text-xs uppercase tracking-wider border-t border-slate-100 pt-5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> AICTE approved
                         </div>
                     </div>
                 </div>
@@ -267,313 +187,248 @@
         </div>
     </section>
 
-    <!-- The 4-Step Admission Form: Fully Comprehensive -->
-    <section class="py-24 md:py-32 px-4 md:px-20 lg:px-40 bg-slate-50 dark:bg-slate-900/20" id="apply">
-        <div class="max-w-6xl mx-auto">
-            <div class="text-center mb-20">
-                <h2 class="text-primary font-black tracking-[0.4em] uppercase text-xs mb-6">Online Enrollment</h2>
-                <h3 class="text-4xl md:text-6xl font-black text-slate-900 dark:text-white mb-6 tracking-tight">Unified
-                    Admission Portal</h3>
-                <p class="text-slate-500 font-medium max-w-2xl mx-auto">Please provide comprehensive personal, family,
-                    and academic details to initialize your evaluation.</p>
+    <!-- ═══ ADMISSION FORM ═══ -->
+    <section class="py-24 px-4 md:px-10" id="apply" style="background:var(--el-paper,#F7FAFC);">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="font-el-display font-extrabold tracking-tight mb-5 text-slate-900" style="font-size:clamp(2.1rem,4.2vw,3.1rem);">
+                    Start your application
+                </h2>
+                <p class="text-slate-500 text-lg max-w-xl mx-auto">Four short steps &mdash; your details, address,
+                    family information and documents.</p>
             </div>
 
-            <!-- Enhanced Multi-Step Architecture -->
-            <div
-                class="bg-white dark:bg-slate-900 rounded-[3rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.15)] border border-slate-100 dark:border-slate-800 overflow-hidden ring-1 ring-black/[0.03]">
-                <!-- Step Progress Navigation -->
-                <div class="px-6 py-10 md:px-12 bg-slate-50/50 dark:bg-slate-800/20 border-b border-slate-100 dark:border-slate-800">
-                    <div class="flex items-center justify-between max-w-4xl mx-auto gap-2 md:gap-4">
-                        <div class="flex items-center gap-2 md:gap-6 flex-1">
-                            <div id="step-1-badge" class="elims-step-badge active">1<span class="elims-step-label">Identity</span></div>
-                            <div class="elims-step-connector" id="connector-1"></div>
-                            <div id="step-2-badge" class="elims-step-badge">2<span class="elims-step-label">Location</span></div>
-                            <div class="elims-step-connector" id="connector-2"></div>
-                            <div id="step-3-badge" class="elims-step-badge">3<span class="elims-step-label">Contact</span></div>
-                            <div class="elims-step-connector" id="connector-3"></div>
-                            <div id="step-4-badge" class="elims-step-badge">4<span class="elims-step-label">Secure</span></div>
-                        </div>
+            <div class="bg-white rounded-[1.75rem] shadow-[0_40px_90px_-30px_rgba(43,110,181,0.22)] border border-slate-100 overflow-hidden">
+
+                <!-- Step Progress -->
+                <div class="px-8 py-10 md:px-16" style="background:var(--el-navy-deep);">
+                    <div class="flex items-center justify-between max-w-3xl mx-auto">
+                        <div id="step-1-badge" class="elims-step-badge active">1<span class="elims-step-label">Identity</span></div>
+                        <div class="elims-step-connector" id="connector-1"></div>
+                        <div id="step-2-badge" class="elims-step-badge">2<span class="elims-step-label">Location</span></div>
+                        <div class="elims-step-connector" id="connector-2"></div>
+                        <div id="step-3-badge" class="elims-step-badge">3<span class="elims-step-label">Family</span></div>
+                        <div class="elims-step-connector" id="connector-3"></div>
+                        <div id="step-4-badge" class="elims-step-badge">4<span class="elims-step-label">Documents</span></div>
                     </div>
                 </div>
 
                 <form method="post" action="{% url 'apply_admission' college.slug username cre_id %}"
-                    enctype="multipart/form-data" class="p-6 md:p-14 lg:p-20" id="multi-step-form">
+                    enctype="multipart/form-data" class="p-8 md:p-16" id="multi-step-form">
                     {% csrf_token %}
 
                     {% if messages %}
-                    <div id="form-messages">
-                    {% for message in messages %}
-                    <div
-                        class="p-6 rounded-3xl {% if message.tags == 'success' %}bg-emerald-50 text-emerald-700 border-emerald-200{% else %}bg-rose-50 text-rose-700 border-rose-200{% endif %} border-2 mb-10 font-bold flex items-center gap-4 animate-in zoom-in duration-300">
-                        <i data-lucide="{% if message.tags == 'success' %}check-circle{% else %}alert-circle{% endif %}"
-                            class="w-6 h-6"></i>
-                        {{ message }}
-                    </div>
-                    {% endfor %}
+                    <div class="space-y-4 mb-10" id="form-messages">
+                        {% for message in messages %}
+                        <div class="p-5 rounded-xl border flex items-center gap-4 font-semibold
+                            {% if message.tags == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-700
+                            {% else %}bg-rose-50 border-rose-200 text-rose-700{% endif %}">
+                            <i data-lucide="{% if message.tags == 'success' %}check-circle{% else %}alert-circle{% endif %}" class="w-5 h-5 shrink-0"></i>
+                            {{ message }}
+                        </div>
+                        {% endfor %}
                     </div>
                     {% endif %}
 
-                    <!-- Step 1: Academic & Core Identity -->
-                    <div id="step-1" class="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
-                        <div class="grid md:grid-cols-2 gap-8 md:gap-10">
-                            <div class="space-y-3">
-                                <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-primary ml-1">Proposed Academic Track</label>
+                    <!-- Step 1 -->
+                    <div id="step-1" class="space-y-8">
+                        <div class="grid md:grid-cols-2 gap-7">
+                            <div class="el-field">
+                                <label class="el-label">Programme</label>
                                 {{ form.course }}
                             </div>
-                            <div class="space-y-3">
-                                <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-primary ml-1">Professional Certification</label>
+                            <div class="el-field">
+                                <label class="el-label">Specialization (add-on)</label>
                                 {{ form.addon_course }}
                             </div>
-                            <div class="md:col-span-2 space-y-3">
-                                <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-primary ml-1">Reference Source</label>
+                            <div class="md:col-span-2 el-field">
+                                <label class="el-label">Reference source</label>
                                 {{ form.source }}
                             </div>
-                            <div class="md:col-span-2 space-y-3">
-                                <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-primary ml-1">Full Legal Name</label>
+                            <div class="md:col-span-2 el-field">
+                                <label class="el-label">Full name (as per certificates)</label>
                                 {{ form.name }}
                             </div>
-                            <div class="space-y-3">
-                                <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-primary ml-1">Date of Birth</label>
+                            <div class="el-field">
+                                <label class="el-label">Date of birth</label>
                                 {{ form.dob }}
                             </div>
-                            <div class="space-y-3">
-                                <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-primary ml-1">Gender</label>
+                            <div class="el-field">
+                                <label class="el-label">Gender</label>
                                 {{ form.gender }}
                             </div>
-                            <div class="space-y-3">
-                                <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-primary ml-1">Aadhaar Identification</label>
+                            <div class="el-field">
+                                <label class="el-label">Aadhaar number</label>
                                 {{ form.aadhar_number }}
                             </div>
-                            <div class="space-y-3">
-                                <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-primary ml-1">Personal Contact Number</label>
+                            <div class="el-field">
+                                <label class="el-label">Mobile number</label>
                                 {{ form.phone }}
                             </div>
-                            <div class="space-y-3">
-                                <label
-                                    class="block text-[10px] font-black uppercase tracking-[0.25em] text-primary ml-1">Email
-                                    Endpoint</label>
+                            <div class="el-field">
+                                <label class="el-label">Email address</label>
                                 {{ form.email }}
                             </div>
-                            <div class="space-y-3">
-                                <label
-                                    class="block text-[10px] font-black uppercase tracking-[0.25em] text-primary ml-1">Blood
-                                    Group</label>
+                            <div class="el-field">
+                                <label class="el-label">Blood group</label>
                                 {{ form.blood_group }}
                             </div>
-                            <div class="space-y-3">
-                                <label
-                                    class="block text-[10px] font-black uppercase tracking-[0.25em] text-primary ml-1">Social
-                                    Category</label>
+                            <div class="el-field">
+                                <label class="el-label">Category</label>
                                 {{ form.category }}
                             </div>
                         </div>
-                        <div class="pt-10 border-t border-slate-50 flex justify-end">
-                            <button type="button" onclick="nextStep(2)"
-                                class="w-full md:w-auto h-20 px-14 bg-primary text-white font-black rounded-[2rem] shadow-2xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-4">
-                                Continue to Location <i data-lucide="chevron-right" class="w-6 h-6"></i>
+                        <div class="pt-6 border-t border-slate-100 flex justify-end">
+                            <button type="button" onclick="nextStep(2)" class="el-btn-primary">
+                                Location details <i data-lucide="chevron-right" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Step 2: Spatial & Address Data -->
-                    <div id="step-2" class="hidden space-y-12 animate-in fade-in slide-in-from-right-4 duration-500">
-                        <div class="space-y-10">
-                            <div class="space-y-4">
-                                <label
-                                    class="block text-[10px] font-black uppercase tracking-[0.25em] text-primary ml-1">Permanent
-                                    Residence</label>
+                    <!-- Step 2 -->
+                    <div id="step-2" class="hidden space-y-8">
+                        <div class="space-y-7">
+                            <div class="el-field">
+                                <label class="el-label">Permanent address</label>
                                 {{ form.permanent_address }}
                             </div>
-                            <div class="space-y-4">
-                                <label
-                                    class="block text-[10px] font-black uppercase tracking-[0.25em] text-primary ml-1">Correspondence
-                                    Endpoint</label>
+                            <div class="el-field">
+                                <label class="el-label">Correspondence address</label>
                                 {{ form.correspondence_address }}
                             </div>
-                            <div class="grid md:grid-cols-2 gap-10">
-                                <div class="space-y-3">
-                                    <label
-                                        class="block text-[10px] font-black uppercase tracking-[0.25em] text-primary ml-1">State
-                                        Jurisdiction</label>
+                            <div class="grid md:grid-cols-2 gap-7">
+                                <div class="el-field">
+                                    <label class="el-label">State</label>
                                     {{ form.state }}
                                 </div>
-                                <div class="space-y-3">
-                                    <label
-                                        class="block text-[10px] font-black uppercase tracking-[0.25em] text-primary ml-1">Geographic
-                                        City</label>
+                                <div class="el-field">
+                                    <label class="el-label">City</label>
                                     {{ form.city }}
                                 </div>
                             </div>
                         </div>
-                        <div class="pt-12 border-t border-slate-50 flex justify-between items-center gap-6">
-                            <button type="button" onclick="nextStep(1)"
-                                class="text-slate-400 font-black uppercase text-[10px] tracking-[0.3em] hover:text-primary transition-colors flex items-center gap-2">
-                                <i data-lucide="chevron-left" class="w-4 h-4"></i> Previous
+                        <div class="pt-6 border-t border-slate-100 flex justify-between items-center">
+                            <button type="button" onclick="nextStep(1)" class="el-btn-back">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i> Back
                             </button>
-                            <button type="button" onclick="nextStep(3)"
-                                class="w-full md:w-auto h-20 px-14 bg-primary text-white font-black rounded-[2rem] shadow-2xl shadow-primary/30 hover:scale-[1.02] transition-all flex items-center justify-center gap-4">
-                                Family Parameters <i data-lucide="chevron-right" class="w-6 h-6"></i>
+                            <button type="button" onclick="nextStep(3)" class="el-btn-primary">
+                                Family details <i data-lucide="chevron-right" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Step 3: Kinship & Contact Hierarchy -->
-                    <div id="step-3" class="hidden space-y-12 animate-in fade-in slide-in-from-right-4 duration-500">
-                        <div class="grid md:grid-cols-2 gap-x-12 gap-y-16">
-                            <!-- Father Profile -->
-                            <div
-                                class="space-y-8 p-10 rounded-[3rem] bg-slate-50/50 dark:bg-slate-800/10 border border-slate-100 dark:border-slate-800/50">
-                                <div class="flex items-center gap-4 text-primary">
-                                    <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center"><i
-                                            data-lucide="user" class="w-5 h-5"></i></div>
-                                    <span class="font-black text-xs uppercase tracking-[0.2em]">Father's Profile</span>
-                                </div>
-                                <div class="space-y-6">
-                                    {{ form.father_name }}
-                                    {{ form.father_mobile }}
-                                    {{ form.father_occupation }}
-                                </div>
+                    <!-- Step 3 -->
+                    <div id="step-3" class="hidden space-y-8">
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div class="bg-slate-50 rounded-2xl p-7 space-y-5 border border-slate-100">
+                                <h4 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2 text-primary">
+                                    <i data-lucide="user" class="w-4 h-4"></i> Father's details
+                                </h4>
+                                {{ form.father_name }}
+                                {{ form.father_mobile }}
+                                {{ form.father_occupation }}
                             </div>
-
-                            <!-- Mother Profile -->
-                            <div
-                                class="space-y-8 p-10 rounded-[3rem] bg-slate-50/50 dark:bg-slate-800/10 border border-slate-100 dark:border-slate-800/50">
-                                <div class="flex items-center gap-4 text-primary">
-                                    <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center"><i
-                                            data-lucide="user" class="w-5 h-5"></i></div>
-                                    <span class="font-black text-xs uppercase tracking-[0.2em]">Mother's Profile</span>
-                                </div>
-                                <div class="space-y-6">
-                                    {{ form.mother_name }}
-                                    {{ form.mother_mobile }}
-                                    {{ form.mother_occupation }}
-                                </div>
+                            <div class="bg-slate-50 rounded-2xl p-7 space-y-5 border border-slate-100">
+                                <h4 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2 text-primary">
+                                    <i data-lucide="user" class="w-4 h-4"></i> Mother's details
+                                </h4>
+                                {{ form.mother_name }}
+                                {{ form.mother_mobile }}
+                                {{ form.mother_occupation }}
                             </div>
-
-                            <!-- Guardian & Comms -->
-                            <div
-                                class="md:col-span-2 space-y-8 p-10 rounded-[3rem] bg-primary/5 border border-primary/10">
-                                <div class="flex items-center gap-4 text-primary">
-                                    <div class="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center"><i
-                                            data-lucide="shield" class="w-5 h-5"></i></div>
-                                    <span class="font-black text-xs uppercase tracking-[0.2em]">Guardian & Primary
-                                        Contact</span>
-                                </div>
-                                <div class="grid md:grid-cols-3 gap-8">
+                            <div class="md:col-span-2 rounded-2xl p-7 border-2 border-dashed space-y-5" style="background:rgba(241,158,18,0.07); border-color:rgba(241,158,18,0.4);">
+                                <h4 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2" style="color:var(--el-orange-deep);">
+                                    <i data-lucide="shield" class="w-4 h-4"></i> Guardian &amp; primary contact
+                                </h4>
+                                <div class="grid md:grid-cols-3 gap-5">
                                     {{ form.guardian_name }}
                                     {{ form.guardian_mobile }}
                                     {{ form.preferred_contact }}
                                 </div>
                             </div>
                         </div>
-                        <div class="pt-12 border-t border-slate-50 flex justify-between items-center gap-6">
-                            <button type="button" onclick="nextStep(2)"
-                                class="text-slate-400 font-black uppercase text-[10px] tracking-[0.3em] hover:text-primary transition-colors flex items-center gap-2">
-                                <i data-lucide="chevron-left" class="w-4 h-4"></i> Previous
+                        <div class="pt-6 border-t border-slate-100 flex justify-between items-center">
+                            <button type="button" onclick="nextStep(2)" class="el-btn-back">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i> Back
                             </button>
-                            <button type="button" onclick="nextStep(4)"
-                                class="w-full md:w-auto h-20 px-14 bg-primary text-white font-black rounded-[2rem] shadow-2xl shadow-primary/30 hover:scale-[1.02] transition-all flex items-center justify-center gap-4">
-                                Documentation <i data-lucide="chevron-right" class="w-6 h-6"></i>
+                            <button type="button" onclick="nextStep(4)" class="el-btn-primary">
+                                Upload documents <i data-lucide="chevron-right" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Step 4: Archive & Verification -->
-                    <div id="step-4" class="hidden space-y-12 animate-in fade-in slide-in-from-right-4 duration-500">
-                        <div class="grid md:grid-cols-2 gap-8">
-                            <div class="doc-upload-card overflow-hidden">
-                                <div class="flex items-center gap-4 mb-5">
-                                    <div
-                                        class="w-10 h-10 bg-secondary/20 text-primary rounded-xl flex items-center justify-center">
+                    <!-- Step 4 -->
+                    <div id="step-4" class="hidden space-y-8">
+                        <div class="grid sm:grid-cols-2 gap-6">
+                            <div class="el-upload-card" style="border-color:rgba(241,158,18,0.5);">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(241,158,18,0.14); color:var(--el-orange-deep);">
                                         <i data-lucide="user-square" class="w-5 h-5"></i>
                                     </div>
-                                    <span class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">Passport
-                                        Size Photo</span>
+                                    <span class="font-bold text-xs uppercase tracking-wider" style="color:var(--el-orange-deep);">Passport size photo</span>
                                 </div>
                                 {{ form.photo }}
-                                <p class="text-[10px] font-bold text-slate-400 mt-3">JPEG/PNG only, max 2MB, passport-style portrait photo.</p>
+                                <p class="text-[11px] font-medium text-slate-400 mt-3">JPEG/PNG only, max 2MB, passport-style portrait photo.</p>
                             </div>
-                            <div class="doc-upload-card overflow-hidden">
-                                <div class="flex items-center gap-4 mb-5">
-                                    <div
-                                        class="w-10 h-10 bg-secondary/20 text-primary rounded-xl flex items-center justify-center">
+                            <div class="el-upload-card">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                                         <i data-lucide="file-type-2" class="w-5 h-5"></i>
                                     </div>
-                                    <span class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">10th
-                                        Grade Archive</span>
+                                    <span class="font-bold text-xs uppercase tracking-wider text-slate-500">10th marksheet</span>
                                 </div>
                                 {{ form.doc_10th }}
                             </div>
-                            <div class="doc-upload-card overflow-hidden">
-                                <div class="flex items-center gap-4 mb-5">
-                                    <div
-                                        class="w-10 h-10 bg-secondary/20 text-primary rounded-xl flex items-center justify-center">
+                            <div class="el-upload-card">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                                         <i data-lucide="file-type-2" class="w-5 h-5"></i>
                                     </div>
-                                    <span class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">11th
-                                        Grade Archive (Optional)</span>
+                                    <span class="font-bold text-xs uppercase tracking-wider text-slate-500">11th marksheet (optional)</span>
                                 </div>
                                 {{ form.doc_11th }}
                             </div>
-                            <div class="doc-upload-card overflow-hidden">
-                                <div class="flex items-center gap-4 mb-5">
-                                    <div
-                                        class="w-10 h-10 bg-secondary/20 text-primary rounded-xl flex items-center justify-center">
+                            <div class="el-upload-card">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                                         <i data-lucide="file-type-2" class="w-5 h-5"></i>
                                     </div>
-                                    <span class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">12th
-                                        Grade Archive (Optional)</span>
+                                    <span class="font-bold text-xs uppercase tracking-wider text-slate-500">12th marksheet (optional)</span>
                                 </div>
                                 {{ form.doc_12th }}
                             </div>
-                            <div class="doc-upload-card overflow-hidden">
-                                <div class="flex items-center gap-4 mb-5">
-                                    <div
-                                        class="w-10 h-10 bg-secondary/20 text-primary rounded-xl flex items-center justify-center">
+                            <div class="el-upload-card sm:col-span-2" style="border-color:rgba(241,158,18,0.5);">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(241,158,18,0.14); color:var(--el-orange-deep);">
                                         <i data-lucide="contact-2" class="w-5 h-5"></i>
                                     </div>
-                                    <span
-                                        class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">Identity
-                                        Artifact (Aadhaar)</span>
+                                    <span class="font-bold text-xs uppercase tracking-wider" style="color:var(--el-orange-deep);">Aadhaar document</span>
                                 </div>
                                 {{ form.doc_aadhar }}
                             </div>
                         </div>
 
-                        <!-- Payment Advisory -->
-                        <div class="relative bg-primary p-12 rounded-[3.5rem] shadow-2xl overflow-hidden group">
-                            <div
-                                class="absolute -right-16 -bottom-16 w-64 h-64 bg-white/5 rounded-full group-hover:scale-110 transition-transform duration-700">
-                            </div>
-                            <div class="relative z-10 flex flex-col md:flex-row items-center gap-10">
-                                <div
-                                    class="w-24 h-24 bg-secondary rounded-[2rem] flex items-center justify-center shadow-2xl shrink-0 animate-pulse">
-                                    <i data-lucide="credit-card" class="w-12 h-12 text-primary font-bold"></i>
+                        <!-- Fee banner -->
+                        <div class="relative rounded-[1.5rem] overflow-hidden p-10 md:p-12" style="background:var(--el-navy-deep);">
+                            <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                                <div>
+                                    <h4 class="font-el-display text-white font-bold text-2xl mb-2">Registration fee</h4>
+                                    <p class="text-blue-100/70">Non-refundable processing fee &middot; payable via UPI / bank transfer on the next step</p>
                                 </div>
-                                <div class="text-center md:text-left">
-                                    <h4 class="text-3xl font-black text-white mb-2 leading-none">Assessment Fee</h4>
-                                    {% comment %} P3 fix: literal markdown-style asterisks were hardcoded in plain
-                                       HTML, which isn't run through a markdown renderer, so they printed
-                                       as literal "**₹1,500**" instead of bold text. {% endcomment %}
-                                    <p class="text-white/70 font-medium text-lg">Electronic settlement of <strong class="text-white font-black">₹1,500</strong> is
-                                        required to initialize the file processing.</p>
-                                </div>
-                                <div class="md:ml-auto text-center">
-                                    <p class="text-white text-5xl font-black tracking-tighter tabular-nums">₹1,500</p>
-                                    <p class="text-secondary text-[10px] font-black uppercase tracking-widest mt-2">
-                                        UPI / Google Pay</p>
+                                <div class="text-center shrink-0">
+                                    <div class="font-el-display font-extrabold tracking-tight" style="font-size:3.2rem; line-height:1; color:var(--el-orange);">&#8377;1,500</div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="pt-12 border-t border-slate-50 flex justify-between items-center gap-6">
-                            <button type="button" onclick="nextStep(3)"
-                                class="text-slate-400 font-black uppercase text-[10px] tracking-[0.3em] hover:text-primary transition-colors flex items-center gap-2">
-                                <i data-lucide="chevron-left" class="w-4 h-4"></i> Previous
+                        <div class="flex flex-col-reverse sm:flex-row justify-between items-center gap-6 pt-6">
+                            <button type="button" onclick="nextStep(3)" class="el-btn-back">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i> Back
                             </button>
-                            <button type="submit" id="submit-btn"
-                                class="hidden w-full md:w-auto h-24 px-16 bg-secondary text-primary font-black rounded-[2.5rem] shadow-[0_25px_50px_-12px_#FFCC0066] hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-4 text-2xl border-2 border-white/20">
-                                AUTHORIZE & SUBMIT <i data-lucide="zap" class="w-7 h-7 fill-primary"></i>
+                            <button type="submit" id="submit-btn" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-3
+                                font-bold py-5 px-12 rounded-xl text-lg transition-all hover:-translate-y-0.5 active:scale-95"
+                                style="background:var(--el-orange); color:#2E1A02; box-shadow:0 18px 36px -12px rgba(241,158,18,0.5);">
+                                Submit application <i data-lucide="send" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </div>
@@ -582,236 +437,86 @@
         </div>
     </section>
 
-    <!-- Enhanced Footer (Mimicking official ELIMS site) -->
-    <footer class="py-20 bg-[#2b6eb5] text-white border-t-8 border-[#f19e12]" id="contact">
-        <div class="max-w-7xl mx-auto px-6 md:px-20 lg:px-40">
-            <div class="flex flex-col md:flex-row items-center gap-10 mb-16 pb-16 border-b border-white/10">
-                <div class="w-24 h-24 bg-white rounded-2xl p-4 shadow-2xl flex items-center justify-center shrink-0">
-                    <img src="{% if college.logo_url %}{{ college.logo_url }}{% else %}{% static 'admission_system/images/logos/logo_elims.png' %}{% endif %}" alt="ELIMS Logo" class="w-full h-full object-contain">
-                </div>
-                <div class="text-center md:text-left">
-                    <h3 class="text-2xl font-black tracking-tighter mb-1 uppercase">Elijah Institute of Management Studies</h3>
-                    <p class="text-white/60 text-sm font-bold tracking-widest uppercase">Empowering Excellence since 2004</p>
-                </div>
+    <!-- ═══ FOOTER STRIP ═══ -->
+    <footer class="py-14 px-6" style="background:var(--el-navy-deep);" id="contact">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+            <div>
+                <div class="font-el-display text-white font-bold text-lg mb-1">ELIMS College of Arts &amp; Science</div>
+                <div class="text-blue-100/60 text-sm">Ponganamkad, Kurichikkara P.O, Thrissur - 680028</div>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-16 mb-16">
-                <div>
-                    <h4 class="text-[#f19e12] font-black uppercase tracking-widest text-xs mb-8">About ELIMS</h4>
-                    <p class="text-slate-100 text-sm leading-relaxed mb-6 font-medium">
-                        Elijah Institute of Management Studies (ELIMS) is a premier educational institution in Thrissur, committed to excellence in management and arts education.
-                    </p>
-                    <div class="flex gap-4">
-                        <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center hover:bg-[#f19e12] transition-all cursor-pointer group">
-                            <i data-lucide="facebook" class="w-5 h-5 text-white/50 group-hover:text-white"></i>
-                        </div>
-                        <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center hover:bg-[#f19e12] transition-all cursor-pointer group">
-                            <i data-lucide="instagram" class="w-5 h-5 text-white/50 group-hover:text-white"></i>
-                        </div>
-                        <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center hover:bg-[#f19e12] transition-all cursor-pointer group">
-                            <i data-lucide="linkedin" class="w-5 h-5 text-white/50 group-hover:text-white"></i>
-                        </div>
-                    </div>
-                </div>
-                
-                <div>
-                    <h4 class="text-[#f19e12] font-black uppercase tracking-widest text-xs mb-8">Quick Links</h4>
-                    <ul class="space-y-4 text-sm font-bold">
-                        <li><a href="#about" class="text-slate-200 hover:text-[#f19e12] transition-colors">The Institution</a></li>
-                        <li><a href="#courses" class="text-slate-200 hover:text-[#f19e12] transition-colors">Academic Programs</a></li>
-                        <li><a href="#apply" class="text-slate-200 hover:text-[#f19e12] transition-colors">Online Admission</a></li>
-                        <li><a href="{% url 'privacy_policy' %}" class="text-slate-200 hover:text-[#f19e12] transition-colors">Privacy Policy</a></li>
-                    </ul>
-                </div>
-                
-                <div>
-                    <h4 class="text-[#f19e12] font-black uppercase tracking-widest text-xs mb-8">Contact Info</h4>
-                    <ul class="space-y-4 text-sm font-bold">
-                        <li class="flex items-start gap-3">
-                            <i data-lucide="map-pin" class="w-5 h-5 text-[#f19e12] shrink-0"></i>
-                            <span class="text-slate-200 leading-snug">ELIMS Campus, Ponganamkad, Kurichikkara P.O, Thrissur - 680028</span>
-                        </li>
-                     
-                        <li class="flex items-center gap-3">
-                            <i data-lucide="phone" class="w-5 h-5 text-[#f19e12] shrink-0"></i>
-                            <a href="tel:+918714829995" class="text-slate-200 hover:text-white transition-colors">+91 87148 29995</a>
-                        </li>
-                        <li class="flex items-center gap-3">
-                            <i data-lucide="mail" class="w-5 h-5 text-[#f19e12]"></i>
-                            <a href="mailto:info@elims.edu.in" class="text-slate-200 hover:text-white transition-colors">info@elims.edu.in</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-            
-            <div class="pt-8 border-t border-white/5 text-center">
-                <p class="text-white/40 text-[10px] font-black tracking-[0.5em] uppercase">
-                    © 2026 Elijah Institute of Management Studies • All Rights Reserved
-                </p>
-            </div>
+            <div class="text-blue-100/60 text-sm">Affiliated to the University of Calicut</div>
         </div>
     </footer>
 </div>
 
 <style>
-    :root {
-        --elims-navy: #2d3e50;
-        --elims-green: #83c02f;
-        --elims-slate: #f8fafc;
-    }
+    .el-field { display:flex; flex-direction:column; gap:.5rem; }
+    .el-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: #7b8aa0; padding-left: .15rem; }
 
-    /* Custom Scrollbar for ELIMS */
-    ::-webkit-scrollbar { width: 5px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--elims-navy); border-radius: 10px; }
-
-    /* Step Badge System */
-    .elims-step-badge {
-        width: 3rem;
-        height: 3rem;
-        border-radius: 1rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 900;
-        font-size: 1.1rem;
-        position: relative;
-        transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-        background-color: #f1f5f9;
-        color: #94a3b8;
-        border: 2px solid transparent;
-        z-index: 10;
-        cursor: pointer;
-    }
-
-    @media (min-width: 768px) {
-        .elims-step-badge { width: 4.5rem; height: 4.5rem; border-radius: 1.5rem; font-size: 1.4rem; }
-    }
-
-    .dark .elims-step-badge { background-color: #0f172a; color: #475569; }
-
-    .elims-step-badge.active {
-        background-color: var(--elims-green);
-        color: white;
-        transform: scale(1.1);
-        box-shadow: 0 20px 40px -10px rgba(131, 192, 47, 0.4);
-    }
-
-    .elims-step-badge.completed {
-        background-color: var(--elims-navy);
-        color: white;
-    }
-
-    .elims-step-label {
-        position: absolute;
-        bottom: -2.2rem;
-        left: 50%;
-        transform: translateX(-50%);
-        font-size: 10px;
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: 0.15em;
-        color: #94a3b8;
-        white-space: nowrap;
-        opacity: 0.5;
-        transition: all 0.3s;
-    }
-
-    .elims-step-badge.active .elims-step-label {
-        color: var(--elims-navy);
-        opacity: 1;
-        bottom: -2.5rem;
-    }
-
-    .elims-step-connector {
-        height: 4px;
-        flex: 1;
-        background-color: #e2e8f0;
-        border-radius: 2px;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .dark .elims-step-connector { background-color: #1e293b; }
-
-    .elims-step-connector::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background-color: var(--elims-gold);
-        transform: translateX(-100%);
-        transition: transform 1s cubic-bezier(0.65, 0, 0.35, 1);
-    }
-
-    .elims-step-connector.active::after { transform: translateX(0); }
-
-    /* Premium Input System */
-    input, select, textarea {
-        background: #f8fafc;
-        border: 2px solid #e2e8f0;
-        border-radius: 1.25rem;
-        padding: 1.25rem 1.75rem;
-        color: #1e293b;
-        font-weight: 600;
-        font-size: 1rem;
-        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    #multi-step-form input, #multi-step-form select, #multi-step-form textarea {
+        background: #f7f9fb;
+        border: 2px solid #e5eaf0;
+        border-radius: 0.9rem;
+        padding: 0.95rem 1.25rem;
+        font-weight: 500;
+        font-size: 0.95rem;
         width: 100%;
         outline: none;
+        transition: all .25s ease;
+        font-family: 'Roboto', sans-serif;
     }
-
-    .dark input, .dark select, .dark textarea {
-        background: #0f172a;
-        border-color: #1e293b;
-        color: white;
-    }
-
-    input:focus, select:focus, textarea:focus {
+    #multi-step-form input:focus, #multi-step-form select:focus, #multi-step-form textarea:focus {
+        border-color: var(--el-blue);
         background: white;
-        border-color: var(--elims-navy);
-        box-shadow: 0 20px 40px -10px rgba(0, 51, 102, 0.1);
-        transform: translateY(-3px);
+        box-shadow: 0 8px 24px -8px rgba(43,110,181,0.2);
     }
+    #multi-step-form textarea { min-height: 110px; }
 
-    .dark input:focus, .dark select:focus, .dark textarea:focus {
-        background: #1e293b;
-        border-color: var(--elims-gold);
+    .el-pillar-card { padding: 1.75rem; border-radius: 1.1rem; background:#fff; border:1px solid #e9eef3; transition: box-shadow .3s, transform .3s; }
+    .el-pillar-card:hover { transform: translateY(-3px); box-shadow: 0 26px 54px -30px rgba(43,110,181,0.28); }
+
+    .el-course-card {
+        position:relative; background:#fff; border:1px solid #e5eaf0; border-radius:0.85rem;
+        overflow:hidden; transition:box-shadow .3s, transform .3s;
+        box-shadow: inset 6px 0 0 -2px var(--el-blue);
     }
+    .el-course-card:hover { transform:translateY(-3px); box-shadow: inset 6px 0 0 -2px var(--el-blue), 0 26px 54px -26px rgba(43,110,181,0.26); }
 
-    .doc-upload-card {
-        background: #f8fafc;
-        border: 2px dashed #e2e8f0;
-        border-radius: 2rem;
-        padding: 2.5rem;
-        transition: all 0.4s;
-        text-align: center;
+    .elims-step-badge {
+        position: relative; display:flex; align-items:center; justify-content:center;
+        width: 3.25rem; height: 3.25rem; border-radius: 1rem;
+        background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5);
+        font-weight: 700; font-size: 1.1rem; font-family:'Urbanist',sans-serif;
+        transition: all .45s cubic-bezier(.34,1.56,.64,1);
+        flex-shrink: 0; z-index: 2; cursor: pointer;
     }
+    @media(min-width:768px){ .elims-step-badge{ width:4rem; height:4rem; font-size:1.3rem; } }
+    .elims-step-badge.active { background:white; color:var(--el-blue); transform:scale(1.12); box-shadow:0 12px 30px -8px rgba(0,0,0,.35); }
+    .elims-step-badge.completed { background:var(--el-orange); color:#2E1A02; }
+    .elims-step-label { position:absolute; bottom:-1.9rem; left:50%; transform:translateX(-50%); font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.2em; color:rgba(255,255,255,0.4); white-space:nowrap; font-family:'Roboto',sans-serif; }
+    .elims-step-badge.active .elims-step-label { color:var(--el-orange); }
+    @media(max-width:640px){ .elims-step-label{ display:none; } }
+    .elims-step-connector { flex:1; height:4px; background:rgba(255,255,255,0.12); border-radius:999px; position:relative; overflow:hidden; margin: 0 .5rem; }
+    .elims-step-connector::after { content:''; position:absolute; inset:0; background:var(--el-orange); transform:translateX(-100%); transition:transform .7s ease; }
+    .elims-step-connector.active::after { transform:translateX(0); }
 
-    .dark .doc-upload-card { background: #0f172a; border-color: #334155; }
+    .el-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:.65rem; background:var(--el-blue); color:white; font-weight:700; padding:1.1rem 2.4rem; border-radius:1rem; font-size:1rem; transition:all .25s; box-shadow:0 10px 24px -8px rgba(43,110,181,0.35); width:100%; }
+    @media(min-width:640px){ .el-btn-primary{ width:auto; } }
+    .el-btn-primary:hover { background:var(--el-navy-deep); transform:translateY(-2px); }
+    .el-btn-back { display:inline-flex; align-items:center; gap:.5rem; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.15em; color:#94a3b8; transition:all .25s; }
+    .el-btn-back:hover { color:var(--el-blue); transform:translateX(-4px); }
 
-    .doc-upload-card:hover {
-        border-style: solid;
-        border-color: var(--elims-navy);
-        background: white;
-        transform: scale(1.02);
-    }
-
-    @media (max-width: 768px) {
-        .elims-step-label { display: none; }
-        .elims-step-badge.active .elims-step-label { 
-            display: block;
-            font-size: 8px;
-            bottom: -1.8rem;
-        }
-    }
+    .el-upload-card { padding:1.6rem; border:2px dashed #e3e9ee; border-radius:1.4rem; background:#f7f9fb; transition:all .3s; }
+    .el-upload-card:hover { border-color:var(--el-blue); background:white; }
 </style>
 
 <script>
     const COLLEGE_SLUG = '{{ college.slug }}';
 
-    // ELIMS Multi-Step Logic
     function nextStep(step) {
         const totalSteps = 4;
         let currentStep = 1;
-        
+
         for (let i = 1; i <= totalSteps; i++) {
             const stepDiv = document.getElementById('step-' + i);
             if (stepDiv && !stepDiv.classList.contains('hidden')) {
@@ -820,7 +525,6 @@
             }
         }
 
-        // Validate before moving forward
         if (step > currentStep) {
             const currentStepDiv = document.getElementById('step-' + currentStep);
             const inputs = currentStepDiv.querySelectorAll('input:not([type="hidden"]), select, textarea');
@@ -834,7 +538,6 @@
             }
             if (!isValid) return;
 
-            // Check for duplicate application when leaving step 1
             if (currentStep === 1) {
                 const aadharInput = document.querySelector('input[name="aadhar_number"]');
                 const courseSelect = document.querySelector('select[name="course"]');
@@ -842,11 +545,10 @@
                 const courseId = courseSelect ? courseSelect.value : '';
 
                 if (aadhar && courseId) {
-                    // Disable the Next button and show loading
                     const nextBtn = currentStepDiv.querySelector('button[onclick="nextStep(2)"]');
                     if (nextBtn) {
                         nextBtn.disabled = true;
-                        nextBtn.innerHTML = '<span class="animate-pulse">Verifying Identity...</span>';
+                        nextBtn.innerHTML = '<span class="animate-pulse">Checking...</span>';
                     }
 
                     fetch(`/api/check-duplicate/?aadhar_number=${encodeURIComponent(aadhar)}&course_id=${encodeURIComponent(courseId)}&college_slug=${encodeURIComponent(COLLEGE_SLUG)}`)
@@ -854,23 +556,21 @@
                         .then(data => {
                             if (nextBtn) {
                                 nextBtn.disabled = false;
-                                nextBtn.innerHTML = 'Continue to Location <i data-lucide="chevron-right" class="w-6 h-6"></i>';
+                                nextBtn.innerHTML = 'Location details <i data-lucide="chevron-right" class="w-5 h-5"></i>';
                                 if (typeof lucide !== 'undefined') lucide.createIcons();
                             }
                             if (data.exists) {
-                                // Show duplicate warning
                                 let alertDiv = document.getElementById('duplicate-alert');
                                 if (!alertDiv) {
                                     alertDiv = document.createElement('div');
                                     alertDiv.id = 'duplicate-alert';
                                     currentStepDiv.insertBefore(alertDiv, currentStepDiv.firstChild);
                                 }
-                                alertDiv.className = 'p-6 rounded-3xl bg-rose-50 text-rose-700 border-rose-200 border-2 mb-10 font-bold flex items-center gap-4 animate-in zoom-in duration-300';
-                                alertDiv.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>${data.message}`;
+                                alertDiv.className = 'p-5 rounded-xl bg-rose-50 text-rose-700 border-rose-200 border-2 mb-8 font-semibold flex items-center gap-4';
+                                alertDiv.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 shrink-0 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div class="flex-1">${data.message}</div>`;
                                 document.getElementById('apply').scrollIntoView({ behavior: 'smooth' });
                                 return;
                             }
-                            // Remove previous alert if exists
                             const oldAlert = document.getElementById('duplicate-alert');
                             if (oldAlert) oldAlert.remove();
                             goToStep(step);
@@ -878,7 +578,7 @@
                         .catch(() => {
                             if (nextBtn) {
                                 nextBtn.disabled = false;
-                                nextBtn.innerHTML = 'Continue to Location <i data-lucide="chevron-right" class="w-6 h-6"></i>';
+                                nextBtn.innerHTML = 'Location details <i data-lucide="chevron-right" class="w-5 h-5"></i>';
                                 if (typeof lucide !== 'undefined') lucide.createIcons();
                             }
                             goToStep(step);
@@ -893,17 +593,13 @@
 
     function goToStep(step) {
         const totalSteps = 4;
-
         [1, 2, 3, 4].forEach(s => {
             const stepDiv = document.getElementById('step-' + s);
             const badge = document.getElementById('step-' + s + '-badge');
-
             if (stepDiv) stepDiv.classList.add('hidden');
             if (badge) badge.classList.remove('active', 'completed');
-
             if (s < step && badge) badge.classList.add('completed');
             if (s === step && badge) badge.classList.add('active');
-
             if (s < totalSteps) {
                 const conn = document.getElementById('connector-' + s);
                 if (conn) {
@@ -916,21 +612,10 @@
         const nextStepDiv = document.getElementById('step-' + step);
         if (nextStepDiv) {
             nextStepDiv.classList.remove('hidden');
-            // Vertical offset for breadcrumb visibility
-            const offset = 120;
-            const bodyRect = document.body.getBoundingClientRect().top;
-            const elementRect = document.getElementById('apply').getBoundingClientRect().top;
-            const elementPosition = elementRect - bodyRect;
-            const offsetPosition = elementPosition - offset;
-
-            window.scrollTo({
-                top: offsetPosition,
-                behavior: 'smooth'
-            });
+            document.getElementById('apply').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     }
 
-    // Initialize UI Components
     document.addEventListener('DOMContentLoaded', () => {
         if (typeof lucide !== 'undefined') lucide.createIcons();
     });
@@ -959,9 +644,7 @@
             el = el.parentElement;
         }
         if (!stepNum) return;
-        if (typeof executeStepTransition === 'function') {
-            executeStepTransition(stepNum);
-        } else if (typeof goToStep === 'function') {
+        if (typeof goToStep === 'function') {
             goToStep(stepNum);
         }
     } catch (e) { /* no-op - leave the page exactly as it was */ }
@@ -975,7 +658,7 @@
     // which step they were viewing. Hide it as soon as they interact with
     // the step navigation. Defensive/no-op if the markup isn't found.
     document.addEventListener('click', function(e) {
-        var navEl = e.target.closest('[onclick*="goToStep"], [onclick*="executeStepTransition"], [id$="-btn"]');
+        var navEl = e.target.closest('[onclick*="nextStep"], [onclick*="goToStep"], [id$="-badge"]');
         if (!navEl) return;
         var msgBox = document.getElementById('form-messages');
         if (msgBox) msgBox.style.display = 'none';
