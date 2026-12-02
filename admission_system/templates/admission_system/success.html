@@ -23,7 +23,18 @@
         </div>
 
         {% if username and cre_id %}
-        <a href="{% url 'apply_admission' college.slug username cre_id %}"
+        {% comment %} P1 fix: this used to link to the plain apply_admission
+            URL with no #apply fragment. That URL renders the college's
+            whole one-page site (hero/about/programs/admission-form all in
+            one document), and without the fragment the browser just loads
+            it at the top - the About hero section - instead of scrolling
+            down to the registration form, which is what made this button
+            look like it was "redirecting to the About page" on every
+            college (this template is shared across all of them). The
+            shared nav's own Apply link already appends #apply for the same
+            reason (see nav_base_url in college_base.html); this button was
+            missed in that fix. {% endcomment %}
+        <a href="{% url 'apply_admission' college.slug username cre_id %}#apply"
             class="block w-full py-4 bg-primary text-white font-black rounded-xl hover:opacity-90 shadow-xl shadow-primary/20 transition-all">
             Apply for another Student
         </a>

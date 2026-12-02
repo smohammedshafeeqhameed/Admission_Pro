@@ -27,64 +27,106 @@
             color: #1e293b;
         }
 
-        /* ---------- Letterhead ---------- */
+        /* ---------- Letterhead ----------
+           A conventional printed-letterhead layout: white background (so any
+           logo artwork - colour, white-on-transparent, whatever a college
+           supplies - shows true instead of being boxed into a contrasting
+           chip), institution identity on the left in a serif/sans pairing
+           for hierarchy, and a bordered form-title badge on the right,
+           closed off by a single theme-coloured accent rule. This also
+           keeps the header mostly unfilled, so it costs far less toner to
+           print than a solid colour band - these forms get printed. */
+        .letterhead-wrap {
+            margin: 0 0 12pt 0;
+        }
         table.letterhead {
             width: 100%;
             border-collapse: collapse;
         }
         table.letterhead td {
             border: none;
-            padding: 8pt 14pt;
-            background-color: {{ app.college.theme_color|default:"#1e3a8a" }};
-            color: #ffffff;
+            padding: 0;
             vertical-align: middle;
         }
-        .logo-cell {
-            width: 118pt;
-            text-align: center;
-            background-color: #ffffff;
-            padding: 6pt 8pt;
+        .lh-logo-cell {
+            width: 108pt;
+            text-align: left;
+            padding-right: 14pt;
         }
-        .logo-cell img {
-            max-width: 102pt;
-            max-height: 66pt;
-            vertical-align: middle;
+        .lh-logo-cell img {
+            max-width: 108pt;
+            max-height: 72pt;
         }
-        .college-name-block {
-            font-size: 16pt;
+        .lh-identity-cell {
+            padding: 2pt 0 2pt 14pt;
+            border-left: 1pt solid #e2e8f0;
+        }
+        .lh-identity-cell.no-rule {
+            padding-left: 0;
+            border-left: none;
+        }
+        .lh-college-name {
+            font-family: 'Times-Roman', 'Times New Roman', serif;
+            font-size: 17pt;
             font-weight: bold;
-            color: #ffffff;
+            color: #0f172a;
+            line-height: 1.25;
+        }
+        .lh-affiliation {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 8pt;
+            font-style: italic;
+            color: #64748b;
+            margin-top: 2pt;
             line-height: 1.3;
         }
-        .college-affiliation-inline {
-            font-size: 7.5pt;
-            font-weight: normal;
-            color: #e2e8f0;
+        .lh-address-line {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 7.75pt;
+            color: #64748b;
+            margin-top: 4pt;
+            line-height: 1.35;
         }
-        .form-badge-block {
-            font-size: 10pt;
-            font-weight: bold;
-            color: #ffffff;
-            text-align: right;
-            letter-spacing: 0.02em;
-            line-height: 1.3;
+        .lh-contact-line {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 7.75pt;
+            color: #64748b;
+            margin-top: 2pt;
         }
-        .form-badge-sub-inline {
-            font-size: 7pt;
-            font-weight: normal;
-            color: #e2e8f0;
+        .lh-badge-cell {
+            width: 142pt;
+            padding-left: 14pt;
         }
-        table.contact-strip {
+        table.lh-badge-table {
             width: 100%;
             border-collapse: collapse;
-            background-color: #f1f5f9;
-            border-bottom: 1pt solid #e2e8f0;
         }
-        table.contact-strip td {
-            border: none;
-            padding: 4pt 14pt;
-            font-size: 7.5pt;
-            color: #475569;
+        .lh-badge-pill {
+            border: 1pt solid {{ app.college.theme_color|default:"#1e3a8a" }};
+            text-align: center;
+            padding: 7pt 6pt;
+        }
+        .lh-badge-title {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 9pt;
+            font-weight: bold;
+            color: {{ app.college.theme_color|default:"#1e3a8a" }};
+            letter-spacing: 0.03em;
+            line-height: 1.35;
+        }
+        .lh-badge-sub {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 6.25pt;
+            font-weight: normal;
+            color: #94a3b8;
+            letter-spacing: 0.02em;
+            margin-top: 3pt;
+            text-transform: uppercase;
+        }
+        .lh-accent-bar {
+            height: 3pt;
+            background-color: {{ app.college.theme_color|default:"#1e3a8a" }};
+            margin-top: 10pt;
         }
 
         /* ---------- Section headers ---------- */
@@ -236,27 +278,32 @@
     </div>
 
     <!-- Letterhead -->
-    <table class="letterhead">
-        <tr>
-            {% if app.college.logo_url %}
-            <td class="logo-cell"><img src="{{ app.college.logo_url }}" alt="Logo"></td>
-            {% endif %}
-            <td>
-                <div class="college-name-block">{{ app.college.name }}{% if app.college.affiliation %}<br/><span class="college-affiliation-inline">{{ app.college.affiliation }}</span>{% endif %}</div>
-            </td>
-            <td style="width:150pt;">
-                <div class="form-badge-block">ADMISSION APPLICATION<br/><span class="form-badge-sub-inline">Official record of the submitted application</span></div>
-            </td>
-        </tr>
-    </table>
-    {% if app.college.address or app.college.phone or app.college.email or app.college.website %}
-    <table class="contact-strip">
-        <tr>
-            <td style="width:58%;">{{ app.college.address|default:"" }}</td>
-            <td style="text-align:right;">{% if app.college.phone %}{{ app.college.phone }}{% endif %}{% if app.college.email %}{% if app.college.phone %} &nbsp;&middot;&nbsp; {% endif %}{{ app.college.email }}{% endif %}{% if app.college.website %}{% if app.college.phone or app.college.email %} &nbsp;&middot;&nbsp; {% endif %}{{ app.college.website }}{% endif %}</td>
-        </tr>
-    </table>
-    {% endif %}
+    <div class="letterhead-wrap">
+        <table class="letterhead">
+            <tr>
+                {% if app.college.logo_url %}
+                <td class="lh-logo-cell"><img src="{{ app.college.logo_url }}" alt="{{ app.college.name }} logo"></td>
+                <td class="lh-identity-cell">
+                {% else %}
+                <td class="lh-identity-cell no-rule">
+                {% endif %}
+                    <div class="lh-college-name">{{ app.college.name }}</div>
+                    {% if app.college.affiliation %}<div class="lh-affiliation">{{ app.college.affiliation }}</div>{% endif %}
+                    {% if app.college.address %}<div class="lh-address-line">{{ app.college.address }}</div>{% endif %}
+                    {% if app.college.phone or app.college.email or app.college.website %}
+                    <div class="lh-contact-line">{% if app.college.phone %}{{ app.college.phone }}{% endif %}{% if app.college.email %}{% if app.college.phone %}&nbsp;&middot;&nbsp;{% endif %}{{ app.college.email }}{% endif %}{% if app.college.website %}{% if app.college.phone or app.college.email %}&nbsp;&middot;&nbsp;{% endif %}{{ app.college.website }}{% endif %}</div>
+                    {% endif %}
+                </td>
+                <td class="lh-badge-cell">
+                    <table class="lh-badge-table"><tr><td class="lh-badge-pill">
+                        <div class="lh-badge-title">ADMISSION<br/>APPLICATION FORM</div>
+                        <div class="lh-badge-sub">Official Application Record</div>
+                    </td></tr></table>
+                </td>
+            </tr>
+        </table>
+        <div class="lh-accent-bar"></div>
+    </div>
 
     <!-- Application snapshot + photo -->
     <table style="width:100%; border:none; margin-top:8pt;">
