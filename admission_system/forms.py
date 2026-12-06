@@ -338,3 +338,165 @@ class StudentAdmissionForm(forms.ModelForm):
 
     def clean_guardian_mobile(self):
         return self._clean_10_digit_mobile('guardian_mobile', required=False)
+
+
+# ---------------------------------------------------------------------------
+# Admin Control Center -> "Staff Users" -> "Add Staff User"
+#
+# Picks an EXISTING user from the user table (like the Django /admin/ pages
+# do) and assigns them one of three internal roles. No new login is created
+# here - the person must already have an account (e.g. they registered as a
+# CRE or were created in Django admin).
+#
+#   * Campus Manager - adds a CampusManagerProfile (tied to one college)
+#   * Finance        - adds a FinanceProfile
+#   * Executive      - adds an ExecutiveProfile. In this app an Executive is
+#                      a CRE account that has been promoted (see
+#                      ExecutiveProfile in models.py / is_executive_user in
+#                      views.py), so if the user has no CRE profile yet an
+#                      approved one is created for them.
+#
+# Safety rules enforced server-side:
+#   * superusers and disabled accounts can't be picked;
+#   * a user can hold only ONE of the three staff roles - login routing
+#     sends a user to a single dashboard (Executive > Finance > Campus
+#     Manager), so a second role would silently do nothing or, worse, hide
+#     which privileges the person really has;
+#   * this never changes is_staff / is_superuser, so it can't grant access
+#     to Django admin or to this Admin Control Center.
+# ---------------------------------------------------------------------------
+from .models import College
+from django.db import transaction
+
+
+class StaffUserChoiceField(forms.ModelChoiceField):
+    """Dropdown label: "username - email" plus whatever roles they already hold."""
+
+    def label_from_instance(self, user):
+        label = user.username
+        if user.get_full_name():
+            label += f" ({user.get_full_name()})"
+        if user.email:
+            label += f" - {user.email}"
+        roles = AdminAssignStaffRoleForm.current_roles(user)
+        if roles:
+            label += f"  [{', '.join(roles)}]"
+        return label
+
+
+class AdminAssignStaffRoleForm(forms.Form):
+    ROLE_CAMPUS_MANAGER = 'campus_manager'
+    ROLE_FINANCE = 'finance'
+    ROLE_EXECUTIVE = 'executive'
+    ROLE_CHOICES = [
+        ('', 'Select a role'),
+        (ROLE_CAMPUS_MANAGER, 'Campus Manager'),
+        (ROLE_FINANCE, 'Finance Manager'),
+        (ROLE_EXECUTIVE, 'Executive'),
+    ]
+    ROLE_LABELS = {value: label for value, label in ROLE_CHOICES if value}
+
+    user = StaffUserChoiceField(
+        queryset=User.objects.none(), label="User",
+        empty_label="Select a user",
+        help_text="Choose an existing account. Superusers and disabled accounts are not listed.",
+    )
+    role = forms.ChoiceField(choices=ROLE_CHOICES, label="Role")
+    # Campus Manager only
+    college = forms.ModelChoiceField(
+        queryset=College.objects.none(), required=False, label="College",
+        empty_label="Select a college",
+    )
+    # Executive only
+    title = forms.CharField(
+        max_length=100, required=False, label="Executive title",
+        help_text="e.g. 'Chief Executive Officer' - shown on the Executive Portal.",
+    )
+    phone = forms.CharField(max_length=15, required=False, label="Phone")
+
+    @staticmethod
+    def current_roles(user):
+        """Human-readable list of the roles a user already holds."""
+        roles = []
+        if hasattr(user, 'cre_profile'):
+            roles.append('CRE')
+            if hasattr(user.cre_profile, 'executive_profile'):
+                roles.append('Executive')
+        if hasattr(user, 'finance_profile'):
+            roles.append('Finance')
+        if hasattr(user, 'campus_manager_profile'):
+            roles.append('Campus Manager')
+        return roles
+
+    @staticmethod
+    def _staff_roles_held(user):
+        """Only the three roles this form manages (CRE is not one of them)."""
+        return [r for r in AdminAssignStaffRoleForm.current_roles(user) if r != 'CRE']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['user'].queryset = (
+            User.objects.filter(is_active=True, is_superuser=False)
+            .select_related('cre_profile__executive_profile', 'finance_profile', 'campus_manager_profile')
+            .order_by('username')
+        )
+        self.fields['college'].queryset = College.objects.order_by('name')
+        input_class = (
+            'block w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 '
+            'bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 '
+            'focus:ring-primary focus:border-transparent outline-none transition-all font-medium'
+        )
+        for field in self.fields.values():
+            field.widget.attrs['class'] = input_class
+
+    def clean_phone(self):
+        phone = (self.cleaned_data.get('phone') or '').strip()
+        if phone and not re.fullmatch(r'\d{10}', phone):
+            raise forms.ValidationError("Enter a valid 10-digit phone number.")
+        return phone
+
+    def clean_title(self):
+        return (self.cleaned_data.get('title') or '').strip()
+
+    def clean(self):
+        cleaned = super().clean()
+        user = cleaned.get('user')
+        role = cleaned.get('role')
+
+        if role == self.ROLE_CAMPUS_MANAGER and not cleaned.get('college'):
+            self.add_error('college', "A Campus Manager must be assigned to a college.")
+
+        if user:
+            held = self._staff_roles_held(user)
+            if held:
+                self.add_error(
+                    'user',
+                    f"{user.username} is already assigned as {', '.join(held)}. "
+                    f"A user can hold only one staff role. Remove the existing role first "
+                    f"(Django admin -> Profiles) if you want to change it."
+                )
+        return cleaned
+
+    @transaction.atomic
+    def save(self):
+        """Attaches the chosen role profile to the existing user, atomically.
+        Returns the user. Never touches is_staff / is_superuser / password."""
+        from .models import CampusManagerProfile, FinanceProfile, ExecutiveProfile, CREProfile
+
+        data = self.cleaned_data
+        user = data['user']
+        role = data['role']
+        phone = data.get('phone', '')
+
+        if role == self.ROLE_CAMPUS_MANAGER:
+            CampusManagerProfile.objects.create(user=user, college=data['college'], phone=phone)
+        elif role == self.ROLE_FINANCE:
+            FinanceProfile.objects.create(user=user, phone=phone)
+        elif role == self.ROLE_EXECUTIVE:
+            # Being promoted is itself the approval (see CRELoginView), so a
+            # newly-created CRE profile is created approved.
+            cre_profile, _ = CREProfile.objects.get_or_create(
+                user=user, defaults={'phone': phone, 'is_approved': True}
+            )
+            ExecutiveProfile.objects.create(cre_profile=cre_profile, title=data.get('title', ''))
+        return user

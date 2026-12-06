@@ -13,7 +13,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.urls import reverse_lazy
 from django.contrib import messages
-from .forms import CRERegistrationForm, StudentAdmissionForm
+from .forms import CRERegistrationForm, StudentAdmissionForm, AdminAssignStaffRoleForm
 from .models import CREProfile, College, Application, Student, Course
 import csv
 from django.http import HttpResponse, Http404
@@ -21,9 +21,13 @@ import boto3
 from django.conf import settings
 from django.utils.text import slugify
 from django.http import JsonResponse
-from .models import AddonCourse, CampusManagerProfile
+from .models import AddonCourse, CampusManagerProfile, FinanceProfile, ExecutiveProfile
+import logging
+from django.db import IntegrityError
 from django.template.loader import get_template
 from .utils import is_username_taken, suggest_unique_username
+
+logger = logging.getLogger(__name__)
 
 
 class CampusManagerRequiredMixin(UserPassesTestMixin):
@@ -170,6 +174,82 @@ class AdminApproveCREView(SuperuserRequiredMixin, View):
             
         cre_profile.save()
         return redirect('admin_dashboard')
+
+class AdminStaffUserListView(SuperuserRequiredMixin, TemplateView):
+    """
+    Admin Control Center -> Staff Users. Lists every Campus Manager,
+    Finance Manager and Executive account, with a button to add more
+    (AdminCreateStaffUserView). Read-only; superuser only.
+    """
+    template_name = 'admission_system/admin_staff_users.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        rows = []
+        for p in CampusManagerProfile.objects.select_related('user', 'college'):
+            rows.append({'role': 'Campus Manager', 'user': p.user, 'phone': p.phone, 'detail': p.college.name})
+        for p in FinanceProfile.objects.select_related('user'):
+            rows.append({'role': 'Finance Manager', 'user': p.user, 'phone': p.phone, 'detail': ''})
+        for p in ExecutiveProfile.objects.select_related('cre_profile__user'):
+            rows.append({'role': 'Executive', 'user': p.cre_profile.user, 'phone': p.cre_profile.phone, 'detail': p.title})
+        rows.sort(key=lambda r: r['user'].date_joined, reverse=True)
+        context['staff_rows'] = rows
+        return context
+
+
+class AdminCreateStaffUserView(SuperuserRequiredMixin, View):
+    """
+    Admin Control Center -> Staff Users -> Add Staff User. Picks an
+    existing user from a dropdown and assigns them the Campus Manager,
+    Finance Manager or Executive role (see AdminAssignStaffRoleForm for
+    exactly what each role adds). Mirrors what was previously done by
+    adding a profile row in the Django /admin/ site.
+    """
+    template_name = 'admission_system/admin_staff_user_form.html'
+
+    def get(self, request, *args, **kwargs):
+        initial = {}
+        if request.GET.get('role') in AdminAssignStaffRoleForm.ROLE_LABELS:
+            initial['role'] = request.GET['role']
+        return render(request, self.template_name, {'form': AdminAssignStaffRoleForm(initial=initial)})
+
+    def post(self, request, *args, **kwargs):
+        form = AdminAssignStaffRoleForm(request.POST)
+        if form.is_valid():
+            try:
+                user = form.save()
+            except IntegrityError:
+                # Lost a race with another request assigning the same role.
+                form.add_error('user', "This user was just assigned a role by another request. Please reload.")
+            else:
+                role_label = AdminAssignStaffRoleForm.ROLE_LABELS[form.cleaned_data['role']]
+                self._audit(request, user, role_label)
+                messages.success(
+                    request,
+                    f"{user.username} is now a {role_label}. "
+                    f"They will see their new dashboard the next time they sign in."
+                )
+                return redirect('admin_staff_users')
+        return render(request, self.template_name, {'form': form})
+
+    @staticmethod
+    def _audit(request, user, role_label):
+        """Leave a trail of who granted which privileged role: Django's
+        admin history (LogEntry) plus the application log. Never allowed to
+        fail the request - the role itself is already saved by now."""
+        try:
+            from django.contrib.admin.models import LogEntry, CHANGE
+            LogEntry.objects.log_actions(
+                user_id=request.user.pk,
+                queryset=[user],
+                action_flag=CHANGE,
+                change_message=f"Assigned {role_label} role via Admin Dashboard.",
+                single_object=True,
+            )
+        except Exception:
+            logger.exception("Could not write admin history entry for staff role on user %s", user.pk)
+        logger.info("User %r assigned role %s by superuser %r", user.username, role_label, request.user.username)
+
 
 class AdminCREDetailView(AcademicYearFilterMixin, SuperuserRequiredMixin, TemplateView):
     template_name = 'admission_system/admin_cre_detail.html'
