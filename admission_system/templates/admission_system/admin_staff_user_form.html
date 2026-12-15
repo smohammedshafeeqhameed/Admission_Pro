@@ -1,0 +1,91 @@
+{% extends 'admission_system/base.html' %}
+
+{% block title %}Add Staff User - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50/50 dark:bg-slate-900/50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto space-y-8">
+        <div>
+            <nav class="flex text-sm font-bold uppercase tracking-widest text-slate-400 mb-4">
+                <a href="{% url 'admin_dashboard' %}" class="hover:text-primary transition-colors">Admin Dashboard</a>
+                <span class="mx-2">/</span>
+                <a href="{% url 'admin_staff_users' %}" class="hover:text-primary transition-colors">Staff Users</a>
+                <span class="mx-2">/</span>
+                <span class="text-slate-900 dark:text-white">Add</span>
+            </nav>
+            <h1 class="text-4xl font-black text-slate-900 dark:text-white leading-none">Add Staff User</h1>
+            <p class="text-slate-500 font-medium mt-2">Pick an existing user and assign them a Campus Manager, Finance Manager or Executive role.</p>
+        </div>
+
+        <form method="post" autocomplete="off"
+            class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm p-8 space-y-6">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="p-4 rounded-2xl bg-red-50 border border-red-100 text-red-600 text-sm font-bold">
+                {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+            </div>
+            {% endif %}
+
+            <div>
+                <label for="{{ form.user.id_for_label }}" class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 px-1">{{ form.user.label }}</label>
+                {{ form.user }}
+                <p class="mt-2 text-xs text-slate-400 px-1">{{ form.user.help_text }} Not listed? Ask them to register through "Join Network" first.</p>
+                {% for error in form.user.errors %}<p class="mt-2 text-xs font-bold text-red-500 px-1">{{ error }}</p>{% endfor %}
+            </div>
+
+            <div>
+                <label for="{{ form.role.id_for_label }}" class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 px-1">{{ form.role.label }}</label>
+                {{ form.role }}
+                {% for error in form.role.errors %}<p class="mt-2 text-xs font-bold text-red-500 px-1">{{ error }}</p>{% endfor %}
+            </div>
+
+            <!-- Campus Manager only -->
+            <div id="field-college" class="hidden">
+                <label for="{{ form.college.id_for_label }}" class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 px-1">{{ form.college.label }}</label>
+                {{ form.college }}
+                {% for error in form.college.errors %}<p class="mt-2 text-xs font-bold text-red-500 px-1">{{ error }}</p>{% endfor %}
+            </div>
+
+            <!-- Executive only -->
+            <div id="field-title" class="hidden">
+                <label for="{{ form.title.id_for_label }}" class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 px-1">{{ form.title.label }} (optional)</label>
+                {{ form.title }}
+                {% if form.title.help_text %}<p class="mt-2 text-xs text-slate-400 px-1">{{ form.title.help_text }}</p>{% endif %}
+                {% for error in form.title.errors %}<p class="mt-2 text-xs font-bold text-red-500 px-1">{{ error }}</p>{% endfor %}
+            </div>
+
+            <div>
+                <label for="{{ form.phone.id_for_label }}" class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 px-1">{{ form.phone.label }} (optional, 10 digits)</label>
+                {{ form.phone }}
+                {% for error in form.phone.errors %}<p class="mt-2 text-xs font-bold text-red-500 px-1">{{ error }}</p>{% endfor %}
+            </div>
+
+            <div class="flex items-center gap-4 pt-2">
+                <button type="submit"
+                    class="h-12 px-8 rounded-xl bg-primary text-white text-sm font-black hover:opacity-95 transition-all shadow-md shadow-primary/20">
+                    Assign Role
+                </button>
+                <a href="{% url 'admin_staff_users' %}" class="text-sm font-bold text-slate-500 hover:text-slate-700">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Show only the role-specific field. Purely cosmetic: the server
+    // validates the role's requirements regardless (a Campus Manager
+    // without a college is rejected even if this script never runs).
+    (function () {
+        var role = document.getElementById('{{ form.role.id_for_label }}');
+        var college = document.getElementById('field-college');
+        var title = document.getElementById('field-title');
+        function sync() {
+            college.classList.toggle('hidden', role.value !== 'campus_manager');
+            title.classList.toggle('hidden', role.value !== 'executive');
+        }
+        role.addEventListener('change', sync);
+        sync();
+    })();
+</script>
+{% endblock %}

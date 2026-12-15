@@ -8,3 +8,18 @@ services:
       - "8000:8000"
     env_file:
       - .env
+    # P0 fix / root cause of most of the "QR code / bank details not
+    # showing" bug reports: db.sqlite3 is in .dockerignore (so `COPY . .`
+    # in the Dockerfile never bakes it into the image at all) and there was
+    # no volume here, so every `docker-compose up` container was running
+    # against whatever empty/stale database SQLite created on first
+    # connection inside the image - never this host's real db.sqlite3 with
+    # its actual colleges, QR codes and bank details. Likewise, media/
+    # (uploaded QR images, logos, student documents) was only ever baked in
+    # at image build time, so anything added to media/ on the host after
+    # the last `docker-compose build` was invisible to the running
+    # container until a rebuild. Mounting both as volumes means the
+    # container always sees this host's live database and media files.
+    volumes:
+      - ./db.sqlite3:/app/db.sqlite3
+      - ./media:/app/media

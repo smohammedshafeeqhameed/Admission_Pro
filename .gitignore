@@ -1,10 +1,7 @@
 venv
 venv_fixed
+
 # Python
-admission_system/__pycache__/views.cpython-38.pyc
-admission_system/__pycache__/
-admission_system/__pycache__/
-ams_project/__pycache__/
 __pycache__/
 *.pyc
 *.pyo
@@ -12,18 +9,33 @@ __pycache__/
 
 # Django
 db.sqlite3
+/settings.py
 
 # Environment
 .env
+staticfiles/.env
+
+# User-uploaded media: student passport photos, marksheets, Aadhar copies,
+# payment screenshots, college QR codes. Contains real personal data and
+# shouldn't be committed - uploads go to S3/local media at runtime instead.
+media/
+documents/
+*.png
+*.jpg
+*.jpeg
+!admission_system/static/**/*.png
+!admission_system/static/**/*.jpg
+!admission_system/static/**/*.jpeg
+!logos/**
 
 # VS Code
 .vscode/
+
+# JetBrains / PyCharm
+.idea/
+*.iml
 
 # Mac/Linux
 .DS_Store
 
 .req.txt
-
-settings.py
-
-staticfiles/.env

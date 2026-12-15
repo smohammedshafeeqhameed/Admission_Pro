@@ -1,0 +1,73 @@
+{% extends 'admission_system/base.html' %}
+
+{% block title %}Staff Users - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50/50 dark:bg-slate-900/50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto space-y-10">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+                <nav class="flex text-sm font-bold uppercase tracking-widest text-slate-400 mb-4">
+                    <a href="{% url 'admin_dashboard' %}" class="hover:text-primary transition-colors">Admin Dashboard</a>
+                    <span class="mx-2">/</span>
+                    <span class="text-slate-900 dark:text-white">Staff Users</span>
+                </nav>
+                <h1 class="text-4xl font-black text-slate-900 dark:text-white leading-none">Staff Users</h1>
+                <p class="text-slate-500 font-medium mt-2">Campus Manager, Finance and Executive accounts.</p>
+            </div>
+            <a href="{% url 'admin_staff_user_add' %}"
+                class="h-12 px-6 rounded-xl bg-primary text-white text-sm font-black flex items-center gap-2 hover:opacity-95 transition-all shadow-md shadow-primary/20 self-start md:self-auto">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                Add Staff User
+            </a>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 dark:bg-slate-900/10 text-slate-400 text-[10px] font-black uppercase tracking-widest">
+                        <tr>
+                            <th class="px-8 py-5">User</th>
+                            <th class="px-8 py-5">Role</th>
+                            <th class="px-8 py-5">College / Title</th>
+                            <th class="px-8 py-5">Phone</th>
+                            <th class="px-8 py-5">Status</th>
+                            <th class="px-8 py-5">Created</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                        {% for row in staff_rows %}
+                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/10 transition-colors">
+                            <td class="px-8 py-5">
+                                <div class="font-bold text-slate-900 dark:text-white">{{ row.user.username }}</div>
+                                <div class="text-xs text-slate-400">{{ row.user.email }}</div>
+                            </td>
+                            <td class="px-8 py-5">
+                                <span class="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-black">{{ row.role }}</span>
+                            </td>
+                            <td class="px-8 py-5 text-sm text-slate-600 dark:text-slate-400">{{ row.detail|default:"-" }}</td>
+                            <td class="px-8 py-5 text-sm text-slate-600 dark:text-slate-400">{{ row.phone|default:"-" }}</td>
+                            <td class="px-8 py-5">
+                                {% if row.user.is_active %}
+                                <span class="inline-flex items-center gap-1.5 py-1 px-3 rounded-full text-xs font-black bg-emerald-100 text-emerald-700">Active</span>
+                                {% else %}
+                                <span class="inline-flex items-center gap-1.5 py-1 px-3 rounded-full text-xs font-black bg-slate-200 text-slate-600">Disabled</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-8 py-5 text-sm text-slate-600 dark:text-slate-400">{{ row.user.date_joined|date:"d M Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="px-8 py-12 text-center text-slate-400 font-medium">
+                                No staff users yet. Use "Add Staff User" to create the first one.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

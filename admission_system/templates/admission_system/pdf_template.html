@@ -6,186 +6,680 @@
     <style>
         @page {
             size: A4;
-            margin: 2cm;
-            @frame header_frame {
-                -pdf-frame-content: header_content;
-                left: 50pt; width: 512pt; top: 50pt; height: 40pt;
-            }
+            /* top / right / bottom / left.
+               P2 fix (kept): the footer frame starts at top:772pt, so the body
+               content area must end ABOVE 772pt or body text collides with the
+               footer on every page. A 3cm (~85pt) bottom margin ends the body
+               at ~757pt. Do not shrink the bottom margin back down.
+               Side margins are 1.8cm (~51pt) -> body width ~493pt, and the
+               footer frame uses the same left/width so header, body and footer
+               share one left and right edge. */
+            margin: 1.6cm 1.8cm 3cm 1.8cm;
             @frame footer_frame {
                 -pdf-frame-content: footer_content;
-                left: 50pt; width: 512pt; top: 772pt; height: 20pt;
+                left: 51pt; width: 493pt; top: 772pt; height: 30pt;
             }
         }
+
+        /* NOTE ON LINE HEIGHTS: xhtml2pdf applies a large default line-height
+           (about 1.5x) to every block, which silently inflates every label,
+           box and row and pushed this form onto 3 pages. Every text class
+           below therefore sets an explicit line-height in pt. Keep them.
+           Also: text-transform / letter-spacing are NOT honoured by this
+           xhtml2pdf, so uppercase labels are written in uppercase in the
+           markup itself. */
         body {
             font-family: Helvetica, Arial, sans-serif;
-            font-size: 11pt;
-            color: #333333;
+            font-size: 9.5pt;
+            line-height: 12pt;
+            color: #1e293b;
         }
-        h1 {
-            color: {{ app.college.theme_color|default:"#800000" }};
-            text-align: center;
-            font-size: 18pt;
-            margin-bottom: 5px;
-        }
-        h2 {
-            font-size: 14pt;
-            color: #444444;
-            border-bottom: 1px solid #cccccc;
-            padding-bottom: 3px;
-            margin-top: 20px;
-        }
-        .text-center {
-            text-align: center;
-        }
-        .text-right {
-            text-align: right;
-        }
-        table {
+
+        /* =====================================================================
+           LETTERHEAD - stacked and centred: logo row, then the name row at
+           full page width. White background so any logo artwork shows true;
+           only a cap rule and one title band are filled (cheap to print).
+           ===================================================================== */
+        table.lh {
             width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 15px;
         }
-        th, td {
-            padding: 8px;
-            border: 1px solid #e2e8f0;
-            text-align: left;
-        }
-        th {
-            background-color: #f8fafc;
-            color: #64748b;
-            font-weight: bold;
-            width: 35%;
-        }
-        .header {
+        td.lh-logo {
+            padding: 14pt 0 2pt 0;
             text-align: center;
-            margin-bottom: 30px;
+            line-height: 12pt;
         }
-        .meta-info {
-            font-size: 9pt;
+        td.lh-logo img {
+            height: 54pt;
+        }
+        td.lh-name {
+            padding: 8pt 24pt 0 24pt;
+            text-align: center;
+            font-family: 'Times-Roman', 'Times New Roman', serif;
+            font-size: 21pt;
+            font-weight: bold;
+            line-height: 25pt;
+            color: #0f172a;
+        }
+        td.lh-affil {
+            padding: 3pt 36pt 0 36pt;
+            text-align: center;
+            font-size: 8.5pt;
+            font-style: italic;
+            line-height: 11.5pt;
             color: #64748b;
+        }
+        td.lh-address {
+            padding: 6pt 50pt 0 50pt;
+            text-align: center;
+            font-size: 8pt;
+            line-height: 11pt;
+            color: #64748b;
+        }
+        td.lh-contact {
+            padding: 2pt 30pt 0 30pt;
+            text-align: center;
+            font-size: 8pt;
+            font-weight: bold;
+            line-height: 11pt;
+            color: #475569;
+        }
+
+        /* Title band */
+        .band-title {
+            font-size: 12pt;
+            font-weight: bold;
+            line-height: 15pt;
+            color: #ffffff;
+        }
+        .band-sub {
+            font-size: 6.5pt;
+            line-height: 8pt;
+            color: #cbd5e1;
+            margin-top: 1pt;
+        }
+        .band-label {
+            font-size: 6.5pt;
+            line-height: 8pt;
+            color: #cbd5e1;
+        }
+        .band-ref {
+            font-size: 13pt;
+            font-weight: bold;
+            line-height: 16pt;
+            color: #ffffff;
+        }
+
+        /* =====================================================================
+           GRIDS - every column gap is a real spacer cell (td.gap), so the
+           first box starts on the left edge and the last box ends on the right
+           edge, exactly in line with the section bars.
+           ===================================================================== */
+        table.fg {
+            width: 100%;
+        }
+        table.fg td {
+            vertical-align: top;
+            padding: 7pt 0 0 0;
+        }
+        table.fg td.gap {
+            width: 2%;
+            padding: 0;
+        }
+        /* Outer layout table (fields | photo). Scoped to td.lay so it does NOT
+           leak into nested table.fg cells (descendant selectors match nested
+           tables too). */
+        table.layout {
+            width: 100%;
+        }
+        table.layout td.lay {
+            vertical-align: top;
+            padding: 0;
+        }
+
+        /* ---------- Section headings ---------- */
+        h2 {
+            font-size: 10pt;
+            font-weight: bold;
+            line-height: 12pt;
+            color: #0f172a;
+            background-color: #f1f5f9;
+            border-left: 4pt solid {{ app.college.theme_color|default:"#1e3a8a" }};
+            padding: 4.5pt 10pt;
+            margin: 13pt 0 0 0;
+            -pdf-keep-with-next: true;
+        }
+        h2 span.sec-no {
+            color: {{ app.college.theme_color|default:"#1e3a8a" }};
+        }
+
+        /* ---------- Fields ---------- */
+        .field-label {
+            font-size: 6.5pt;
+            font-weight: bold;
+            line-height: 8pt;
+            color: #64748b;
+            margin-bottom: 1.5pt;
+        }
+        .field-box {
+            background-color: #f8fafc;
+            border-bottom: 0.75pt solid #94a3b8;
+            padding: 3.5pt 7pt;
+            font-size: 9.5pt;
+            line-height: 12pt;
+            color: #1e293b;
+        }
+        .field-emphasis {
+            background-color: #f8fafc;
+            border-left: 2.5pt solid {{ app.college.theme_color|default:"#1e3a8a" }};
+            border-bottom: 0.75pt solid #94a3b8;
+            padding: 3.5pt 7pt;
+            font-size: 10.5pt;
+            font-weight: bold;
+            line-height: 13pt;
+            color: {{ app.college.theme_color|default:"#1e3a8a" }};
+        }
+        /* Payment status pills */
+        .pay-ok {
+            background-color: #dcfce7;
+            border-left: 2.5pt solid #15803d;
+            border-bottom: 0.75pt solid #86efac;
+            padding: 3.5pt 7pt;
+            font-size: 10.5pt;
+            font-weight: bold;
+            line-height: 13pt;
+            color: #15803d;
+        }
+        .pay-wait {
+            background-color: #fef3c7;
+            border-left: 2.5pt solid #d97706;
+            border-bottom: 0.75pt solid #fcd34d;
+            padding: 3.5pt 7pt;
+            font-size: 10.5pt;
+            font-weight: bold;
+            line-height: 13pt;
+            color: #b45309;
+        }
+        .pay-bad {
+            background-color: #fee2e2;
+            border-left: 2.5pt solid #b91c1c;
+            border-bottom: 0.75pt solid #fca5a5;
+            padding: 3.5pt 7pt;
+            font-size: 10.5pt;
+            font-weight: bold;
+            line-height: 13pt;
+            color: #b91c1c;
+        }
+
+        /* ---------- Photo frame ----------
+           Two fixes here:
+           1. The frame is its OWN small table nested in the layout cell, so it
+              is only as tall as the photo. (When the frame was the layout
+              cell itself it stretched to the full row height, leaving big
+              empty bands above and below the picture.)
+           2. The image gets a WIDTH only; height is left automatic so the
+              photo keeps its true proportions. Forcing both width and height
+              squashed every photo that wasn't exactly 43:55. */
+        table.photo-frame {
+            width: 100%;
+        }
+        td.photo-box {
+            border: 1pt solid {{ app.college.theme_color|default:"#1e3a8a" }};
+            background-color: #f8fafc;
+            text-align: center;
+            padding: 3pt;
+            font-size: 7pt;
+            line-height: 10pt;
+            color: #94a3b8;
+        }
+        td.photo-box img {
+            width: 88pt;
+        }
+        .photo-ph {
+            padding: 34pt 0;
+            font-size: 7pt;
+            line-height: 11pt;
+            color: #94a3b8;
+        }
+        .photo-cap {
+            background-color: #e2e8f0;
+            font-size: 6.25pt;
+            font-weight: bold;
+            line-height: 8pt;
+            color: #475569;
+            padding: 3pt 0;
+            margin-top: 3pt;
+            text-align: center;
+        }
+
+        /* ---------- Documents strip ---------- */
+        .doc-chip {
+            border: 0.75pt solid #cbd5e1;
+            text-align: center;
+        }
+        .doc-name {
+            padding: 6pt 3pt 5pt 3pt;
+            font-size: 7.5pt;
+            font-weight: bold;
+            line-height: 10pt;
+            color: #475569;
+        }
+        .doc-received {
+            font-size: 6.5pt;
+            font-weight: bold;
+            line-height: 8pt;
+            padding: 3pt 0;
+            color: #15803d;
+            background-color: #dcfce7;
+        }
+        .doc-pending {
+            font-size: 6.5pt;
+            font-weight: bold;
+            line-height: 8pt;
+            padding: 3pt 0;
+            color: #b91c1c;
+            background-color: #fee2e2;
+        }
+
+        /* ---------- Declaration / signatures ----------
+           Built from TABLES, not nested divs: xhtml2pdf does not paint a parent
+           div's background/border around its child blocks, which had split the
+           old declaration and office-use boxes into separate strips. */
+        table.decl {
+            width: 100%;
+            margin-top: 16pt;
+        }
+        td.decl-cell {
+            background-color: #f8fafc;
+            border-left: 2.5pt solid {{ app.college.theme_color|default:"#1e3a8a" }};
+            padding: 8pt 12pt 9pt 12pt;
+            font-size: 8.25pt;
+            line-height: 11.5pt;
+            color: #475569;
+        }
+        table.sign {
+            width: 100%;
+        }
+        table.sign td.sig-line {
+            width: 47%;
+            padding: 26pt 0 0 0;
+            border-bottom: 0.75pt solid #475569;
+            line-height: 6pt;
+        }
+        table.sign td.sig-gap {
+            width: 6%;
+            padding: 0;
+        }
+        table.sign td.sig-label {
+            padding: 3pt 0 0 0;
+            font-size: 7pt;
+            font-weight: bold;
+            line-height: 9pt;
+            color: #475569;
+        }
+        table.sign td.sig-date {
+            padding: 9pt 0 0 0;
+            font-size: 8.5pt;
+            line-height: 11pt;
+            color: #475569;
+        }
+
+        /* ---------- Office-use box ---------- */
+        table.office {
+            width: 100%;
+            margin-top: 16pt;
+            border-collapse: collapse;
+        }
+        td.ou-title {
+            background-color: #f1f5f9;
+            border: 0.75pt solid #cbd5e1;
+            border-left: 4pt solid #94a3b8;
+            padding: 4.5pt 10pt;
+            font-size: 7.5pt;
+            font-weight: bold;
+            line-height: 10pt;
+            color: #475569;
+        }
+        td.ou-cell {
+            width: 50%;
+            border: 0.75pt solid #cbd5e1;
+            padding: 8pt 10pt 9pt 10pt;
+            font-size: 8.5pt;
+            line-height: 12pt;
+            color: #475569;
+        }
+
+        .closing-note {
+            margin-top: 12pt;
+            font-size: 7.25pt;
+            line-height: 10.5pt;
+            color: #94a3b8;
+            text-align: center;
+        }
+        .footer-text {
+            font-size: 7.5pt;
+            line-height: 9pt;
+            color: #94a3b8;
         }
     </style>
 </head>
 <body>
 
-    <div id="header_content"></div>
-    <div id="footer_content" class="text-right" style="font-size: 8pt; color: #94a3b8;">
-        Page <pdf:pagenumber> of <pdf:pagecount>
+    <!-- Running footer: college | application no. | page x of y -->
+    <div id="footer_content">
+        <table style="width:100%;">
+            <tr>
+                <td class="footer-text" style="width:42%; text-align:left; border-top:0.75pt solid #cbd5e1; padding-top:4pt;">{{ app.college.name }}{% if app.college.website %} &nbsp;|&nbsp; {{ app.college.website }}{% endif %}</td>
+                <td class="footer-text" style="width:30%; text-align:center; border-top:0.75pt solid #cbd5e1; padding-top:4pt;">Application No. APP{{ app.id|stringformat:"06d" }}</td>
+                <td class="footer-text" style="width:28%; text-align:right; border-top:0.75pt solid #cbd5e1; padding-top:4pt;">Page <pdf:pagenumber> of <pdf:pagecount></td>
+            </tr>
+        </table>
     </div>
 
-    <div class="header">
-        <h1>{{ app.college.name }}</h1>
-        <div><strong>ADMISSION APPLICATION FORM</strong></div>
-        <div class="meta-info">Application Ref: {{ app.id }} | Date: {{ app.applied_at|date:"d M Y, h:i A" }}</div>
-    </div>
+    <!-- ================= LETTERHEAD ================= -->
+    <table class="lh">
+        <!-- theme-coloured cap rule (a filled cell, so it spans exactly the content width) -->
+        <tr><td style="background-color:{{ app.college.theme_color|default:"#1e3a8a" }}; padding:0; font-size:1pt; line-height:4pt;">&nbsp;</td></tr>
 
-    <h2>Program Details</h2>
-    <table>
+        {% if app.college.logo_url %}
+        <tr><td class="lh-logo"><img src="{{ app.college.logo_url }}" alt="{{ app.college.name }} logo"></td></tr>
+        {% endif %}
+
+        <tr><td class="lh-name"{% if not app.college.logo_url %} style="padding-top:16pt;"{% endif %}>{{ app.college.name }}</td></tr>
+        {% if app.college.affiliation %}<tr><td class="lh-affil">{{ app.college.affiliation }}</td></tr>{% endif %}
+        {% if app.college.address %}<tr><td class="lh-address">{{ app.college.address }}</td></tr>{% endif %}
+        {% if app.college.phone or app.college.email or app.college.website %}
+        <tr><td class="lh-contact">{% if app.college.phone %}{{ app.college.phone }}{% endif %}{% if app.college.email %}{% if app.college.phone %}&nbsp;&nbsp;&middot;&nbsp;&nbsp;{% endif %}{{ app.college.email }}{% endif %}{% if app.college.website %}{% if app.college.phone or app.college.email %}&nbsp;&nbsp;&middot;&nbsp;&nbsp;{% endif %}{{ app.college.website }}{% endif %}</td></tr>
+        {% endif %}
+
+        <tr><td style="padding:0; font-size:1pt; line-height:9pt;">&nbsp;</td></tr>
+        <tr><td style="background-color:#cbd5e1; padding:0; font-size:1pt; line-height:1pt;">&nbsp;</td></tr>
+    </table>
+
+    <!-- Title band: form title (left) + application number (right) -->
+    <table style="width:100%; margin-top:7pt;">
         <tr>
-            <th>College Name</th>
-            <td>{{ app.college.name }}</td>
+            <td style="width:66%; padding:7pt 14pt 7pt 14pt; vertical-align:middle; background-color:{{ app.college.theme_color|default:"#1e3a8a" }};">
+                <div class="band-title">ADMISSION APPLICATION FORM</div>
+                <div class="band-sub">OFFICIAL APPLICATION RECORD</div>
+            </td>
+            <td style="width:34%; padding:7pt 14pt 7pt 14pt; vertical-align:middle; text-align:right; background-color:{{ app.college.theme_color|default:"#1e3a8a" }}; border-left:0.75pt solid #ffffff;">
+                <div class="band-label">APPLICATION NO.</div>
+                <div class="band-ref">APP{{ app.id|stringformat:"06d" }}</div>
+            </td>
+        </tr>
+    </table>
+
+    <!-- ================= APPLICATION SNAPSHOT + PHOTO ================= -->
+    <table class="layout" style="margin-top:12pt;">
+        <tr>
+            <td class="lay" style="width:78%;">
+                <table class="fg">
+                    <tr>
+                        <td colspan="3" style="padding-top:0;">
+                            <div class="field-label">PROGRAMME APPLIED</div>
+                            <div class="field-emphasis">{{ app.course.name }}</div>
+                        </td>
+                    </tr>
+                    {% if app.addon_course %}
+                    <tr>
+                        <td colspan="3">
+                            <div class="field-label">SPECIALIZATION / ADD-ON</div>
+                            <div class="field-box">{{ app.addon_course }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td colspan="3">
+                            <div class="field-label">NAME OF APPLICANT</div>
+                            <div class="field-emphasis">{{ app.student.name }}</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="width:49%;">
+                            <div class="field-label">DATE APPLIED</div>
+                            <div class="field-box">{{ app.applied_at|date:"d M Y" }}</div>
+                        </td>
+                        <td class="gap"></td>
+                        <td style="width:49%;">
+                            <div class="field-label">REFERENCE SOURCE</div>
+                            <div class="field-box">{{ app.source|default:"-" }}</div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+            <td class="lay" style="width:2%;">&nbsp;</td>
+            <td class="lay" style="width:20%;">
+                <table class="photo-frame">
+                    <tr>
+                        <td class="photo-box">
+                            {% if app.student.photo %}<img src="{{ app.student.photo.url }}" alt="Photo">{% else %}<div class="photo-ph">Affix Recent<br/>Passport Size<br/>Photograph</div>{% endif %}
+                            <div class="photo-cap">APPLICANT PHOTO</div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <!-- ================= 01 PERSONAL ================= -->
+    <h2><span class="sec-no">01</span>&nbsp;&nbsp;Personal Details</h2>
+    <table class="fg">
+        <tr>
+            <td style="width:32%;">
+                <div class="field-label">DATE OF BIRTH</div>
+                <div class="field-box">{{ app.student.dob|date:"d M Y"|default:"Not Provided" }}</div>
+            </td>
+            <td class="gap"></td>
+            <td style="width:32%;">
+                <div class="field-label">GENDER</div>
+                <div class="field-box">{{ app.student.get_gender_display|default:"Not Provided" }}</div>
+            </td>
+            <td class="gap"></td>
+            <td style="width:32%;">
+                <div class="field-label">BLOOD GROUP</div>
+                <div class="field-box">{{ app.student.blood_group|default:"Not Provided" }}</div>
+            </td>
         </tr>
         <tr>
-            <th>Course Applied</th>
-            <td>{{ app.course.name }}</td>
+            <td style="width:32%;">
+                <div class="field-label">AADHAAR NUMBER</div>
+                <div class="field-box">{{ app.student.aadhar_number|default:"Not Provided" }}</div>
+            </td>
+            <td class="gap"></td>
+            <td style="width:32%;">
+                <div class="field-label">CATEGORY</div>
+                <div class="field-box">{{ app.student.category|default:"Not Provided" }}</div>
+            </td>
+            <td class="gap"></td>
+            <td style="width:32%;">
+                <div class="field-label">MOBILE NUMBER</div>
+                <div class="field-box">{{ app.student.phone|default:"-" }}</div>
+            </td>
         </tr>
-        {% if app.addon_course %}
         <tr>
-            <th>Addon Course</th>
-            <td>{{ app.addon_course }}</td>
+            <td colspan="5">
+                <div class="field-label">EMAIL ADDRESS</div>
+                <div class="field-box">{{ app.student.email|default:"-" }}</div>
+            </td>
+        </tr>
+    </table>
+
+    <!-- ================= 02 ADDRESS ================= -->
+    <h2><span class="sec-no">02</span>&nbsp;&nbsp;Address Details</h2>
+    <table class="fg">
+        <tr>
+            <td colspan="3">
+                <div class="field-label">PERMANENT ADDRESS</div>
+                <div class="field-box">{{ app.student.permanent_address|default:"Not Provided" }}</div>
+            </td>
+        </tr>
+        {% if app.student.correspondence_address and app.student.correspondence_address != app.student.permanent_address %}
+        <tr>
+            <td colspan="3">
+                <div class="field-label">CORRESPONDENCE ADDRESS</div>
+                <div class="field-box">{{ app.student.correspondence_address }}</div>
+            </td>
         </tr>
         {% endif %}
         <tr>
-            <th>Reference</th>
-            <td>{{ app.source|default:"-" }}</td>
+            <td style="width:49%;">
+                <div class="field-label">CITY</div>
+                <div class="field-box">{{ app.student.city|default:"-" }}</div>
+            </td>
+            <td class="gap"></td>
+            <td style="width:49%;">
+                <div class="field-label">STATE</div>
+                <div class="field-box">{{ app.student.state|default:"-" }}</div>
+            </td>
         </tr>
     </table>
 
-    <h2>Personal Details</h2>
-    <table>
+    <!-- ================= 03 PARENT / GUARDIAN ================= -->
+    <h2><span class="sec-no">03</span>&nbsp;&nbsp;Parent / Guardian Details</h2>
+    <table class="fg">
         <tr>
-            <th>Full Name</th>
-            <td>{{ app.student.name }}</td>
+            <td style="width:64%;">
+                <div class="field-label">FATHER'S NAME</div>
+                <div class="field-box">{{ app.student.father_name|default:"Not Provided" }}</div>
+            </td>
+            <td class="gap"></td>
+            <td style="width:34%;">
+                <div class="field-label">FATHER'S MOBILE</div>
+                <div class="field-box">{{ app.student.father_mobile|default:"Not Provided" }}</div>
+            </td>
         </tr>
         <tr>
-            <th>Email Address</th>
-            <td>{{ app.student.email }}</td>
-        </tr>
-        <tr>
-            <th>Date of Birth</th>
-            <td>{{ app.student.dob|default:"Not Provided" }}</td>
-        </tr>
-        <tr>
-            <th>Gender</th>
-            <td>{{ app.student.get_gender_display|default:"Not Provided" }}</td>
-        </tr>
-        <tr>
-            <th>Aadhar Number</th>
-            <td>{{ app.student.aadhar_number|default:"Not Provided" }}</td>
-        </tr>
-        <tr>
-            <th>Blood Group</th>
-            <td>{{ app.student.blood_group|default:"Not Provided" }}</td>
-        </tr>
-        <tr>
-            <th>Category</th>
-            <td>{{ app.student.category|default:"Not Provided" }}</td>
-        </tr>
-    </table>
-
-    <h2>Address Details</h2>
-    <table>
-        <tr>
-            <th>Permanent Address</th>
-            <td>{{ app.student.permanent_address|default:"Not Provided" }}</td>
-        </tr>
-        <tr>
-            <th>Correspondence Address</th>
-            <td>{{ app.student.correspondence_address|default:"Not Provided" }}</td>
-        </tr>
-        <tr>
-            <th>City, State</th>
-            <td>{{ app.student.city|default:"-" }}, {{ app.student.state|default:"-" }}</td>
-        </tr>
-    </table>
-
-    <h2>Parent / Guardian Details</h2>
-    <table>
-        <tr>
-            <th>Father's Name</th>
-            <td>{{ app.student.father_name|default:"Not Provided" }}</td>
-        </tr>
-        <tr>
-            <th>Mother's Name</th>
-            <td>{{ app.student.mother_name|default:"Not Provided" }}</td>
+            <td style="width:64%;">
+                <div class="field-label">MOTHER'S NAME</div>
+                <div class="field-box">{{ app.student.mother_name|default:"Not Provided" }}</div>
+            </td>
+            <td class="gap"></td>
+            <td style="width:34%;">
+                <div class="field-label">MOTHER'S MOBILE</div>
+                <div class="field-box">{{ app.student.mother_mobile|default:"Not Provided" }}</div>
+            </td>
         </tr>
         {% if app.student.guardian_name %}
         <tr>
-            <th>Guardian's Name</th>
-            <td>{{ app.student.guardian_name }}</td>
+            <td style="width:64%;">
+                <div class="field-label">GUARDIAN'S NAME</div>
+                <div class="field-box">{{ app.student.guardian_name }}</div>
+            </td>
+            <td class="gap"></td>
+            <td style="width:34%;">
+                <div class="field-label">GUARDIAN'S MOBILE</div>
+                <div class="field-box">{{ app.student.guardian_mobile|default:"Not Provided" }}</div>
+            </td>
         </tr>
         {% endif %}
     </table>
 
-    <h2>Payment Details</h2>
-    <table>
+    <!-- ================= 04 DOCUMENTS ================= -->
+    <h2><span class="sec-no">04</span>&nbsp;&nbsp;Documents Submitted</h2>
+    <table class="fg">
         <tr>
-            <th>Payment Status</th>
-            <td>{{ app.payment_status }}</td>
-        </tr>
-        <tr>
-            <th>Transaction ID</th>
-            <td>{{ app.transaction_id|default:"-" }}</td>
-        </tr>
-        <tr>
-            <th>Amount Paid</th>
-            <td>₹{{ app.amount_paid|default:"0.00" }}</td>
+            <td style="width:18%;">
+                <div class="doc-chip">
+                    <div class="doc-name">Photo</div>
+                    {% if app.student.photo %}<div class="doc-received">RECEIVED</div>{% else %}<div class="doc-pending">PENDING</div>{% endif %}
+                </div>
+            </td>
+            <td class="gap" style="width:2.5%;"></td>
+            <td style="width:18%;">
+                <div class="doc-chip">
+                    <div class="doc-name">10th Marksheet</div>
+                    {% if app.doc_10th %}<div class="doc-received">RECEIVED</div>{% else %}<div class="doc-pending">PENDING</div>{% endif %}
+                </div>
+            </td>
+            <td class="gap" style="width:2.5%;"></td>
+            <td style="width:18%;">
+                <div class="doc-chip">
+                    <div class="doc-name">11th Marksheet</div>
+                    {% if app.doc_11th %}<div class="doc-received">RECEIVED</div>{% else %}<div class="doc-pending">PENDING</div>{% endif %}
+                </div>
+            </td>
+            <td class="gap" style="width:2.5%;"></td>
+            <td style="width:18%;">
+                <div class="doc-chip">
+                    <div class="doc-name">12th Marksheet</div>
+                    {% if app.doc_12th %}<div class="doc-received">RECEIVED</div>{% else %}<div class="doc-pending">PENDING</div>{% endif %}
+                </div>
+            </td>
+            <td class="gap" style="width:2.5%;"></td>
+            <td style="width:18%;">
+                <div class="doc-chip">
+                    <div class="doc-name">Aadhaar Card</div>
+                    {% if app.doc_aadhar %}<div class="doc-received">RECEIVED</div>{% else %}<div class="doc-pending">PENDING</div>{% endif %}
+                </div>
+            </td>
         </tr>
     </table>
 
-    <div style="margin-top: 50px; font-size: 9pt; color: #64748b; text-align: center;">
-        <p>This is a computer-generated document and does not require a signature.</p>
-        <p>Processed through AdmissionPro Network.</p>
+    <!-- ================= 05 PAYMENT ================= -->
+    <h2><span class="sec-no">05</span>&nbsp;&nbsp;Payment Details</h2>
+    <table class="fg">
+        <tr>
+            <td style="width:49%;">
+                <div class="field-label">PAYMENT STATUS</div>
+                {% if "pending" in app.payment_status|lower %}<div class="pay-wait">{{ app.payment_status }}</div>
+                {% elif "fail" in app.payment_status|lower or "reject" in app.payment_status|lower %}<div class="pay-bad">{{ app.payment_status }}</div>
+                {% elif "paid" in app.payment_status|lower or "success" in app.payment_status|lower or "verified" in app.payment_status|lower or "complete" in app.payment_status|lower %}<div class="pay-ok">{{ app.payment_status }}</div>
+                {% else %}<div class="field-emphasis">{{ app.payment_status }}</div>{% endif %}
+            </td>
+            <td class="gap"></td>
+            <td style="width:49%;">
+                <div class="field-label">TRANSACTION ID</div>
+                <div class="field-box">{{ app.transaction_id|default:"-" }}</div>
+            </td>
+        </tr>
+    </table>
+
+    <!-- ================= DECLARATION + SIGNATURES ================= -->
+    <table class="decl">
+        <tr>
+            <td class="decl-cell">
+                <b style="font-size:7pt; color:#64748b;">DECLARATION</b><br/>
+                I hereby declare that the information furnished above is true, complete and correct to the best of my
+                knowledge and belief. I understand that providing false information may lead to the cancellation of my
+                admission at any stage of the course.
+            </td>
+        </tr>
+    </table>
+
+    <table class="sign">
+        <tr>
+            <td class="sig-line">&nbsp;</td>
+            <td class="sig-gap"></td>
+            <td class="sig-line">&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="sig-label">SIGNATURE OF CANDIDATE</td>
+            <td class="sig-gap"></td>
+            <td class="sig-label">SIGNATURE OF PARENT / GUARDIAN</td>
+        </tr>
+        <tr>
+            <td class="sig-date">Date: ___________________</td>
+            <td class="sig-gap"></td>
+            <td class="sig-date">Date: ___________________</td>
+        </tr>
+    </table>
+
+    <!-- ================= OFFICE USE ================= -->
+    <table class="office">
+        <tr><td class="ou-title" colspan="2">FOR OFFICE USE ONLY</td></tr>
+        <tr>
+            <td class="ou-cell">Documents Verified: &nbsp; [&nbsp;&nbsp;&nbsp;] Yes &nbsp;&nbsp; [&nbsp;&nbsp;&nbsp;] No</td>
+            <td class="ou-cell">Fee Collected: Rs. _______________</td>
+        </tr>
+        <tr>
+            <td class="ou-cell">Verified By: ___________________</td>
+            <td class="ou-cell">Admission Officer Signature: ___________________</td>
+        </tr>
+    </table>
+
+    <div class="closing-note">
+        This is a computer-generated document and does not require a signature from AdmissionPro.<br/>
+        Processed through AdmissionPro Network.
     </div>
 
 </body>

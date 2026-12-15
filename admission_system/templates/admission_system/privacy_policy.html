@@ -1,0 +1,97 @@
+{% extends 'admission_system/base.html' %}
+{% load static %}
+
+{% block title %}Privacy Policy - AdmissionPro CRE{% endblock %}
+
+{% block content %}
+<main class="min-h-screen bg-slate-50 dark:bg-background-dark">
+    <!-- Hero -->
+    <section class="relative pt-24 pb-20 overflow-hidden bg-slate-900 text-white">
+        <div class="absolute inset-0 bg-primary/20 blur-[120px]"></div>
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-white border border-white/20 text-[10px] font-black uppercase tracking-widest mb-8">
+                Legal
+            </div>
+            <h1 class="text-4xl md:text-6xl font-black mb-6 tracking-tighter leading-[1.1]">Privacy Policy</h1>
+            <p class="text-slate-300 font-medium">Last updated: 29 November 2026</p>
+        </div>
+    </section>
+
+    <!-- Content -->
+    <section class="py-20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="prose prose-slate dark:prose-invert max-w-none space-y-10 text-slate-600 dark:text-slate-300 leading-relaxed">
+
+                <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-6 text-amber-800 dark:text-amber-200 text-sm font-medium">
+                    This is a standard placeholder policy. Please review and customize it with your own legal/compliance
+                    team before relying on it for a live admissions site - it does not yet reflect your institution's
+                    specific vendors, retention periods, or local data-protection obligations.
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900 dark:text-white mb-4">1. Who this applies to</h2>
+                    <p>This Privacy Policy explains how we collect, use, and protect information when you use this
+                        admissions platform - whether you are a prospective student submitting an application, a
+                        Campus Relationship Executive (CRE) referring students, or a staff member of an affiliated
+                        college reviewing applications.</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900 dark:text-white mb-4">2. Information we collect</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Student applicants:</strong> name, contact details, date of birth, gender, address,
+                            Aadhaar number, parent/guardian details, academic marksheets (10th/11th/12th), a passport-size
+                            photo, course and add-on course preferences, and payment confirmation details (transaction ID
+                            and payment screenshot).</li>
+                        <li><strong>Referring CREs:</strong> name, username, email, phone number, and the colleges you are
+                            allocated to.</li>
+                        <li><strong>Usage data:</strong> basic technical information (such as pages visited) needed to
+                            operate and secure the platform.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900 dark:text-white mb-4">3. How we use this information</h2>
+                    <p>We use the information you provide to process admission applications, verify payments, generate
+                        the printable application form, communicate with you about the status of an application, and
+                        calculate referral commissions for CREs. We do not sell personal information to third parties.</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900 dark:text-white mb-4">4. How we store and protect it</h2>
+                    <p>Uploaded documents, photos, and payment screenshots are stored securely and are only accessible to
+                        authorized college admissions staff, finance staff, and platform administrators who need them to
+                        process your application. Access to the admin and dashboard areas requires a login.</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900 dark:text-white mb-4">5. Sharing with colleges</h2>
+                    <p>When you apply to a specific college through this platform, the information you submit is shared
+                        with that college's admissions team for the purpose of processing your application and
+                        admission.</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900 dark:text-white mb-4">6. Your choices</h2>
+                    <p>You can ask us to correct inaccurate information you've submitted, or ask what information we hold
+                        about you, by contacting the college you applied to or using the details on our
+                        <a href="{% url 'support' %}" class="text-primary font-bold hover:underline">Support</a> page.</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900 dark:text-white mb-4">7. Changes to this policy</h2>
+                    <p>We may update this policy from time to time. Continued use of the platform after an update means
+                        you accept the revised policy.</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900 dark:text-white mb-4">8. Contact us</h2>
+                    <p>Questions about this policy can be sent through our
+                        <a href="{% url 'support' %}" class="text-primary font-bold hover:underline">Support</a> page.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}
