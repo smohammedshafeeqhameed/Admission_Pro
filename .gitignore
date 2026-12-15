@@ -27,7 +27,7 @@ documents/
 !admission_system/static/**/*.jpg
 !admission_system/static/**/*.jpeg
 !logos/**
-
+/staticfiles/
 # VS Code
 .vscode/
 

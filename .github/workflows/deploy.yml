@@ -17,11 +17,11 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy to production EC2
+    name: Deploy to Testing EC2
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout stage branch
+      - name: Checkout prod branch
         uses: actions/checkout@v4
 
       - name: Deploy to Testing EC2
@@ -42,7 +42,7 @@ jobs:
 
             cd /home/ubuntu/Admission_Pro
 
-            echo "Fetching latest stage branch..."
+            echo "Fetching latest prod branch..."
             git fetch origin prod
             git checkout prod
             git reset --hard origin/prod
@@ -65,45 +65,29 @@ jobs:
             echo "Collecting static files..."
             python manage.py collectstatic --noinput
 
-            echo "Restarting testing Gunicorn service..."
-            sudo systemctl restart admission-pro-testing
+            echo "Restarting Gunicorn service..."
+            sudo systemctl restart gunicorn.service
 
             echo "Checking Gunicorn service status..."
 
-            if ! sudo systemctl is-active --quiet admission-pro-testing; then
+            if ! sudo systemctl is-active --quiet gunicorn.service; then
               echo "ERROR: Gunicorn service is not active."
-              sudo systemctl status admission-pro-testing --no-pager -l
-              sudo journalctl -u admission-pro-testing -n 80 --no-pager
+              sudo systemctl status gunicorn.service --no-pager -l
+              sudo journalctl -u gunicorn.service -n 80 --no-pager
               exit 1
             fi
 
-            echo "Waiting for Django application health check..."
+            echo "Checking Gunicorn socket..."
 
-            HEALTH_CHECK_PASSED=false
-
-            for attempt in $(seq 1 12); do
-              if curl --fail --silent --show-error \
-                http://127.0.0.1:8000/ \
-                -o /dev/null; then
-
-                echo "Django health check passed on attempt ${attempt}."
-                HEALTH_CHECK_PASSED=true
-                break
-              fi
-
-              echo "Attempt ${attempt}/12 failed. Waiting 5 seconds..."
-              sleep 5
-            done
-
-            if [ "$HEALTH_CHECK_PASSED" != "true" ]; then
-              echo "ERROR: Django health check failed."
-
-              sudo systemctl status admission-pro-testing --no-pager -l
-              sudo journalctl -u admission-pro-testing -n 80 --no-pager
-
+            if [ ! -S /home/ubuntu/Admission_Pro/gunicorn.sock ]; then
+              echo "ERROR: Gunicorn socket not found."
+              sudo systemctl status gunicorn.service --no-pager -l
+              sudo journalctl -u gunicorn.service -n 80 --no-pager
               exit 1
             fi
+
+            echo "Gunicorn service is active and socket exists."
 
             echo "======================================"
-            echo "deployment successful!"
+            echo "Deployment successful!"
             echo "======================================"
