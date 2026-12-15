@@ -44,7 +44,7 @@ jobs:
 
             echo "Fetching latest stage branch..."
             git fetch origin prod
-            git checkout stage
+            git checkout prod
             git reset --hard origin/prod
 
             echo "Activating Python virtual environment..."
