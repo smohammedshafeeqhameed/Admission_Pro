@@ -78,14 +78,39 @@ jobs:
             fi
 
             echo "Checking Gunicorn socket..."
+            
+            echo "Waiting for Gunicorn socket..."
 
-            if [ ! -S /home/ubuntu/Admission_Pro/gunicorn.sock ]; then
-              echo "ERROR: Gunicorn socket not found."
+            SOCKET_READY=false
+
+            for attempt in $(seq 1 15); do
+
+              if [ -S /home/ubuntu/Admission_Pro/gunicorn.sock ]; then
+                echo "Gunicorn socket is ready."
+                SOCKET_READY=true
+                break
+              fi
+
+              if ! sudo systemctl is-active --quiet gunicorn.service; then
+                echo "ERROR: Gunicorn service stopped during startup."
+                sudo systemctl status gunicorn.service --no-pager -l
+                sudo journalctl -u gunicorn.service -n 80 --no-pager
+                exit 1
+              fi
+
+              echo "Waiting for socket... attempt ${attempt}/15"
+              sleep 2
+
+            done
+
+            if [ "$SOCKET_READY" != "true" ]; then
+              echo "ERROR: Gunicorn socket was not created."
+
               sudo systemctl status gunicorn.service --no-pager -l
               sudo journalctl -u gunicorn.service -n 80 --no-pager
+
               exit 1
             fi
-
             echo "Gunicorn service is active and socket exists."
 
             echo "======================================"
