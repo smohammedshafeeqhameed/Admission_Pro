@@ -80,7 +80,7 @@
 
         <!-- Course Breakdown -->
         <div class="space-y-6">
-            <h3 class="text-sm font-black uppercase tracking-[0.3em] text-slate-400 dark:text-slate-500">Department Performance</h3>
+            <h3 class="text-sm font-black uppercase tracking-[0.3em] text-slate-400 dark:text-slate-500">Department Performance{% if selected_academic_year %} &middot; {{ selected_academic_year.name }}{% endif %}</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {% for data in courses_data %}
                 <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[2rem] p-6 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all group/card">
@@ -104,10 +104,10 @@
                         </div>
                         <div class="flex justify-between items-center text-xs">
                             <span class="text-slate-500 font-bold uppercase tracking-wider">Seats Available</span>
-                            {% if data.course.total_seats > 0 %}
+                            {% if data.seats.is_tracked %}
                             <span
-                                class="font-black px-2 py-1 rounded-lg {% if data.course.available_seats <= 0 %}text-red-600 bg-red-50{% else %}text-primary bg-primary/10{% endif %}">
-                                {{ data.course.available_seats }} / {{ data.course.total_seats }}
+                                class="font-black px-2 py-1 rounded-lg {% if data.seats.is_full %}text-red-600 bg-red-50{% else %}text-primary bg-primary/10{% endif %}">
+                                {{ data.seats.available }} / {{ data.seats.total }}
                             </span>
                             {% else %}
                             <span class="font-bold text-slate-400 italic">Not set</span>
@@ -159,6 +159,11 @@
                             </td>
                             <td class="px-8 py-6">
                                 <span class="font-black text-xs text-primary mb-1 block uppercase tracking-wide">{{ app.course.name }}</span>
+                                {% if app.status == 'Admitted' %}
+                                <div class="text-[10px] text-emerald-600 font-black uppercase tracking-widest whitespace-nowrap">Admitted {{ app.admission_year.name }}</div>
+                                {% elif app.status == 'Removed' %}
+                                <div class="text-[10px] text-rose-600 font-black uppercase tracking-widest whitespace-nowrap">Removed {{ app.admission_year.name }}</div>
+                                {% endif %}
                                 {% if app.addon_course %}
                                 <div class="text-[10px] text-slate-400 font-bold">+ {{ app.addon_course }}</div>
                                 {% endif %}
@@ -205,7 +210,7 @@
                                     <i data-lucide="inbox" class="w-8 h-8"></i>
                                 </div>
                                 <h3 class="text-lg font-black text-slate-900 dark:text-white mb-1">No Students Found</h3>
-                                <p class="text-slate-500 font-medium">No registrations have been logged for this campus yet.</p>
+                                <p class="text-slate-500 font-medium">No registrations for this campus{% if selected_academic_year %} in {{ selected_academic_year.name }}{% endif %}.</p>
                             </td>
                         </tr>
                         {% endfor %}

@@ -13,7 +13,7 @@ Requires migration 0022_college_letterhead_fields to be applied first
 (adds address/affiliation/email/phone/website to College).
 """
 
-from admission_system.models import College, Course, AddonCourse
+from admission_system.models import College, Course, AddonCourse, CourseSeatAllocation
 
 BANK_DETAILS = """Account Name: Badger Skills International Pvt Ltd
 Bank: HDFC Bank
@@ -93,8 +93,9 @@ for name, description, addons in COURSES:
     course, _ = Course.objects.update_or_create(
         college=college,
         name=name,
-        defaults={"description": description, "total_seats": 60},
+        defaults={"description": description},
     )
+    CourseSeatAllocation.set_initial_seats(course, 60)
     for _, addon_name in addons:
         AddonCourse.objects.get_or_create(course=course, name=addon_name)
 

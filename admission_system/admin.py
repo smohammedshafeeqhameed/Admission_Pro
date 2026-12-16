@@ -1,7 +1,21 @@
 import csv
 from django.http import HttpResponse
 from django.contrib import admin
-from .models import College, Course, CREProfile, FinanceProfile, Student, Application, ApplicationSource, AddonCourse, CampusManagerProfile, ExecutiveProfile, AcademicYear
+from django.db.models import Count, IntegerField, OuterRef, Subquery
+from django.db.models.functions import Coalesce
+from .models import College, Course, CREProfile, FinanceProfile, Student, Application, ApplicationSource, AddonCourse, CampusManagerProfile, ExecutiveProfile, AcademicYear, CourseSeatAllocation
+
+
+def _seats_filled():
+    """Admitted students for each CourseSeatAllocation row, counted live."""
+    admitted = (
+        Application.objects
+        .filter(course_id=OuterRef('course_id'), admission_year_id=OuterRef('academic_year_id'), status='Admitted')
+        .values('course_id')
+        .annotate(n=Count('id'))
+        .values('n')
+    )
+    return Coalesce(Subquery(admitted, output_field=IntegerField()), 0)
 
 # ... (rest of the code)
 
@@ -61,20 +75,67 @@ class CollegeAdmin(admin.ModelAdmin):
         }),
     )
 
+class CourseSeatAllocationInline(admin.TabularInline):
+    """Seats per academic year, edited on the course's own page."""
+    model = CourseSeatAllocation
+    extra = 0
+    fields = ('academic_year', 'total_seats', 'filled_display')
+    readonly_fields = ('filled_display',)
+    ordering = ('-academic_year__start_date',)
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related('academic_year', 'course__college').annotate(filled=_seats_filled())
+
+    @admin.display(description='Filled')
+    def filled_display(self, obj):
+        return getattr(obj, 'filled', 0)
+
+
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
     # 'category' added for the Jai Bharath "Programs We Offer" filter tabs
     # (P1 fix) - editable right here in the list so categories can be
     # assigned to every Jai Bharath course in one pass without opening each
     # course's own edit page.
-    list_display = ('name', 'college', 'category', 'total_seats', 'occupied_seats', 'available_seats_display')
+    list_display = ('name', 'college', 'category')
     list_filter = ('college', 'category')
-    list_editable = ('total_seats', 'category')
-    readonly_fields = ('occupied_seats',)
+    list_editable = ('category',)
+    search_fields = ('name', 'college__name')
+    inlines = [CourseSeatAllocationInline]
 
-    @admin.display(description='Available Seats')
-    def available_seats_display(self, obj):
-        return obj.available_seats
+
+@admin.register(CourseSeatAllocation)
+class CourseSeatAllocationAdmin(admin.ModelAdmin):
+    """
+    All seat numbers in one list: filter by academic year and college, then
+    edit them in place - the quickest way to set up a new intake.
+    """
+    list_display = ('course_name', 'college_name', 'academic_year', 'total_seats', 'filled_display')
+    list_display_links = ('course_name',)
+    list_editable = ('total_seats',)
+    list_filter = ('academic_year', 'course__college')
+    search_fields = ('course__name', 'course__college__name')
+    ordering = ('-academic_year__start_date', 'course__college__name', 'course__name')
+    autocomplete_fields = ('course',)
+
+    def get_queryset(self, request):
+        return (
+            super().get_queryset(request)
+            .select_related('course__college', 'academic_year')
+            .annotate(filled=_seats_filled())
+        )
+
+    @admin.display(description='Course', ordering='course__name')
+    def course_name(self, obj):
+        return obj.course.name
+
+    @admin.display(description='College', ordering='course__college__name')
+    def college_name(self, obj):
+        return obj.course.college.name
+
+    @admin.display(description='Filled', ordering='filled')
+    def filled_display(self, obj):
+        return obj.filled
 
 @admin.register(CREProfile)
 class CREProfileAdmin(admin.ModelAdmin):
@@ -117,8 +178,9 @@ class StudentAdmin(admin.ModelAdmin):
 
 @admin.register(Application)
 class ApplicationAdmin(admin.ModelAdmin):
-    list_display = ('student', 'college', 'course', 'referred_by', 'closed_by', 'status', 'payment_status', 'eligible_for_commission', 'commission_status', 'commission_amount', 'applied_at')
-    list_filter = ('college', 'status', 'payment_status', 'eligible_for_commission', 'commission_status', 'referred_by', 'applied_at')
+    list_display = ('student', 'college', 'course', 'referred_by', 'closed_by', 'status', 'admission_year', 'payment_status', 'eligible_for_commission', 'commission_status', 'commission_amount', 'applied_at')
+    list_select_related = ('student', 'college', 'course__college', 'referred_by__user', 'closed_by', 'admission_year')
+    list_filter = ('college', 'status', 'admission_year', 'payment_status', 'eligible_for_commission', 'commission_status', 'referred_by', 'applied_at')
     search_fields = ('student__name', 'referred_by__user__username')
     actions = [export_as_csv]
 

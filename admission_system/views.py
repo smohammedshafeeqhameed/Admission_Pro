@@ -11,10 +11,13 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib.auth import login, authenticate
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from .forms import CRERegistrationForm, StudentAdmissionForm, AdminAssignStaffRoleForm
 from .models import CREProfile, College, Application, Student, Course
+from .models import AcademicYear, CourseSeatAllocation, SeatsFullError
+from .seats import SeatSummary, college_seat_summaries, seat_summaries, seat_summaries_by_year
+from .utils import academic_year_q as _academic_year_q
 import csv
 from django.http import HttpResponse, Http404
 import boto3
@@ -28,6 +31,10 @@ from django.template.loader import get_template
 from .utils import is_username_taken, suggest_unique_username
 
 logger = logging.getLogger(__name__)
+
+# Upper bound for a course's seats in one year - far above any real intake,
+# and stops an absurd number from overflowing the database column.
+MAX_SEATS_PER_COURSE = 10000
 
 
 class CampusManagerRequiredMixin(UserPassesTestMixin):
@@ -73,14 +80,14 @@ class AcademicYearFilterMixin:
 
     - exposes it as `self.academic_year` (an AcademicYear or None) so a
       view's get_context_data/get can scope its own querysets with
-      `self.academic_year_date_filter(...)`;
+      `self.academic_year_q(...)`;
     - injects `academic_years` (all, for the dropdown), `selected_academic_year`,
       and `current_academic_year_id` into the template context, so the
       Academic Year filter in base.html has what it needs on every
       portal page that mixes this in.
 
     Mix this into any dashboard/portal View or TemplateView; it does not
-    change behaviour for a view that doesn't call academic_year_date_filter.
+    change behaviour for a view that doesn't call academic_year_q.
     """
     def dispatch(self, request, *args, **kwargs):
         from .models import AcademicYear
@@ -89,9 +96,9 @@ class AcademicYearFilterMixin:
         self.current_academic_year = AcademicYear.get_current()
         return super().dispatch(request, *args, **kwargs)
 
-    def academic_year_date_filter(self, field_path='applied_at'):
-        from .utils import academic_year_date_filter as _build_filter
-        return _build_filter(self.academic_year, field_path)
+    def academic_year_q(self, prefix=''):
+        """Q() for the applications of the selected year - see utils.academic_year_q."""
+        return _academic_year_q(self.academic_year, prefix)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -125,11 +132,11 @@ class AdminDashboardView(AcademicYearFilterMixin, SuperuserRequiredMixin, Templa
         pending_cres = CREProfile.objects.filter(is_approved=False).select_related('user').order_by('-user__date_joined')
 
         # Students/applications are scoped to the selected academic year
-        # (by Application.applied_at); CRE/college counts are catalog
+        # (see utils.academic_year_q); CRE/college counts are catalog
         # totals and stay global - they aren't a per-year "performance"
         # metric the way enrollments/revenue are.
-        total_students = Student.objects.filter(**self.academic_year_date_filter('applications__applied_at')).distinct().count()
-        total_applications = Application.objects.filter(**self.academic_year_date_filter('applied_at')).count()
+        total_students = Student.objects.filter(self.academic_year_q('applications__')).distinct().count()
+        total_applications = Application.objects.filter(self.academic_year_q()).count()
 
         context.update({
             'total_students': total_students,
@@ -264,7 +271,7 @@ class AdminCREDetailView(AcademicYearFilterMixin, SuperuserRequiredMixin, Templa
         # All referrals (students applied through this CRE), scoped to the
         # selected academic year
         referrals = Application.objects.filter(
-            referred_by=cre_profile, **self.academic_year_date_filter('applied_at')
+            self.academic_year_q(), referred_by=cre_profile
         ).select_related('student', 'college', 'course').order_by('-applied_at')
         
         context.update({
@@ -297,7 +304,7 @@ class AdminCollegeListView(AcademicYearFilterMixin, SuperuserRequiredMixin, Temp
         colleges = College.objects.annotate(
             student_count=Count(
                 'applications', distinct=True,
-                filter=Q(**self.academic_year_date_filter('applications__applied_at'))
+                filter=self.academic_year_q('applications__')
             ),
             course_count=Count('courses', distinct=True)
         )
@@ -312,25 +319,22 @@ class AdminCollegeDetailView(AcademicYearFilterMixin, SuperuserRequiredMixin, Te
         context = super().get_context_data(**kwargs)
         college_id = self.kwargs.get('pk')
         college = get_object_or_404(College, id=college_id)
-        courses = college.courses.all().annotate(
-            applicant_count=Count(
-                'applications',
-                filter=Q(**self.academic_year_date_filter('applications__applied_at'))
-            ),
+        courses = list(college.courses.all().annotate(
+            applicant_count=Count('applications', filter=self.academic_year_q('applications__')),
             admitted_count=Count(
                 'applications',
-                filter=Q(
-                    applications__status='Admitted',
-                    **self.academic_year_date_filter('applications__applied_at')
-                )
+                filter=Q(applications__status='Admitted') & self.academic_year_q('applications__')
             )
-        )
+        ))
+        seats = seat_summaries([course.id for course in courses], self.academic_year)
+        for course in courses:
+            course.seats = seats[course.id]
 
         context.update({
             'college': college,
             'courses': courses,
             'total_students': Application.objects.filter(
-                college=college, **self.academic_year_date_filter('applied_at')
+                self.academic_year_q(), college=college
             ).count(),
             'is_dashboard': True
         })
@@ -345,12 +349,15 @@ class AdminCourseStudentListView(AcademicYearFilterMixin, SuperuserRequiredMixin
         course = get_object_or_404(Course, id=course_id)
 
         applications = Application.objects.filter(
-            course=course, **self.academic_year_date_filter('applied_at')
-        ).select_related('student', 'college', 'referred_by__user', 'closed_by', 'removed_by').order_by('-applied_at')
+            self.academic_year_q(), course=course
+        ).select_related(
+            'student', 'college', 'referred_by__user', 'closed_by', 'removed_by', 'admission_year'
+        ).order_by('-applied_at')
 
         context.update({
             'course': course,
             'college': course.college,
+            'seats': seat_summaries([course.id], self.academic_year)[course.id],
             'applications': applications,
             'total_enrollments': applications.count(),
             'successful_enrollments': applications.filter(payment_status='Success').count(),
@@ -366,7 +373,7 @@ class AdminStudentDetailView(AcademicYearFilterMixin, SuperuserRequiredMixin, Te
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         app_id = self.kwargs.get('app_id')
-        application = get_object_or_404(Application.objects.select_related('student', 'college', 'course', 'referred_by__user'), id=app_id)
+        application = get_object_or_404(Application.objects.select_related('student', 'college', 'course', 'referred_by__user', 'admission_year'), id=app_id)
         
         context.update({
             'app': application,
@@ -450,10 +457,10 @@ class FinanceDashboardView(AcademicYearFilterMixin, FinanceRequiredMixin, Templa
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         college_id = self.request.GET.get('college')
-        ay_filter = self.academic_year_date_filter('applied_at')
+        ay_q = self.academic_year_q()
 
         # Use a base queryset with select_related to avoid additional student/college/course lookups
-        base_apps = Application.objects.select_related('student', 'college', 'course').filter(**ay_filter)
+        base_apps = Application.objects.select_related('student', 'college', 'course').filter(ay_q)
 
         # Pending verifications - prioritize these
         pending_apps = base_apps.filter(payment_status='Pending Verification')
@@ -467,7 +474,7 @@ class FinanceDashboardView(AcademicYearFilterMixin, FinanceRequiredMixin, Templa
             context['active_college'] = get_object_or_404(College, id=college_id)
 
         # Global Stats - Single aggregate query, scoped to the selected academic year
-        stats = Application.objects.filter(payment_status='Success', **ay_filter).aggregate(
+        stats = Application.objects.filter(ay_q, payment_status='Success').aggregate(
             total_revenue=Sum('amount_paid'),
             total_verified=Count('id')
         )
@@ -475,10 +482,10 @@ class FinanceDashboardView(AcademicYearFilterMixin, FinanceRequiredMixin, Templa
         total_verified = stats['total_verified'] or 0
 
         # College Breakdown - Optimized with conditional annotation to replace N+1 loop
-        rel_ay_filter = self.academic_year_date_filter('applications__applied_at')
+        verified_q = Q(applications__payment_status='Success') & self.academic_year_q('applications__')
         colleges_with_stats = College.objects.annotate(
-            revenue=Sum('applications__amount_paid', filter=Q(applications__payment_status='Success', **rel_ay_filter)),
-            app_count=Count('applications', filter=Q(applications__payment_status='Success', **rel_ay_filter))
+            revenue=Sum('applications__amount_paid', filter=verified_q),
+            app_count=Count('applications', filter=verified_q)
         ).order_by('name')
         
         colleges_data = [
@@ -637,24 +644,36 @@ class CampusManagerDashboardView(AcademicYearFilterMixin, CampusManagerRequiredM
 
         # Base Querysets for this campus, scoped to the selected academic year
         campus_apps = Application.objects.filter(
-            college=college, **self.academic_year_date_filter('applied_at')
-        ).select_related('student', 'course', 'referred_by', 'closed_by')
+            self.academic_year_q(), college=college
+        ).select_related('student', 'course', 'referred_by__user', 'closed_by', 'admission_year')
         success_apps = campus_apps.filter(payment_status='Success')
-        
+
         # Stats
         total_apps = campus_apps.count()
         total_paid = success_apps.count()
         total_revenue = success_apps.aggregate(Sum('amount_paid'))['amount_paid__sum'] or 0
-        
-        # Course-wise breakdown
+
+        # Course-wise breakdown: one grouped query for all courses
+        paid = Q(payment_status='Success')
+        per_course = {
+            row['course_id']: row
+            for row in campus_apps.values('course_id').annotate(
+                total=Count('id'),
+                paid=Count('id', filter=paid),
+                revenue=Sum('amount_paid', filter=paid),
+            )
+        }
+        courses = list(college.courses.all())
+        seats = seat_summaries([course.id for course in courses], self.academic_year)
         courses_data = []
-        for course in college.courses.all():
-            course_apps = campus_apps.filter(course=course)
+        for course in courses:
+            stats = per_course.get(course.id, {})
             courses_data.append({
                 'course': course,
-                'total': course_apps.count(),
-                'paid': course_apps.filter(payment_status='Success').count(),
-                'revenue': course_apps.filter(payment_status='Success').aggregate(Sum('amount_paid'))['amount_paid__sum'] or 0
+                'seats': seats[course.id],
+                'total': stats.get('total', 0),
+                'paid': stats.get('paid', 0),
+                'revenue': stats.get('revenue') or 0,
             })
 
         context.update({
@@ -678,8 +697,8 @@ class CampusManagerExportCSVView(AcademicYearFilterMixin, CampusManagerRequiredM
         # dashboard (resolved from the session by AcademicYearFilterMixin),
         # so the export always lines up with what's on screen.
         apps = Application.objects.filter(
-            college=college, **self.academic_year_date_filter('applied_at')
-        ).select_related('student', 'course', 'referred_by__user')
+            self.academic_year_q(), college=college
+        ).select_related('student', 'course', 'referred_by__user', 'admission_year')
         
         if course_id:
             apps = apps.filter(course_id=course_id)
@@ -696,7 +715,8 @@ class CampusManagerExportCSVView(AcademicYearFilterMixin, CampusManagerRequiredM
         writer.writerow([
             'Name', 'Email', 'Phone', 'DOB', 'Gender', 'Aadhar Number', 'Blood Group',
             'Category', 'City', 'State', 'Father Name', 'Father Mobile', 
-            'Course', 'Addon Course', 'Referred By', 'Reference', 'Payment Status', 'Applied Date'
+            'Course', 'Addon Course', 'Referred By', 'Reference', 'Payment Status', 'Applied Date',
+            'Admission Status', 'Admitted Academic Year'
         ])
         
         for app in apps:
@@ -718,7 +738,9 @@ class CampusManagerExportCSVView(AcademicYearFilterMixin, CampusManagerRequiredM
                 app.referred_by.user.username if app.referred_by else "Direct",
                 app.source,
                 app.payment_status,
-                app.applied_at.strftime('%Y-%m-%d %H:%M')
+                app.applied_at.strftime('%Y-%m-%d %H:%M'),
+                app.status,
+                app.admission_year.name if app.admission_year else ''
             ])
             
         return response
@@ -730,6 +752,8 @@ class CampusManagerCourseStudentListView(AcademicYearFilterMixin, CampusManagerR
     college via get_object_or_404(..., college=manager_profile.college) so
     a manager can't view (or admit into) another campus's course by
     guessing a course_id in the URL.
+
+    Seat numbers are those of the academic year selected in the filter bar.
     """
     template_name = 'admission_system/campus_manager_course_student_list.html'
 
@@ -739,8 +763,31 @@ class CampusManagerCourseStudentListView(AcademicYearFilterMixin, CampusManagerR
         course = get_object_or_404(Course, id=self.kwargs.get('course_id'), college=manager_profile.college)
 
         applications = Application.objects.filter(
-            course=course, **self.academic_year_date_filter('applied_at')
-        ).select_related('student', 'referred_by__user', 'closed_by', 'removed_by').order_by('-applied_at')
+            self.academic_year_q(), course=course
+        ).select_related(
+            'student', 'referred_by__user', 'closed_by', 'removed_by', 'admission_year'
+        ).order_by('-applied_at')
+
+        # Every configured year with its seat numbers, for the Admit dialog.
+        academic_years = list(AcademicYear.objects.all())
+        by_year = seat_summaries_by_year(course.id, academic_years)
+        year_options = [{'year': year, 'seats': by_year[year.pk]} for year in academic_years]
+
+        seats = by_year.get(self.academic_year.pk, SeatSummary()) if self.academic_year else SeatSummary()
+
+        # When this year has no seats yet, show the last year's number as a hint.
+        previous_allocation = None
+        if self.academic_year and not seats.is_tracked:
+            previous_allocation = (
+                CourseSeatAllocation.objects
+                .filter(
+                    course=course, total_seats__gt=0,
+                    academic_year__start_date__lt=self.academic_year.start_date,
+                )
+                .select_related('academic_year')
+                .order_by('-academic_year__start_date')
+                .first()
+            )
 
         context.update({
             'course': course,
@@ -748,51 +795,85 @@ class CampusManagerCourseStudentListView(AcademicYearFilterMixin, CampusManagerR
             'applications': applications,
             'total_applications': applications.count(),
             'admitted_count': applications.filter(status='Admitted').count(),
+            'seats': seats,
+            'year_options': year_options,
+            'has_open_year': any(not option['seats'].is_full for option in year_options),
+            'previous_allocation': previous_allocation,
+            'max_seats': MAX_SEATS_PER_COURSE,
             'is_dashboard': True
         })
         return context
 
 
+def _posted_academic_year(request, field):
+    """The AcademicYear whose id was POSTed in `field`, or None if missing/invalid."""
+    raw = (request.POST.get(field) or '').strip()
+    if not (raw.isascii() and raw.isdigit()) or len(raw) > 18:
+        return None
+    return AcademicYear.objects.filter(pk=int(raw)).first()
+
+
+def _back_to_course(request, course_id):
+    """
+    Returns to the course's student list, keeping the academic year that was
+    on screen when the form was submitted (posted as `view_year`), even if the
+    filter was changed in another tab in the meantime.
+    """
+    url = reverse('campus_manager_course_student_list', kwargs={'course_id': course_id})
+    year = _posted_academic_year(request, 'view_year')
+    return redirect(f"{url}?academic_year={year.pk}" if year else url)
+
+
 class CampusManagerUpdateSeatsView(CampusManagerRequiredMixin, View):
     """
-    Lets a Campus Manager set their own course's seat capacity
-    (Course.total_seats) directly from the portal, instead of needing
-    Django admin access. occupied_seats is never touched here - it only
-    ever moves via Application.admit()'s atomic F() update.
+    Lets a Campus Manager set the seat capacity of one of their courses for
+    one academic year. The year comes from the form (the one shown on screen),
+    never from the session, so a stale tab can't write to a different year.
     """
     def post(self, request, *args, **kwargs):
         manager_profile = request.user.campus_manager_profile
         course = get_object_or_404(Course, id=kwargs.get('course_id'), college=manager_profile.college)
 
+        academic_year = _posted_academic_year(request, 'view_year')
+        if academic_year is None:
+            messages.error(request, "Choose an academic year before setting seats.")
+            return _back_to_course(request, course.id)
+
         raw_value = request.POST.get('total_seats', '').strip()
         try:
             total_seats = int(raw_value)
-            if total_seats < 0:
-                raise ValueError
         except (TypeError, ValueError):
-            messages.error(request, "Enter a valid, non-negative number of seats.")
-            return redirect('campus_manager_course_student_list', course_id=course.id)
+            total_seats = -1
+        if not 0 <= total_seats <= MAX_SEATS_PER_COURSE:
+            messages.error(request, f"Enter a number of seats between 0 and {MAX_SEATS_PER_COURSE}.")
+            return _back_to_course(request, course.id)
 
-        course.total_seats = total_seats
-        course.save(update_fields=['total_seats'])
+        CourseSeatAllocation.set_seats(course, academic_year, total_seats)
+        logger.info(
+            "Seats for course %s in %s set to %s by user %s",
+            course.pk, academic_year.name, total_seats, request.user.pk,
+        )
 
-        if total_seats < course.occupied_seats:
+        filled = seat_summaries([course.id], academic_year)[course.id].filled
+        if total_seats == 0:
+            messages.success(request, f"Seat limit removed for {course.name} in {academic_year.name}.")
+        elif total_seats < filled:
             messages.warning(
                 request,
-                f"{course.name}: capacity set to {total_seats}, which is below the {course.occupied_seats} students already admitted. "
-                f"Available seats will show as 0 until capacity is raised again."
+                f"{course.name}: capacity for {academic_year.name} set to {total_seats}, which is below the "
+                f"{filled} students already admitted. No more students can be admitted until it is raised."
             )
         else:
-            messages.success(request, f"Seat capacity for {course.name} updated to {total_seats}.")
+            messages.success(request, f"Seats for {course.name} in {academic_year.name} set to {total_seats}.")
 
-        return redirect('campus_manager_course_student_list', course_id=course.id)
+        return _back_to_course(request, course.id)
 
 
 class CampusManagerAdmitStudentView(CampusManagerRequiredMixin, View):
     """
-    Handles the "Admit" button on the course student list. Delegates the
-    actual status change + atomic seat decrement to Application.admit()
-    (models.py) so the same logic can't drift between call sites.
+    Handles the "Admit" dialog on the course student list: admits the student
+    into the academic year chosen there. The seat check and the status change
+    live in Application.admit() (models.py).
     """
     def post(self, request, *args, **kwargs):
         manager_profile = request.user.campus_manager_profile
@@ -800,19 +881,70 @@ class CampusManagerAdmitStudentView(CampusManagerRequiredMixin, View):
             Application.objects.select_related('course', 'student'),
             id=kwargs.get('app_id'), college=manager_profile.college
         )
+        name = application.student.name
 
+        academic_year = _posted_academic_year(request, 'admission_year')
         if application.status == 'Admitted':
-            messages.info(request, f"{application.student.name} is already admitted.")
-        elif application.course.total_seats > 0 and application.course.available_seats <= 0:
-            messages.error(
-                request,
-                f"No seats available in {application.course.name} - increase the seat capacity in Django admin to admit more students."
-            )
+            messages.info(request, f"{name} is already admitted.")
+        elif academic_year is None:
+            messages.error(request, f"Choose the academic year to admit {name} into.")
         else:
-            application.admit(user=request.user)
-            messages.success(request, f"{application.student.name} has been admitted to {application.course.name}.")
+            try:
+                admitted = application.admit(academic_year=academic_year, user=request.user)
+            except SeatsFullError as exc:
+                messages.error(
+                    request,
+                    f"No seats left in {application.course.name} for {academic_year.name} "
+                    f"(all {exc.total_seats} filled). Raise the seats for that year or choose another year."
+                )
+            else:
+                if admitted:
+                    text = f"{name} has been admitted to {application.course.name} for {academic_year.name}."
+                    view_year = _posted_academic_year(request, 'view_year')
+                    if view_year and view_year != academic_year:
+                        text += f" Switch the Academic Year filter to {academic_year.name} to see them."
+                    messages.success(request, text)
+                else:
+                    messages.info(request, f"{name} is already admitted.")
 
-        return redirect('campus_manager_course_student_list', course_id=application.course_id)
+        return _back_to_course(request, application.course_id)
+
+
+class CampusManagerChangeAdmissionYearView(CampusManagerRequiredMixin, View):
+    """Moves an admitted student to a different academic year."""
+    def post(self, request, *args, **kwargs):
+        manager_profile = request.user.campus_manager_profile
+        application = get_object_or_404(
+            Application.objects.select_related('course', 'student'),
+            id=kwargs.get('app_id'), college=manager_profile.college
+        )
+        name = application.student.name
+
+        academic_year = _posted_academic_year(request, 'admission_year')
+        if application.status != 'Admitted':
+            messages.info(request, f"{name} is not currently admitted.")
+        elif academic_year is None:
+            messages.error(request, f"Choose the academic year to move {name} to.")
+        else:
+            try:
+                moved = application.change_admission_year(academic_year)
+            except SeatsFullError as exc:
+                messages.error(
+                    request,
+                    f"No seats left in {application.course.name} for {academic_year.name} "
+                    f"(all {exc.total_seats} filled). {name} has not been moved."
+                )
+            else:
+                if moved:
+                    logger.info(
+                        "Application %s moved to %s by user %s",
+                        application.pk, academic_year.name, request.user.pk,
+                    )
+                    messages.success(request, f"{name} has been moved to {academic_year.name}.")
+                else:
+                    messages.info(request, f"{name} is already admitted for {academic_year.name}.")
+
+        return _back_to_course(request, application.course_id)
 
 
 class CampusManagerRemoveStudentView(CampusManagerRequiredMixin, View):
@@ -829,16 +961,16 @@ class CampusManagerRemoveStudentView(CampusManagerRequiredMixin, View):
             id=kwargs.get('app_id'), college=manager_profile.college
         )
 
-        if application.status != 'Admitted':
-            messages.info(request, f"{application.student.name} is not currently admitted.")
-        else:
-            application.unadmit(user=request.user)
+        if application.unadmit(user=request.user):
             messages.success(
                 request,
-                f"{application.student.name} has been removed from {application.course.name}. The seat is available again."
+                f"{application.student.name} has been removed from {application.course.name}. "
+                f"The seat for {application.admission_year.name} is available again."
             )
+        else:
+            messages.info(request, f"{application.student.name} is not currently admitted.")
 
-        return redirect('campus_manager_course_student_list', course_id=application.course_id)
+        return _back_to_course(request, application.course_id)
 
 
 class CampusManagerMarkCommissionEligibleView(CampusManagerRequiredMixin, View):
@@ -872,7 +1004,7 @@ class CampusManagerMarkCommissionEligibleView(CampusManagerRequiredMixin, View):
             else:
                 messages.success(request, f"{application.student.name} marked eligible for commission.")
 
-        return redirect('campus_manager_course_student_list', course_id=application.course_id)
+        return _back_to_course(request, application.course_id)
 
 
 class VerifyPaymentActionView(FinanceRequiredMixin, View):
@@ -912,8 +1044,8 @@ class AdminExportCSVView(AcademicYearFilterMixin, SuperuserRequiredMixin, View):
             # Matches whichever academic year is currently selected on the
             # dashboard (resolved from the session by AcademicYearFilterMixin).
             apps = Application.objects.select_related(
-                'student', 'college', 'course', 'referred_by__user'
-            ).filter(**self.academic_year_date_filter('applied_at'))
+                'student', 'college', 'course', 'referred_by__user', 'admission_year'
+            ).filter(self.academic_year_q())
             
             response = HttpResponse(content_type='text/csv')
             if course_id:
@@ -929,7 +1061,8 @@ class AdminExportCSVView(AcademicYearFilterMixin, SuperuserRequiredMixin, View):
             writer.writerow([
                 'Name', 'Email', 'Phone', 'DOB', 'Gender', 'Aadhar Number', 'Blood Group',
                 'Category', 'City', 'State', 'Father Name', 'Father Mobile', 'Applied College', 
-                'Applied Course', 'Addon Course', 'Referred By', 'Reference', 'Payment Status', 'Applied Date'
+                'Applied Course', 'Addon Course', 'Referred By', 'Reference', 'Payment Status', 'Applied Date',
+                'Admission Status', 'Admitted Academic Year'
             ])
             
             for app in apps:
@@ -952,7 +1085,9 @@ class AdminExportCSVView(AcademicYearFilterMixin, SuperuserRequiredMixin, View):
                     app.referred_by.user.username if app.referred_by else 'Direct',
                     app.source,
                     app.payment_status,
-                    app.applied_at.strftime('%Y-%m-%d')
+                    app.applied_at.strftime('%Y-%m-%d'),
+                    app.status,
+                    app.admission_year.name if app.admission_year else ''
                 ])
             return response
         
@@ -1043,7 +1178,7 @@ class DashboardView(AcademicYearFilterMixin, LoginRequiredMixin, TemplateView):
             colleges = cre_profile.allocated_colleges.all()
             
         referrals = Application.objects.filter(
-            referred_by=cre_profile, **self.academic_year_date_filter('applied_at')
+            self.academic_year_q(), referred_by=cre_profile
         ).order_by('-applied_at')
 
         context.update({
@@ -1147,12 +1282,11 @@ class ExecutiveDashboardView(AcademicYearFilterMixin, ExecutiveRequiredMixin, Te
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        ay_filter = self.academic_year_date_filter('applied_at')
-        apps_qs = Application.objects.filter(**ay_filter)
+        apps_qs = Application.objects.filter(self.academic_year_q())
 
         # ---- Headline KPIs -------------------------------------------------
         total_students = Student.objects.filter(
-            **self.academic_year_date_filter('applications__applied_at')
+            self.academic_year_q('applications__')
         ).distinct().count()
         total_applications = apps_qs.count()
         total_admitted = apps_qs.filter(status='Admitted').count()
@@ -1174,28 +1308,29 @@ class ExecutiveDashboardView(AcademicYearFilterMixin, ExecutiveRequiredMixin, Te
         total_partners = CREProfile.objects.count()
         pending_partner_approvals = CREProfile.objects.filter(is_approved=False).count()
 
-        seat_totals = Course.objects.aggregate(total=Sum('total_seats'), occupied=Sum('occupied_seats'))
-        total_seats = seat_totals['total'] or 0
-        occupied_seats = seat_totals['occupied'] or 0
+        # Seats are per academic year, so these describe the selected year only.
+        college_seats = college_seat_summaries(self.academic_year)
+        total_seats = sum(summary.total for summary in college_seats.values())
+        occupied_seats = sum(summary.filled for summary in college_seats.values())
         seat_utilization_pct = round((occupied_seats / total_seats) * 100, 1) if total_seats else 0
 
         attention_count = pending_partner_approvals + pending_verification_count + pending_commission_count
 
         # ---- Monthly trend (applications, admits, verified revenue) -------
-        # Scoped to the selected Academic Year's own calendar so the chart
-        # always matches the year picked in the filter bar; falls back to
-        # the trailing 12 months when no Academic Year has been configured.
+        # Same applications as the headline KPIs, grouped by the month they
+        # applied; falls back to the trailing 12 months when no Academic Year
+        # has been configured.
         if self.academic_year:
-            trend_start = self.academic_year.start_date
-            trend_end = self.academic_year.end_date
+            trend_qs = apps_qs
         else:
             today = timezone.localdate()
-            trend_start = today.replace(day=1) - timedelta(days=365)
-            trend_end = today
+            trend_qs = Application.objects.filter(
+                applied_at__date__gte=today.replace(day=1) - timedelta(days=365),
+                applied_at__date__lte=today,
+            )
 
         monthly = list(
-            Application.objects.filter(applied_at__date__gte=trend_start, applied_at__date__lte=trend_end)
-            .annotate(month=TruncMonth('applied_at'))
+            trend_qs.annotate(month=TruncMonth('applied_at'))
             .values('month')
             .annotate(
                 applications=Count('id'),
@@ -1233,20 +1368,17 @@ class ExecutiveDashboardView(AcademicYearFilterMixin, ExecutiveRequiredMixin, Te
         # small, so this stays cheap.
         institutions = []
         for college in College.objects.all():
-            college_apps = Application.objects.filter(college=college, **ay_filter)
-            seats = Course.objects.filter(college=college).aggregate(
-                total=Sum('total_seats'), occupied=Sum('occupied_seats'))
-            c_total_seats = seats['total'] or 0
-            c_occupied = seats['occupied'] or 0
+            college_apps = apps_qs.filter(college=college)
+            seats = college_seats.get(college.id, SeatSummary())
             institutions.append({
                 'college': college,
                 'total_applications': college_apps.count(),
                 'admitted': college_apps.filter(status='Admitted').count(),
                 'revenue': college_apps.filter(payment_status='Success').aggregate(
                     total=Sum('amount_paid'))['total'] or 0,
-                'total_seats': c_total_seats,
-                'occupied_seats': c_occupied,
-                'utilization_pct': round((c_occupied / c_total_seats) * 100, 1) if c_total_seats else 0,
+                'total_seats': seats.total,
+                'occupied_seats': seats.filled,
+                'utilization_pct': round((seats.filled / seats.total) * 100, 1) if seats.total else 0,
             })
         institutions.sort(key=lambda d: d['revenue'], reverse=True)
         max_institution_revenue = max((d['revenue'] for d in institutions), default=0) or 1
@@ -1254,18 +1386,12 @@ class ExecutiveDashboardView(AcademicYearFilterMixin, ExecutiveRequiredMixin, Te
             d['revenue_pct'] = round((d['revenue'] / max_institution_revenue) * 100, 1)
 
         # ---- Partner (CRE) leaderboard --------------------------------------
-        referral_ay_filter = {f'referrals__{k}': v for k, v in ay_filter.items()}
+        referred_and_paid = Q(referrals__payment_status='Success') & self.academic_year_q('referrals__')
         leaderboard = (
             CREProfile.objects.select_related('user')
             .annotate(
-                successful_referrals=Count(
-                    'referrals',
-                    filter=Q(referrals__payment_status='Success', **referral_ay_filter)
-                ),
-                revenue_generated=Sum(
-                    'referrals__amount_paid',
-                    filter=Q(referrals__payment_status='Success', **referral_ay_filter)
-                ),
+                successful_referrals=Count('referrals', filter=referred_and_paid),
+                revenue_generated=Sum('referrals__amount_paid', filter=referred_and_paid),
             )
             .filter(successful_referrals__gt=0)
             .order_by('-revenue_generated')[:8]

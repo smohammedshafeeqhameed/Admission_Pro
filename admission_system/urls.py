@@ -40,6 +40,7 @@ urlpatterns = [
     path('campus-manager/export/', views.CampusManagerExportCSVView.as_view(), name='campus_manager_export_csv'),
     path('campus-manager/courses/<int:course_id>/students/', views.CampusManagerCourseStudentListView.as_view(), name='campus_manager_course_student_list'),
     path('campus-manager/applications/<int:app_id>/admit/', views.CampusManagerAdmitStudentView.as_view(), name='campus_manager_admit_student'),
+    path('campus-manager/applications/<int:app_id>/change-year/', views.CampusManagerChangeAdmissionYearView.as_view(), name='campus_manager_change_admission_year'),
     path('campus-manager/applications/<int:app_id>/remove/', views.CampusManagerRemoveStudentView.as_view(), name='campus_manager_remove_student'),
     path('campus-manager/courses/<int:course_id>/seats/', views.CampusManagerUpdateSeatsView.as_view(), name='campus_manager_update_seats'),
     path('campus-manager/applications/<int:app_id>/mark-eligible-commission/', views.CampusManagerMarkCommissionEligibleView.as_view(), name='campus_manager_mark_commission_eligible'),

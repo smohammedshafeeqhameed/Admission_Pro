@@ -258,7 +258,7 @@
                 <div class="exec-bar-track rounded-full h-1.5 mt-3">
                     <div class="exec-bar-fill h-full rounded-full" style="width: {{ seat_utilization_pct }}%; background:#d95926;"></div>
                 </div>
-                <p class="text-xs exec-muted font-bold mt-2">{{ occupied_seats }} of {{ total_seats }} seats filled</p>
+                <p class="text-xs exec-muted font-bold mt-2">{% if total_seats %}{{ occupied_seats }} of {{ total_seats }} seats filled{% else %}No seats set{% endif %}{% if selected_academic_year %} &middot; {{ selected_academic_year.name }}{% endif %}</p>
             </div>
         </div>
 
@@ -362,10 +362,12 @@
                             <td class="text-right py-4 px-2 font-bold" style="color:#0ca30c;">{{ row.admitted }}</td>
                             <td class="text-right py-4 px-2">
                                 <div class="flex items-center justify-end gap-2">
+                                    {% if not row.total_seats %}<span class="font-bold exec-muted text-xs">Seats not set</span>{% else %}
                                     <div class="exec-bar-track rounded-full h-1.5 w-20">
                                         <div class="exec-bar-fill h-full rounded-full" style="width: {{ row.utilization_pct }}%; background:#3987e5;"></div>
                                     </div>
                                     <span class="font-bold exec-secondary w-10 text-right">{{ row.utilization_pct }}%</span>
+                                    {% endif %}
                                 </div>
                             </td>
                             <td class="text-right py-4 px-2 font-black" style="color:#FDB913;">₹{{ row.revenue|floatformat:"0" }}</td>
