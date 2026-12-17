@@ -120,6 +120,8 @@
         </div>
         {% endif %}
 
+        {% include 'admission_system/_other_years_waiting.html' with label='Commission sign-offs' %}
+
         <!-- ============ CRE LIST ============ -->
         <div class="exec-surface rounded-[2rem] overflow-hidden">
             <div class="px-7 md:px-8 py-6 border-b exec-grid-line">
@@ -168,7 +170,7 @@
                                     <i data-lucide="inbox" class="w-8 h-8"></i>
                                 </div>
                                 <h3 class="text-lg font-black mb-1">All Caught Up</h3>
-                                <p class="exec-muted font-medium">No commission requests are waiting on your sign-off right now.</p>
+                                <p class="exec-muted font-medium">No commission requests are waiting on your sign-off{% if selected_academic_year %} for {{ selected_academic_year.name }}{% endif %}.</p>
                             </td>
                         </tr>
                         {% endfor %}

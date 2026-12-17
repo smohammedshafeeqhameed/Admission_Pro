@@ -1,0 +1,25 @@
+{% comment %}
+   Shown on a page filtered by Academic Year when requests that still need
+   action sit in another year, so switching the filter never hides them.
+   Needs `other_year_waiting` = [(AcademicYear, count)]; `label` names what is
+   waiting. `is_executive` selects the dark palette.
+{% endcomment %}
+{% if other_year_waiting %}
+<div role="status" class="rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3 {% if is_executive %}exec-surface{% else %}bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800{% endif %}"{% if is_executive %} style="border-color: rgba(250,178,25,0.35);"{% endif %}>
+    <p class="flex items-center gap-2 text-sm font-bold {% if is_executive %}exec-secondary{% else %}text-amber-800 dark:text-amber-300{% endif %}">
+        <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"{% if is_executive %} style="color:#fab219;"{% endif %}></i>
+        {{ label }} waiting in other academic years:
+    </p>
+    <ul class="flex flex-wrap gap-2">
+        {% for year, count in other_year_waiting %}
+        <li>
+            <a href="?academic_year={{ year.pk }}{% if active_college %}&amp;college={{ active_college.pk }}{% endif %}"
+                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-black border transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 {% if is_executive %}border-white/10 hover:bg-white/5{% else %}bg-white dark:bg-slate-800 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-slate-700{% endif %}">
+                {{ year.name }} &bull; {{ count }}
+                <span class="sr-only">waiting, show that year</span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}

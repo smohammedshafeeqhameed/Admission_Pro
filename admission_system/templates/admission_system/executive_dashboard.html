@@ -165,7 +165,7 @@
                         payout{{ awaiting_executive_commission_count|pluralize }} finance-approved and waiting on your final sign-off.
                     </p>
                     {% else %}
-                    <p class="exec-muted text-sm font-medium">Nothing waiting on you right now - browse CREs and past sign-offs anytime.</p>
+                    <p class="exec-muted text-sm font-medium">Nothing waiting on you{% if selected_academic_year %} for {{ selected_academic_year.name }}{% endif %} - browse CREs and past sign-offs anytime.</p>
                     {% endif %}
                 </div>
             </div>
@@ -173,6 +173,8 @@
                 Open Commission Desk <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </span>
         </a>
+
+        {% include 'admission_system/_other_years_waiting.html' with label='Commission sign-offs' %}
 
         <!-- ============ KPI GRID ============ -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -422,7 +424,7 @@
                         </div>
                     </div>
                     {% empty %}
-                    <p class="exec-muted text-sm font-medium">No activity recorded yet.</p>
+                    <p class="exec-muted text-sm font-medium">No activity recorded{% if selected_academic_year %} for {{ selected_academic_year.name }}{% endif %} yet.</p>
                     {% endfor %}
                 </div>
             </div>

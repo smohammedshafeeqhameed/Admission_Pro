@@ -1,8 +1,9 @@
 import os
 import re
+from decimal import Decimal, InvalidOperation
 from django.shortcuts import render, redirect, get_object_or_404
-from django.db.models import Q, Count, Sum, Min
-from django.db.models.functions import TruncMonth
+from django.db.models import Q, Count, Sum, Min, QuerySet
+from django.db.models.functions import Coalesce, TruncMonth
 from django.utils import timezone
 from datetime import timedelta
 from django.views import View
@@ -99,6 +100,30 @@ class AcademicYearFilterMixin:
     def academic_year_q(self, prefix=''):
         """Q() for the applications of the selected year - see utils.academic_year_q."""
         return _academic_year_q(self.academic_year, prefix)
+
+    def year_applications(self) -> QuerySet[Application]:
+        """
+        Applications of the selected year. A page that shows the year filter
+        must build every list, count and total from this (or from
+        academic_year_q) - test_year_scope fails if one of them does not.
+        """
+        return Application.objects.filter(self.academic_year_q())
+
+    def waiting_in_other_years(self, waiting: QuerySet[Application]) -> list[tuple[AcademicYear, int]]:
+        """
+        [(year, count)] of the requests in `waiting` that belong to a year other
+        than the selected one, so filtering by year never silently hides work
+        that still needs someone to act on it.
+        """
+        if not self.academic_year:
+            return []
+        years = [year for year in AcademicYear.objects.all() if year.pk != self.academic_year.pk]
+        if not years:
+            return []
+        counts = waiting.aggregate(**{
+            f'year_{year.pk}': Count('id', filter=_academic_year_q(year)) for year in years
+        })
+        return [(year, counts[f'year_{year.pk}']) for year in years if counts[f'year_{year.pk}']]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -367,7 +392,7 @@ class AdminCourseStudentListView(AcademicYearFilterMixin, SuperuserRequiredMixin
         })
         return context
 
-class AdminStudentDetailView(AcademicYearFilterMixin, SuperuserRequiredMixin, TemplateView):
+class AdminStudentDetailView(SuperuserRequiredMixin, TemplateView):
     template_name = 'admission_system/admin_student_detail.html'
 
     def get_context_data(self, **kwargs):
@@ -378,7 +403,9 @@ class AdminStudentDetailView(AcademicYearFilterMixin, SuperuserRequiredMixin, Te
         context.update({
             'app': application,
             'student': application.student,
-            'is_dashboard': True
+            'is_dashboard': True,
+            # One record: a year dropdown would suggest it can filter this page.
+            'hide_academic_year_filter': True,
         })
         return context
 
@@ -451,16 +478,27 @@ class FinanceRequiredMixin(UserPassesTestMixin):
     def test_func(self):
         return self.request.user.is_superuser or hasattr(self.request.user, 'finance_profile')
 
+def _college_from_query(request) -> College | None:
+    """The College named by ?college=<id>, None without one, 404 for anything else."""
+    raw = request.GET.get('college', '')
+    if not raw:
+        return None
+    if not (raw.isascii() and raw.isdigit()) or len(raw) > 18:
+        raise Http404("Unknown institution.")
+    return get_object_or_404(College, pk=int(raw))
+
+
 class FinanceDashboardView(AcademicYearFilterMixin, FinanceRequiredMixin, TemplateView):
     template_name = 'admission_system/finance_dashboard.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        college_id = self.request.GET.get('college')
+        college = _college_from_query(self.request)
         ay_q = self.academic_year_q()
 
         # Use a base queryset with select_related to avoid additional student/college/course lookups
-        base_apps = Application.objects.select_related('student', 'college', 'course').filter(ay_q)
+        base_apps = self.year_applications().select_related('student', 'college', 'course')
+        unverified = Application.objects.filter(payment_status='Pending Verification')
 
         # Pending verifications - prioritize these
         pending_apps = base_apps.filter(payment_status='Pending Verification')
@@ -468,10 +506,11 @@ class FinanceDashboardView(AcademicYearFilterMixin, FinanceRequiredMixin, Templa
         # History - limit to last 50 for performance
         history_apps = base_apps.exclude(payment_status__in=['Pending', 'Pending Verification']).order_by('-applied_at')
 
-        if college_id:
-            pending_apps = pending_apps.filter(college_id=college_id)
-            history_apps = history_apps.filter(college_id=college_id)
-            context['active_college'] = get_object_or_404(College, id=college_id)
+        if college:
+            pending_apps = pending_apps.filter(college=college)
+            history_apps = history_apps.filter(college=college)
+            unverified = unverified.filter(college=college)
+            context['active_college'] = college
 
         # Global Stats - Single aggregate query, scoped to the selected academic year
         stats = Application.objects.filter(ay_q, payment_status='Success').aggregate(
@@ -506,6 +545,7 @@ class FinanceDashboardView(AcademicYearFilterMixin, FinanceRequiredMixin, Templa
             'total_revenue': total_revenue,
             'colleges_data': colleges_data,
             'all_colleges': colleges_with_stats,
+            'other_year_waiting': self.waiting_in_other_years(unverified),
         })
         return context
 
@@ -526,40 +566,53 @@ class FinanceCommissionDashboardView(AcademicYearFilterMixin, FinanceRequiredMix
     been paid (see Application.settle_commission in models.py). Only
     'Settled' and 'Rejected' applications - the truly terminal states -
     reach History below.
+
+    Every list and card shows the selected Academic Year only (the year the
+    student was admitted into). Requests still waiting on Finance in other
+    years are pointed out above the lists.
     """
     template_name = 'admission_system/finance_commission_dashboard.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        college_id = self.request.GET.get('college')
+        college = _college_from_query(self.request)
 
-        base_apps = Application.objects.select_related(
+        base_apps = self.year_applications().select_related(
             'student', 'college', 'course', 'referred_by__user',
             'commission_reviewed_by', 'commission_executive_reviewed_by', 'commission_settled_by',
         ).exclude(commission_status='Not Applied')
+        # What Finance still has to act on, in any year.
+        waiting = Application.objects.filter(commission_status__in=['Pending', 'Approved'])
+
+        if college:
+            base_apps = base_apps.filter(college=college)
+            waiting = waiting.filter(college=college)
+            context['active_college'] = college
 
         pending_apps = base_apps.filter(commission_status='Pending').order_by('commission_applied_at')
         awaiting_executive_apps = base_apps.filter(commission_status='Finance Approved').order_by('commission_reviewed_at')
         ready_to_settle_apps = base_apps.filter(commission_status='Approved').order_by('commission_executive_reviewed_at')
         reviewed_apps = base_apps.filter(commission_status__in=['Settled', 'Rejected']).order_by('-commission_reviewed_at')
 
-        if college_id:
-            pending_apps = pending_apps.filter(college_id=college_id)
-            awaiting_executive_apps = awaiting_executive_apps.filter(college_id=college_id)
-            ready_to_settle_apps = ready_to_settle_apps.filter(college_id=college_id)
-            reviewed_apps = reviewed_apps.filter(college_id=college_id)
-            context['active_college'] = get_object_or_404(College, id=college_id)
+        counts = base_apps.aggregate(
+            pending=Count('id', filter=Q(commission_status='Pending')),
+            awaiting=Count('id', filter=Q(commission_status='Finance Approved')),
+            approved=Count('id', filter=Q(commission_status='Approved')),
+            settled=Count('id', filter=Q(commission_status='Settled')),
+            rejected=Count('id', filter=Q(commission_status='Rejected')),
+        )
 
         context.update({
             'pending_commission_apps': pending_apps,
             'awaiting_executive_apps': awaiting_executive_apps,
             'ready_to_settle_apps': ready_to_settle_apps,
             'reviewed_commission_apps': reviewed_apps[:50],
-            'pending_commission_count': pending_apps.count(),
-            'awaiting_executive_count': awaiting_executive_apps.count(),
-            'approved_commission_count': base_apps.filter(commission_status='Approved').count(),
-            'settled_commission_count': base_apps.filter(commission_status='Settled').count(),
-            'rejected_commission_count': base_apps.filter(commission_status='Rejected').count(),
+            'pending_commission_count': counts['pending'],
+            'awaiting_executive_count': counts['awaiting'],
+            'approved_commission_count': counts['approved'],
+            'settled_commission_count': counts['settled'],
+            'rejected_commission_count': counts['rejected'],
+            'other_year_waiting': self.waiting_in_other_years(waiting),
             'all_colleges': College.objects.all().order_by('name'),
             'is_dashboard': True,
         })
@@ -579,8 +632,6 @@ class FinanceCommissionActionView(FinanceRequiredMixin, View):
     and onto the Executive's own Commission Desk for the last sign-off.
     """
     def post(self, request, *args, **kwargs):
-        from decimal import Decimal, InvalidOperation
-
         application = get_object_or_404(Application.objects.select_related('student'), id=kwargs.get('app_id'))
         action = request.POST.get('action')
 
@@ -1007,32 +1058,64 @@ class CampusManagerMarkCommissionEligibleView(CampusManagerRequiredMixin, View):
         return _back_to_course(request, application.course_id)
 
 
+def _verified_amount(raw: str) -> Decimal | None:
+    """The amount typed by Finance as a Decimal that fits amount_paid, else None."""
+    try:
+        amount = Decimal(raw.strip())
+        if not amount.is_finite() or not 0 <= amount < 100_000_000:
+            return None
+        return amount.quantize(Decimal('0.01'))
+    except InvalidOperation:
+        return None
+
+
 class VerifyPaymentActionView(FinanceRequiredMixin, View):
+    """
+    Approve/Reject on the Finance dashboard. Only a payment that is still
+    'Pending Verification' can be decided, so a double click or a stale page
+    can't overturn an earlier decision or send a second receipt.
+    """
     def post(self, request, *args, **kwargs):
         from .utils import send_payment_slip_email
-        
-        app_id = request.POST.get('app_id')
-        action = request.POST.get('action') # 'approve' or 'reject'
-        
-        app = get_object_or_404(Application, id=app_id)
-        
+
+        app_id = request.POST.get('app_id', '')
+        if not (app_id.isascii() and app_id.isdigit()) or len(app_id) > 18:
+            raise Http404("Unknown application.")
+        app = get_object_or_404(Application.objects.select_related('student', 'college', 'course'), id=int(app_id))
+
+        action = request.POST.get('action')
+        if action not in ('approve', 'reject'):
+            return redirect('finance_dashboard')
+
+        amount = None
         if action == 'approve':
-            app.payment_status = 'Success'
-            app.amount_paid = request.POST.get('amount_paid', 1500.00)
-            app.save()
-            
-            # Send payment slip email to the student
-            email_sent = send_payment_slip_email(app)
-            if email_sent:
-                messages.success(request, f"Payment verified for {app.student.name}. Receipt email sent to {app.student.email}.")
+            amount = _verified_amount(request.POST.get('amount_paid', '1500'))
+            if amount is None:
+                messages.error(request, f"Enter a valid amount before approving {app.student.name}'s payment.")
+                return redirect('finance_dashboard')
+
+        with transaction.atomic():
+            app._lock_and_reload()
+            if app.payment_status != 'Pending Verification':
+                messages.info(request, f"The payment for {app.student.name} has already been reviewed.")
+                return redirect('finance_dashboard')
+            if action == 'approve':
+                app.payment_status = 'Success'
+                app.amount_paid = amount
+                app.save(update_fields=['payment_status', 'amount_paid'])
             else:
-                messages.success(request, f"Payment verified for {app.student.name}.")
-                messages.warning(request, f"Could not send receipt email to {app.student.email}. Please check email settings.")
-        elif action == 'reject':
-            app.payment_status = 'Rejected'
-            app.save()
+                app.payment_status = 'Rejected'
+                app.save(update_fields=['payment_status'])
+
+        if action == 'reject':
             messages.warning(request, f"Payment rejected for {app.student.name}")
-            
+        # The receipt goes out only after the approval is committed.
+        elif send_payment_slip_email(app):
+            messages.success(request, f"Payment verified for {app.student.name}. Receipt email sent to {app.student.email}.")
+        else:
+            messages.success(request, f"Payment verified for {app.student.name}.")
+            messages.warning(request, f"Could not send receipt email to {app.student.email}. Please check email settings.")
+
         return redirect('finance_dashboard')
 
 class AdminExportCSVView(AcademicYearFilterMixin, SuperuserRequiredMixin, View):
@@ -1282,7 +1365,7 @@ class ExecutiveDashboardView(AcademicYearFilterMixin, ExecutiveRequiredMixin, Te
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        apps_qs = Application.objects.filter(self.academic_year_q())
+        apps_qs = self.year_applications()
 
         # ---- Headline KPIs -------------------------------------------------
         total_students = Student.objects.filter(
@@ -1297,12 +1380,10 @@ class ExecutiveDashboardView(AcademicYearFilterMixin, ExecutiveRequiredMixin, Te
         approved_commission_payout = apps_qs.filter(commission_status='Approved').aggregate(
             total=Sum('commission_amount'))['total'] or 0
         pending_commission_count = apps_qs.filter(commission_status='Pending').count()
-        # Deliberately not scoped by apps_qs's Academic Year filter: this is
-        # the Commission Desk's own actionable queue (see
-        # ExecutiveCommissionDashboardView below), so the count on this tile
-        # must always match what that portal actually shows, whichever
-        # academic year happens to be selected here.
-        awaiting_executive_commission_count = Application.objects.filter(commission_status='Finance Approved').count()
+        # Same year rule as the Commission Desk, so this tile always matches it.
+        awaiting_executive_commission_count = apps_qs.filter(commission_status='Finance Approved').count()
+        other_year_waiting = self.waiting_in_other_years(
+            Application.objects.filter(commission_status='Finance Approved'))
 
         total_colleges = College.objects.count()
         total_partners = CREProfile.objects.count()
@@ -1442,25 +1523,42 @@ class ExecutiveDashboardView(AcademicYearFilterMixin, ExecutiveRequiredMixin, Te
             bg, fg = tone_styles[tone]
             return {'at': at, 'icon': icon, 'text': text, 'by': by, 'bg': bg, 'fg': fg}
 
+        # Admissions and commissions are those of the selected year; partners
+        # joining the network are not tied to an academic year.
         activity = []
-        for app in (Application.objects.filter(status='Admitted', admitted_at__isnull=False)
+        for app in (apps_qs.filter(status='Admitted', admitted_at__isnull=False)
                     .select_related('student', 'college', 'closed_by').order_by('-admitted_at')[:6]):
             activity.append(_activity_item(
                 app.admitted_at, 'user-check', 'good',
                 f"{app.student.name} admitted to {app.college.name}",
                 app.closed_by.username if app.closed_by else None,
             ))
-        for app in (Application.objects.filter(commission_reviewed_at__isnull=False)
-                    .select_related('student', 'commission_reviewed_by').order_by('-commission_reviewed_at')[:6]):
-            approved = app.commission_status == 'Approved'
+
+        # status -> (icon, tone, wording)
+        commission_stages = {
+            'Finance Approved': ('badge-check', 'info', 'Commission approved by Finance for'),
+            'Approved': ('badge-check', 'good', 'Commission given final approval for'),
+            'Settled': ('wallet', 'good', 'Commission paid for'),
+            'Rejected': ('badge-x', 'serious', 'Commission rejected for'),
+        }
+        commission_events = (
+            apps_qs.filter(commission_status__in=list(commission_stages), commission_reviewed_at__isnull=False)
+            # The time of the latest step the request has reached.
+            .annotate(event_at=Coalesce(
+                'commission_settled_at', 'commission_executive_reviewed_at', 'commission_reviewed_at'))
+            .select_related(
+                'student', 'commission_reviewed_by', 'commission_executive_reviewed_by', 'commission_settled_by')
+            .order_by('-event_at')[:6]
+        )
+        for app in commission_events:
+            icon, tone, wording = commission_stages[app.commission_status]
+            text = f"{wording} {app.student.name}"
+            if app.commission_status != 'Rejected' and app.commission_amount is not None:
+                text += f" (₹{app.commission_amount})"
+            actor = app.commission_settled_by or app.commission_executive_reviewed_by or app.commission_reviewed_by
             activity.append(_activity_item(
-                app.commission_reviewed_at,
-                'badge-check' if approved else 'badge-x',
-                'good' if approved else 'serious',
-                (f"Commission approved for {app.student.name} (₹{app.commission_amount})" if approved
-                 else f"Commission rejected for {app.student.name}"),
-                app.commission_reviewed_by.username if app.commission_reviewed_by else None,
-            ))
+                app.event_at, icon, tone, text, actor.username if actor else None))
+
         for cre in CREProfile.objects.select_related('user').order_by('-user__date_joined')[:6]:
             activity.append(_activity_item(
                 cre.user.date_joined, 'user-plus', 'info',
@@ -1481,6 +1579,7 @@ class ExecutiveDashboardView(AcademicYearFilterMixin, ExecutiveRequiredMixin, Te
             'approved_commission_payout': approved_commission_payout,
             'pending_commission_count': pending_commission_count,
             'awaiting_executive_commission_count': awaiting_executive_commission_count,
+            'other_year_waiting': other_year_waiting,
             'pending_verification_count': pending_verification_count,
             'total_colleges': total_colleges,
             'total_partners': total_partners,
@@ -1523,10 +1622,8 @@ class ExecutiveCommissionDashboardView(AcademicYearFilterMixin, ExecutiveRequire
     once. Click into a CRE (see ExecutiveCommissionCREDetailView) for
     the itemised list to actually approve or reject.
 
-    Deliberately not scoped by the globally-selected Academic Year (the
-    mixin is only mixed in so the filter bar in base.html still renders
-    correctly on this page) - a payout waiting on sign-off doesn't stop
-    waiting just because a different year is selected elsewhere.
+    Shows the selected Academic Year only (the year the student was admitted
+    into). Requests waiting in other years are pointed out on the page.
     """
     template_name = 'admission_system/executive_commission_dashboard.html'
 
@@ -1540,7 +1637,7 @@ class ExecutiveCommissionDashboardView(AcademicYearFilterMixin, ExecutiveRequire
         # relation the aggregates also reference creates a second join,
         # which inflates Count/Sum beyond the correct per-CRE totals.
         # Matches the same pattern already used for the leaderboard above.
-        awaiting_filter = Q(referrals__commission_status='Finance Approved')
+        awaiting_filter = Q(referrals__commission_status='Finance Approved') & self.academic_year_q('referrals__')
         cre_rows = (
             CREProfile.objects.select_related('user')
             .annotate(
@@ -1552,9 +1649,11 @@ class ExecutiveCommissionDashboardView(AcademicYearFilterMixin, ExecutiveRequire
             .order_by('oldest_awaiting_at')
         )
 
-        pending_apps = Application.objects.filter(commission_status='Finance Approved')
+        pending_apps = self.year_applications().filter(commission_status='Finance Approved')
 
         context.update({
+            'other_year_waiting': self.waiting_in_other_years(
+                Application.objects.filter(commission_status='Finance Approved')),
             'cre_rows': cre_rows,
             'awaiting_cre_count': cre_rows.count(),
             'awaiting_app_count': pending_apps.count(),
@@ -1576,8 +1675,8 @@ class ExecutiveCommissionCREDetailView(AcademicYearFilterMixin, ExecutiveRequire
     payment receipt and settled it yet - see
     Application.settle_commission in models.py).
 
-    Deliberately not scoped by the globally-selected Academic Year, for
-    the same reason as ExecutiveCommissionDashboardView above.
+    Both lists show the selected Academic Year only, like
+    ExecutiveCommissionDashboardView above.
     """
     template_name = 'admission_system/executive_commission_cre_detail.html'
 
@@ -1585,12 +1684,14 @@ class ExecutiveCommissionCREDetailView(AcademicYearFilterMixin, ExecutiveRequire
         context = super().get_context_data(**kwargs)
         cre_profile = get_object_or_404(CREProfile.objects.select_related('user'), id=kwargs.get('cre_id'))
 
-        awaiting_apps = Application.objects.filter(
-            referred_by=cre_profile, commission_status='Finance Approved'
+        cre_apps = self.year_applications().filter(referred_by=cre_profile)
+
+        awaiting_apps = cre_apps.filter(
+            commission_status='Finance Approved'
         ).select_related('student', 'college', 'course', 'commission_reviewed_by').order_by('commission_reviewed_at')
 
-        history_apps = Application.objects.filter(
-            referred_by=cre_profile, commission_status__in=['Approved', 'Settled', 'Rejected']
+        history_apps = cre_apps.filter(
+            commission_status__in=['Approved', 'Settled', 'Rejected']
         ).select_related(
             'student', 'college', 'course', 'commission_reviewed_by', 'commission_executive_reviewed_by',
             'commission_settled_by',
@@ -1601,6 +1702,8 @@ class ExecutiveCommissionCREDetailView(AcademicYearFilterMixin, ExecutiveRequire
             'awaiting_apps': awaiting_apps,
             'awaiting_total': awaiting_apps.aggregate(total=Sum('commission_amount'))['total'] or 0,
             'history_apps': history_apps,
+            'other_year_waiting': self.waiting_in_other_years(
+                Application.objects.filter(referred_by=cre_profile, commission_status='Finance Approved')),
             'is_dashboard': True,
             'is_executive': True,
         })
@@ -1800,6 +1903,10 @@ def apply_admission(request, college_slug, username, cre_id):
 
 from django.db import transaction
 
+# Session key: ids of the applications submitted from this browser.
+_OWN_APPLICATIONS_KEY = 'own_application_ids'
+
+
 def manual_payment(request):
     pending_student_data = request.session.get('pending_student_data')
     pending_application_data = request.session.get('pending_application_data')
@@ -1949,6 +2056,10 @@ def manual_payment(request):
                 for key in ['pending_student_data', 'pending_application_data', 'pending_files', 'pending_college_slug', 'pending_username', 'pending_cre_id']:
                     if key in request.session:
                         del request.session[key]
+
+                # Lets this browser download the form it has just submitted.
+                own_ids = request.session.get(_OWN_APPLICATIONS_KEY, [])
+                request.session[_OWN_APPLICATIONS_KEY] = [*own_ids, app.pk][-20:]
 
                 return render(request, 'admission_system/success.html', {'college': college, 'app': app, 'username': username, 'cre_id': cre_id})
 
@@ -2131,8 +2242,30 @@ def _pdf_link_callback(uri, rel):
     return path
 
 
+def _may_download_application(request, app: Application) -> bool:
+    """
+    The form carries Aadhaar, address and family phone numbers: only the
+    browser that submitted it, or the staff who handle it, may download it.
+    """
+    if app.pk in request.session.get(_OWN_APPLICATIONS_KEY, []):
+        return True
+    user = request.user
+    if not user.is_authenticated:
+        return False
+    if user.is_superuser or hasattr(user, 'finance_profile') or is_executive_user(user):
+        return True
+    manager = getattr(user, 'campus_manager_profile', None)
+    if manager:
+        return manager.college_id == app.college_id
+    cre_profile = getattr(user, 'cre_profile', None)
+    return bool(cre_profile and app.referred_by_id == cre_profile.pk)
+
+
 def download_application_pdf(request, app_id):
-    app = get_object_or_404(Application, id=app_id)
+    app = get_object_or_404(Application.objects.select_related('student', 'college', 'course'), id=app_id)
+    if not _may_download_application(request, app):
+        # Same answer as a missing id, so ids can't be probed.
+        raise Http404("No application found.")
     template_path = 'admission_system/pdf_template.html'
     context = {'app': app}
 
