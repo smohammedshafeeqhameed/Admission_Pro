@@ -15,7 +15,7 @@ Run with: python manage.py shell < seed_alameen.py
 (This mirrors the project's existing seed_nirmala.py / seed_eranad.py convention.)
 """
 
-from admission_system.models import College, Course, AddonCourse
+from admission_system.models import College, Course, AddonCourse, CourseSeatAllocation
 
 BANK_DETAILS = (
     "Bank: HDFC Bank\n"
@@ -84,8 +84,9 @@ for name, description, total_seats, addons in COURSES:
     course, _ = Course.objects.update_or_create(
         college=college,
         name=name,
-        defaults=dict(description=description, total_seats=total_seats),
+        defaults=dict(description=description),
     )
+    CourseSeatAllocation.set_initial_seats(course, total_seats)
     for addon_name in addons:
         AddonCourse.objects.get_or_create(course=course, name=addon_name)
 

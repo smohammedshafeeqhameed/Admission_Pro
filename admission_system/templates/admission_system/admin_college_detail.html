@@ -60,7 +60,7 @@
                         <i data-lucide="book-open" class="w-8 h-8"></i>
                     </div>
                     <div>
-                        <div class="text-4xl font-black text-slate-900 dark:text-white">{{ courses.count }}</div>
+                        <div class="text-4xl font-black text-slate-900 dark:text-white">{{ courses|length }}</div>
                         <div class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-1">Academic
                             Programs Offered</div>
                     </div>
@@ -88,7 +88,7 @@
                             <th class="px-8 py-6">Course Title</th>
                             <th class="px-8 py-6">Description</th>
                             <th class="px-8 py-6 text-center">Admitted</th>
-                            <th class="px-8 py-6 text-center">Available Seats</th>
+                            <th class="px-8 py-6 text-center">Available Seats{% if selected_academic_year %} ({{ selected_academic_year.name }}){% endif %}</th>
                             <th class="px-8 py-6 text-center">Enrollments</th>
                         </tr>
                     </thead>
@@ -107,9 +107,9 @@
                                 </span>
                             </td>
                             <td class="px-8 py-8 text-center">
-                                {% if course.total_seats > 0 %}
-                                <span class="inline-flex items-center justify-center px-4 h-10 rounded-xl font-black text-sm {% if course.available_seats <= 0 %}bg-rose-50 text-rose-600{% else %}bg-secondary/10 text-primary{% endif %}">
-                                    {{ course.available_seats }} / {{ course.total_seats }}
+                                {% if course.seats.is_tracked %}
+                                <span class="inline-flex items-center justify-center px-4 h-10 rounded-xl font-black text-sm {% if course.seats.is_full %}bg-rose-50 text-rose-600{% else %}bg-secondary/10 text-primary{% endif %}">
+                                    {{ course.seats.available }} / {{ course.seats.total }}
                                 </span>
                                 {% else %}
                                 <span class="text-slate-400 italic text-sm font-medium">Not tracked</span>

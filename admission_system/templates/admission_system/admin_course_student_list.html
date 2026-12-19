@@ -67,14 +67,14 @@
                 <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-4">Admitted</span>
                 <div class="text-4xl font-black text-emerald-600">{{ admitted_count }}</div>
             </div>
-            <div class="glass-card p-8 rounded-[2rem] border-l-4 {% if course.total_seats > 0 and course.available_seats <= 0 %}border-rose-500{% else %}border-secondary{% endif %}">
-                <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-4">Available Seats</span>
-                {% if course.total_seats > 0 %}
-                <div class="text-4xl font-black {% if course.available_seats <= 0 %}text-rose-600{% else %}text-slate-900 dark:text-white{% endif %}">
-                    {{ course.available_seats }} <span class="text-lg text-slate-400 font-bold">/ {{ course.total_seats }}</span>
+            <div class="glass-card p-8 rounded-[2rem] border-l-4 {% if seats.is_full %}border-rose-500{% else %}border-secondary{% endif %}">
+                <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-4">Available Seats{% if selected_academic_year %} &middot; {{ selected_academic_year.name }}{% endif %}</span>
+                {% if seats.is_tracked %}
+                <div class="text-4xl font-black {% if seats.is_full %}text-rose-600{% else %}text-slate-900 dark:text-white{% endif %}">
+                    {{ seats.available }} <span class="text-lg text-slate-400 font-bold">/ {{ seats.total }}</span>
                 </div>
                 {% else %}
-                <div class="text-lg font-bold text-slate-400 italic">Not tracked</div>
+                <div class="text-lg font-bold text-slate-400 italic">Not set</div>
                 {% endif %}
             </div>
         </div>
@@ -142,11 +142,11 @@
                             <td class="px-8 py-6">
                                 {% if app.status == 'Admitted' %}
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full text-[10px] font-black uppercase tracking-widest">
-                                    <i data-lucide="badge-check" class="w-3 h-3"></i> Admitted
+                                    <i data-lucide="badge-check" class="w-3 h-3"></i> Admitted {{ app.admission_year.name }}
                                 </span>
                                 {% elif app.status == 'Removed' %}
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-rose-50 text-rose-600 rounded-full text-[10px] font-black uppercase tracking-widest">
-                                    <i data-lucide="user-x" class="w-3 h-3"></i> Removed
+                                    <i data-lucide="user-x" class="w-3 h-3"></i> Removed {{ app.admission_year.name }}
                                 </span>
                                 {% else %}
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 dark:bg-slate-700 text-slate-500 rounded-full text-[10px] font-black uppercase tracking-widest">

@@ -254,8 +254,8 @@
         <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-6">
             {% for message in messages %}
             <div
-                class="flex items-center gap-3 p-4 rounded-2xl border {% if message.tags == 'error' %}bg-red-50 text-red-700 border-red-100 dark:bg-red-900/20 dark:text-red-400 dark:border-red-900/30{% else %}bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-900/30{% endif %} shadow-sm">
-                <i data-lucide="{% if message.tags == 'error' %}alert-circle{% else %}check-circle{% endif %}"
+                class="flex items-center gap-3 p-4 rounded-2xl border {% if message.tags == 'error' %}bg-red-50 text-red-700 border-red-100 dark:bg-red-900/20 dark:text-red-400 dark:border-red-900/30{% elif message.tags == 'warning' %}bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-900/30{% else %}bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-900/30{% endif %} shadow-sm">
+                <i data-lucide="{% if message.tags == 'error' %}alert-circle{% elif message.tags == 'warning' %}alert-triangle{% else %}check-circle{% endif %}"
                     class="w-5 h-5"></i>
                 <span class="text-sm font-bold">{{ message }}</span>
             </div>
@@ -264,7 +264,7 @@
         {% endif %}
 
         <main class="flex-1">
-            {% if is_dashboard %}{% include 'admission_system/_academic_year_filter.html' %}{% endif %}
+            {% if is_dashboard and not hide_academic_year_filter %}{% include 'admission_system/_academic_year_filter.html' %}{% endif %}
             {% block content %}{% endblock %}
         </main>
 

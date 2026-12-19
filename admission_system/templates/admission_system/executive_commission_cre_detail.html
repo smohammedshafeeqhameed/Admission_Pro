@@ -77,6 +77,8 @@
         </div>
         {% endif %}
 
+        {% include 'admission_system/_other_years_waiting.html' with label="This CRE's requests" %}
+
         <!-- ============ AWAITING APPROVAL ============ -->
         <div class="exec-surface rounded-[2rem] overflow-hidden">
             <div class="px-7 md:px-8 py-6 border-b exec-grid-line">
@@ -108,7 +110,7 @@
                                 <div class="text-xs exec-muted">{{ app.course.name }}</div>
                             </td>
                             <td class="py-5 px-4 exec-secondary">
-                                {{ app.commission_reviewed_by.get_full_name|default:app.commission_reviewed_by.username|default:"-" }}
+                                {% firstof app.commission_reviewed_by.get_full_name app.commission_reviewed_by.username "-" %}
                                 <div class="text-xs exec-muted">{{ app.commission_reviewed_at|date:"M j, Y" }}</div>
                             </td>
                             <td class="text-right py-5 px-4 font-black text-base" style="color:#FDB913;">₹{{ app.commission_amount|floatformat:"0" }}</td>
@@ -140,7 +142,7 @@
                                     <i data-lucide="inbox" class="w-8 h-8"></i>
                                 </div>
                                 <h3 class="text-lg font-black mb-1">Nothing Waiting Here</h3>
-                                <p class="exec-muted font-medium">This CRE has no commission requests pending your approval right now.</p>
+                                <p class="exec-muted font-medium">This CRE has no commission requests pending your approval{% if selected_academic_year %} for {{ selected_academic_year.name }}{% endif %}.</p>
                             </td>
                         </tr>
                         {% endfor %}
@@ -200,7 +202,7 @@
                         {% empty %}
                         <tr>
                             <td colspan="5" class="py-10 text-center exec-muted font-medium text-sm italic">
-                                No past commission decisions for this CRE yet.
+                                No past commission decisions for this CRE{% if selected_academic_year %} for {{ selected_academic_year.name }}{% endif %} yet.
                             </td>
                         </tr>
                         {% endfor %}

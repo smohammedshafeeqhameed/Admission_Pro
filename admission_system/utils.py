@@ -5,6 +5,7 @@ from datetime import datetime
 import requests
 from django.contrib.auth.models import User
 from django.core.mail import send_mail
+from django.db.models import Q
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.html import strip_tags
@@ -41,7 +42,7 @@ def resolve_selected_academic_year(request):
     if requested_id:
         try:
             selected = AcademicYear.objects.filter(pk=requested_id).first()
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, OverflowError):
             selected = None
         if selected:
             request.session['selected_academic_year_id'] = selected.pk
@@ -59,24 +60,28 @@ def resolve_selected_academic_year(request):
     return AcademicYear.get_current()
 
 
-def academic_year_date_filter(academic_year, field_path='applied_at'):
+def academic_year_q(academic_year, prefix='') -> Q:
     """
-    Builds a Django ORM filter dict scoping `field_path` - a DateTimeField
-    name, e.g. 'applied_at', or a relation-traversal like
-    'applications__applied_at' - to `academic_year`'s [start_date, end_date]
-    range (inclusive, by calendar date).
+    The one rule for which applications belong to an academic year, used by
+    every dashboard and export:
 
-    Returns {} (a no-op filter) when `academic_year` is None, so callers
-    can always do `.filter(**academic_year_date_filter(ay, ...))` safely -
-    including before any AcademicYear has been configured, when every
-    dashboard should keep showing all-time data rather than nothing.
+      * an application with an admission_year (the student has been admitted,
+        or was admitted and later removed) belongs to that year;
+      * any other application belongs to the year its applied_at date falls in.
+
+    `prefix` is the relation path from the queried model to Application, e.g.
+    'applications__' from College or 'referrals__' from CREProfile.
+
+    Returns an empty Q() (matches everything) when `academic_year` is None, so
+    dashboards keep showing all-time data until a year has been configured.
     """
     if not academic_year:
-        return {}
-    return {
-        f'{field_path}__date__gte': academic_year.start_date,
-        f'{field_path}__date__lte': academic_year.end_date,
-    }
+        return Q()
+    return Q(**{f'{prefix}admission_year': academic_year}) | Q(**{
+        f'{prefix}admission_year__isnull': True,
+        f'{prefix}applied_at__date__gte': academic_year.start_date,
+        f'{prefix}applied_at__date__lte': academic_year.end_date,
+    })
 
 
 def suggest_unique_username(username, max_attempts=1000):

@@ -17,7 +17,7 @@ Requires migration 0022_college_letterhead_fields to be applied first
 `python manage.py migrate` before this script if you haven't already.
 """
 
-from admission_system.models import College, Course, AddonCourse
+from admission_system.models import College, Course, AddonCourse, CourseSeatAllocation
 
 BANK_DETAILS = """Account Name: Royal College of Engineering and Technology
 Bank: (as per the shared bank details screenshot)
@@ -57,7 +57,6 @@ bca, _ = Course.objects.update_or_create(
             "A three-year undergraduate degree in computer applications covering "
             "programming, data structures, databases and modern software development."
         ),
-        "total_seats": 60,
     },
 )
 
@@ -69,9 +68,11 @@ bba, _ = Course.objects.update_or_create(
             "A three-year undergraduate management degree covering business "
             "fundamentals, finance and organisational behaviour."
         ),
-        "total_seats": 60,
     },
 )
+
+for course in (bca, bba):
+    CourseSeatAllocation.set_initial_seats(course, 60)
 
 for course, addon_name in [
     (bca, "AI & ML"),

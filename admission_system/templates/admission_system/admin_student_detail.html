@@ -195,6 +195,12 @@
                                 <p class="text-[10px] uppercase font-black text-slate-400 tracking-widest mb-1">Main Program</p>
                                 <p class="font-bold text-lg leading-tight text-secondary">{{ app.course.name }}</p>
                             </div>
+                            {% if app.admission_year %}
+                            <div>
+                                <p class="text-[10px] uppercase font-black text-slate-400 tracking-widest mb-1">{% if app.status == 'Removed' %}Was Admitted Into{% else %}Admitted Into{% endif %}</p>
+                                <p class="font-bold text-lg leading-tight">{{ app.admission_year.name }}</p>
+                            </div>
+                            {% endif %}
                             {% if app.addon_course %}
                             <div>
                                 <p class="text-[10px] uppercase font-black text-slate-400 tracking-widest mb-1">Add-On Certificate</p>

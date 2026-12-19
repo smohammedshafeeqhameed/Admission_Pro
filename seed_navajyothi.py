@@ -29,7 +29,7 @@ Logo note:
   for the prominent hero placement on the admission page.
 """
 
-from admission_system.models import College, Course, AddonCourse
+from admission_system.models import College, Course, AddonCourse, CourseSeatAllocation
 
 college, _ = College.objects.update_or_create(
     slug="navajyothi",
@@ -109,8 +109,9 @@ for name, description, addons in COURSES:
     course, _ = Course.objects.update_or_create(
         college=college,
         name=name,
-        defaults=dict(description=description, total_seats=60, occupied_seats=0),
+        defaults=dict(description=description),
     )
+    CourseSeatAllocation.set_initial_seats(course, 60)
     for addon_name in addons:
         AddonCourse.objects.get_or_create(course=course, name=addon_name)
 

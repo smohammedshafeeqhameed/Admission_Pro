@@ -63,31 +63,11 @@ class Course(models.Model):
         help_text="Used by Jai Bharath's 'Programs We Offer' filter tabs (B.Tech/Diploma/Management). Leave blank for colleges that don't have this filter."
     )
 
-    # Seat tracking for the Campus Manager portal's Admit action. These
-    # live directly on Course (not per academic year) - set/reset
-    # total_seats from the Django admin at the start of each intake cycle.
-    # occupied_seats is only ever changed by Application.admit() via an
-    # atomic F() update; don't edit it by hand.
-    total_seats = models.PositiveIntegerField(
-        default=0,
-        help_text="Total intake capacity for this course. Leave 0 if seats aren't tracked yet."
-    )
-    occupied_seats = models.PositiveIntegerField(
-        default=0,
-        help_text="Seats filled by admitted students. Updated automatically when a student is admitted - don't edit directly."
-    )
-
     class Meta:
         unique_together = ('college', 'name')
 
     def __str__(self):
         return f"{self.name} - {self.college.name}"
-
-    @property
-    def available_seats(self):
-        """Seats left to fill. Never negative, even if occupied_seats was
-        ever pushed past total_seats (e.g. capacity lowered after admits)."""
-        return max(self.total_seats - self.occupied_seats, 0)
 
 class AddonCourse(models.Model):
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='addon_courses')
@@ -277,6 +257,96 @@ class AcademicYear(models.Model):
         return cls.objects.order_by('-start_date').first()
 
 
+class SeatsFullError(Exception):
+    """Raised when a course has no free seat left in the chosen academic year."""
+
+    def __init__(self, academic_year, total_seats):
+        self.academic_year = academic_year
+        self.total_seats = total_seats
+        super().__init__(f"All {total_seats} seats for {academic_year} are filled.")
+
+
+class CourseSeatAllocation(models.Model):
+    """
+    Seat capacity of one course in one academic year. Every intake gets its
+    own row, so setting next year's seats never changes this year's.
+
+    Only the capacity is stored. The number of seats *filled* is always
+    counted live from Application (status='Admitted' with this
+    admission_year - see seats.py), so there is no running counter that
+    can drift out of step with the applications.
+
+    No row, or total_seats=0, means seats aren't tracked for that course in
+    that year, so admissions are not limited.
+    """
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='seat_allocations')
+    academic_year = models.ForeignKey(AcademicYear, on_delete=models.CASCADE, related_name='seat_allocations')
+    total_seats = models.PositiveIntegerField(
+        default=0,
+        help_text="Intake capacity for this course in this academic year. 0 = not tracked (no limit)."
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        # No default ordering on purpose: it would leak into the GROUP BY of
+        # the seat aggregates in seats.py.
+        constraints = [
+            models.UniqueConstraint(fields=['course', 'academic_year'], name='uniq_seats_per_course_year'),
+        ]
+
+    def __str__(self):
+        return f"{self.course} - {self.academic_year}: {self.total_seats} seats"
+
+    @classmethod
+    def set_seats(cls, course, academic_year, total_seats):
+        """Creates or updates the capacity of `course` for `academic_year`."""
+        allocation, _ = cls.objects.update_or_create(
+            course=course, academic_year=academic_year,
+            defaults={'total_seats': total_seats},
+        )
+        return allocation
+
+    @classmethod
+    def set_initial_seats(cls, course, total_seats):
+        """
+        For seed scripts: gives `course` its capacity for the current academic
+        year only if none is set yet, so re-running a script never overwrites
+        a number a Campus Manager has since changed. Does nothing (returns
+        None) when no academic year has been configured.
+        """
+        academic_year = AcademicYear.get_current()
+        if academic_year is None:
+            print(f"  No academic year configured - seats not set for {course.name}.")
+            return None
+        allocation, _ = cls.objects.get_or_create(
+            course=course, academic_year=academic_year,
+            defaults={'total_seats': total_seats},
+        )
+        return allocation
+
+    @classmethod
+    def ensure_seat_free(cls, course_id, academic_year):
+        """
+        Raises SeatsFullError if the course has no free seat that year.
+
+        Must be called inside transaction.atomic(). The no-op UPDATE locks the
+        allocation row (Postgres) or the database (SQLite) until commit, so two
+        campus managers admitting at the same moment are processed one after
+        the other and can't both take the last seat.
+        """
+        rows = cls.objects.filter(course_id=course_id, academic_year=academic_year)
+        if not rows.update(total_seats=F('total_seats')):
+            return  # seats not set up for this year: no limit
+        total_seats = rows.values_list('total_seats', flat=True).get()
+        if total_seats == 0:
+            return  # 0 = not tracked
+        filled = Application.objects.filter(
+            course_id=course_id, admission_year=academic_year, status='Admitted'
+        ).count()
+        if filled >= total_seats:
+            raise SeatsFullError(academic_year, total_seats)
+
+
 class Application(models.Model):
     PAYMENT_STATUS_CHOICES = [
         ('Pending', 'Pending'),
@@ -311,6 +381,11 @@ class Application(models.Model):
         help_text="Staff member who admitted/closed this application."
     )
     admitted_at = models.DateTimeField(null=True, blank=True)
+    admission_year = models.ForeignKey(
+        AcademicYear, on_delete=models.PROTECT, null=True, blank=True,
+        related_name='admissions', verbose_name='Admitted into academic year',
+        help_text="The intake this student was admitted into. Chosen by the Campus Manager when admitting."
+    )
     removed_by = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, blank=True,
         related_name='removed_applications',
@@ -409,6 +484,16 @@ class Application(models.Model):
 
     class Meta:
         unique_together = ('student', 'college', 'course')
+        indexes = [
+            models.Index(fields=['course', 'admission_year', 'status'], name='app_course_year_status_idx'),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(status='Admitted') | models.Q(admission_year__isnull=False),
+                name='admitted_app_has_admission_year',
+                violation_error_message="An admitted application needs an academic year.",
+            ),
+        ]
 
     def clean(self):
         # 1. Ensure the course belongs to the selected college
@@ -422,26 +507,51 @@ class Application(models.Model):
             if Application.objects.filter(student=self.student, college=self.college, course=self.course).exists():
                 raise ValidationError("This student has already applied for this course at this college.")
 
+        # 3. Admitting through Django admin must respect that year's seats too
+        if self.status == 'Admitted' and self.course_id:
+            if not self.admission_year_id:
+                raise ValidationError({'admission_year': "Choose the academic year the student is admitted into."})
+            holds_this_seat_already = self.pk and Application.objects.filter(
+                pk=self.pk, status='Admitted',
+                course_id=self.course_id, admission_year_id=self.admission_year_id,
+            ).exists()
+            if not holds_this_seat_already:
+                try:
+                    with transaction.atomic():
+                        CourseSeatAllocation.ensure_seat_free(self.course_id, self.admission_year)
+                except SeatsFullError as exc:
+                    raise ValidationError({'admission_year': str(exc)})
+
     def __str__(self):
         return f"{self.student.name} -> {self.college.name} ({self.course.name})"
 
-    def admit(self, user=None):
+    def _lock_and_reload(self):
         """
-        Marks this application Admitted and atomically increments the
-        course's occupied_seats by 1 (so available_seats drops by 1 right
-        away for every other view reading it). Uses an F() expression
-        rather than read-modify-write so concurrent admits across
-        campus-manager sessions can't race each other into overcounting
-        seats.
+        Must be called inside transaction.atomic(). Locks this row with a no-op
+        UPDATE and reloads it, so the checks that follow see what is really in
+        the database rather than what this instance held when it was fetched.
+        """
+        Application.objects.filter(pk=self.pk).update(status=F('status'))
+        self.refresh_from_db()
 
-        Returns False without doing anything if the application was
-        already admitted, so calling this twice (e.g. a double-submitted
-        form) never double-deducts a seat.
+    def admit(self, academic_year, user=None):
         """
-        if self.status == 'Admitted':
-            return False
+        Admits this student into `academic_year`, using one of the course's
+        seats for that year.
+
+        Returns False without doing anything if the application is already
+        admitted (e.g. a double-submitted form). Raises SeatsFullError if the
+        course has no free seat that year.
+        """
+        if academic_year is None:
+            raise ValueError("An academic year is required to admit a student.")
         with transaction.atomic():
+            self._lock_and_reload()
+            if self.status == 'Admitted':
+                return False
+            CourseSeatAllocation.ensure_seat_free(self.course_id, academic_year)
             self.status = 'Admitted'
+            self.admission_year = academic_year
             self.closed_by = user
             self.admitted_at = timezone.now()
             # Clear any earlier removal record - this is a fresh admit (or a
@@ -449,17 +559,37 @@ class Application(models.Model):
             # "Removed By" details no longer describe the current state.
             self.removed_by = None
             self.removed_at = None
-            self.save(update_fields=['status', 'closed_by', 'admitted_at', 'removed_by', 'removed_at'])
-            Course.objects.filter(pk=self.course_id).update(occupied_seats=F('occupied_seats') + 1)
+            self.save(update_fields=[
+                'status', 'admission_year', 'closed_by', 'admitted_at', 'removed_by', 'removed_at',
+            ])
+        return True
+
+    def change_admission_year(self, academic_year):
+        """
+        Moves an already-admitted student to another intake (e.g. the wrong
+        year was picked). Who admitted them and when stays as it was, and so
+        does any commission progress.
+
+        Returns False if the student isn't currently admitted or is already in
+        that year. Raises SeatsFullError if the target year is full.
+        """
+        if academic_year is None:
+            raise ValueError("An academic year is required.")
+        with transaction.atomic():
+            self._lock_and_reload()
+            if self.status != 'Admitted' or self.admission_year_id == academic_year.pk:
+                return False
+            CourseSeatAllocation.ensure_seat_free(self.course_id, academic_year)
+            self.admission_year = academic_year
+            self.save(update_fields=['admission_year'])
         return True
 
     def unadmit(self, user=None):
         """
         Reverses admit() - for when an admitted student leaves the course
-        (e.g. takes a transfer certificate) and their seat needs to go
-        back into the pool. Sets status to 'Removed' and atomically
-        decrements the course's occupied_seats by 1, using the same
-        F()-expression pattern as admit() to stay race-safe.
+        (e.g. takes a transfer certificate). Setting status to 'Removed' is
+        what frees the seat, since filled seats are counted live.
+        admission_year is kept, so the removal stays in that year's history.
 
         Returns False without doing anything if the application isn't
         currently Admitted, so this can't be used to free a seat that
@@ -483,9 +613,10 @@ class Application(models.Model):
         apply_for_commission() below also re-checks status == 'Admitted' as
         a second line of defense.
         """
-        if self.status != 'Admitted':
-            return False
         with transaction.atomic():
+            self._lock_and_reload()
+            if self.status != 'Admitted':
+                return False
             self.status = 'Removed'
             self.removed_by = user
             self.removed_at = timezone.now()
@@ -497,7 +628,6 @@ class Application(models.Model):
                 self.commission_status = 'Not Applied'
                 update_fields.append('commission_status')
             self.save(update_fields=update_fields)
-            Course.objects.filter(pk=self.course_id, occupied_seats__gt=0).update(occupied_seats=F('occupied_seats') - 1)
         return True
 
     def mark_eligible_for_commission(self, user=None):
