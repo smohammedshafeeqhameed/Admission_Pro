@@ -1,118 +1,175 @@
 
-name: Deploy Admission Pro Testing
+name: Admission Pro Production Deployment
 
 on:
   push:
     branches:
       - prod
-
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: admission-pro-deployment
+  group: admission-pro-production
   cancel-in-progress: false
 
 jobs:
   deploy:
-    name: Deploy to Testing EC2
+    name: Build and Deploy to Production EC2
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout prod branch
+      - name: Checkout production code
         uses: actions/checkout@v4
 
-      - name: Deploy to Testing EC2
+      - name: Deploy application to EC2
         uses: appleboy/ssh-action@v1.2.2
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           port: 22
-          command_timeout: 20m
+          command_timeout: 30m
 
           script: |
             set -Eeuo pipefail
 
-            echo "======================================"
-            echo "Admission Pro Testing Deployment"
-            echo "======================================"
+            APP_DIR="/home/ubuntu/Admission_Pro"
+            CONTAINER_NAME="admission_pro_web_2.1"
+            IMAGE="admission_pro_web"
+            NEW_TAG="prod-${{ github.sha }}"
+            OLD_IMAGE=""
 
-            cd /home/ubuntu/Admission_Pro
+            cd "$APP_DIR"
 
-            echo "Fetching latest prod branch..."
+            echo "===== Starting Production Deployment ====="
+
+            # Check required files
+            test -f .env
+            test -f Dockerfile
+            test -f requirements.txt
+
+            # Record current container image for rollback
+            if sudo docker inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
+              OLD_IMAGE=$(sudo docker inspect \
+                --format='{{.Config.Image}}' "$CONTAINER_NAME")
+            fi
+
+            # Update production source code
             git fetch origin prod
             git checkout prod
             git reset --hard origin/prod
 
-            echo "Activating Python virtual environment..."
-            source venv/bin/activate
+            # Build a unique Docker image
+            echo "Building Docker image..."
 
-            echo "Installing Python requirements..."
-            pip install -r requirements.txt
+            sudo docker build \
+              --pull \
+              -t "$IMAGE:$NEW_TAG" \
+              -t "$IMAGE:latest" .
 
+            # Validate Django configuration
             echo "Checking Django configuration..."
-            python manage.py check
 
-            echo "Checking migration plan..."
-            python manage.py migrate --plan
+            sudo docker run --rm \
+              --env-file .env \
+              "$IMAGE:$NEW_TAG" \
+              python manage.py check
 
-            echo "Applying migrations to TESTING database..."
-            python manage.py migrate --noinput
+            # Apply database migrations
+            echo "Applying database migrations..."
 
-            echo "Collecting static files..."
-            python manage.py collectstatic --noinput
+            sudo docker run --rm \
+              --env-file .env \
+              "$IMAGE:$NEW_TAG" \
+              python manage.py migrate --noinput
 
-            echo "Restarting Gunicorn service..."
-            sudo systemctl restart gunicorn.service
+            # Remember the old container ID
+            OLD_CONTAINER=""
 
-            echo "Checking Gunicorn service status..."
+            if sudo docker inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
+              OLD_CONTAINER=$(sudo docker inspect \
+                --format='{{.Id}}' "$CONTAINER_NAME")
+            fi
 
-            if ! sudo systemctl is-active --quiet gunicorn.service; then
-              echo "ERROR: Gunicorn service is not active."
-              sudo systemctl status gunicorn.service --no-pager -l
-              sudo journalctl -u gunicorn.service -n 80 --no-pager
+            # Stop and remove old container
+            if [ -n "$OLD_CONTAINER" ]; then
+              sudo docker stop "$CONTAINER_NAME"
+              sudo docker rm "$CONTAINER_NAME"
+            fi
+
+            # Start the new application container
+            echo "Starting new production container..."
+
+            if ! sudo docker run -d \
+              --name "$CONTAINER_NAME" \
+              --restart unless-stopped \
+              --env-file .env \
+              -p 8000:8000 \
+              "$IMAGE:$NEW_TAG" \
+              gunicorn \
+                --bind 0.0.0.0:8000 \
+                --timeout 180 \
+                --workers 2 \
+                ams_project.wsgi:application; then
+
+              echo "New container failed to start."
+
+              if [ -n "$OLD_IMAGE" ]; then
+                sudo docker run -d \
+                  --name "$CONTAINER_NAME" \
+                  --restart unless-stopped \
+                  --env-file .env \
+                  -p 8000:8000 \
+                  "$OLD_IMAGE"
+              fi
+
               exit 1
             fi
 
-            echo "Checking Gunicorn socket..."
-            
-            echo "Waiting for Gunicorn socket..."
+            # Health check
+            echo "Checking application health..."
 
-            SOCKET_READY=false
+            HEALTHY=false
 
             for attempt in $(seq 1 15); do
+              HTTP_CODE=$(curl -sS \
+                -o /dev/null \
+                -w '%{http_code}' \
+                http://127.0.0.1:8000/ || true)
 
-              if [ -S /home/ubuntu/Admission_Pro/gunicorn.sock ]; then
-                echo "Gunicorn socket is ready."
-                SOCKET_READY=true
+              if [[ "$HTTP_CODE" =~ ^[23][0-9][0-9]$ ]]; then
+                HEALTHY=true
                 break
               fi
 
-              if ! sudo systemctl is-active --quiet gunicorn.service; then
-                echo "ERROR: Gunicorn service stopped during startup."
-                sudo systemctl status gunicorn.service --no-pager -l
-                sudo journalctl -u gunicorn.service -n 80 --no-pager
-                exit 1
-              fi
-
-              echo "Waiting for socket... attempt ${attempt}/15"
-              sleep 2
-
+              echo "Waiting for application... attempt $attempt"
+              sleep 4
             done
 
-            if [ "$SOCKET_READY" != "true" ]; then
-              echo "ERROR: Gunicorn socket was not created."
+            if [ "$HEALTHY" != "true" ]; then
+              echo "Health check failed."
 
-              sudo systemctl status gunicorn.service --no-pager -l
-              sudo journalctl -u gunicorn.service -n 80 --no-pager
+              sudo docker logs "$CONTAINER_NAME" --tail 100
+
+              sudo docker rm -f "$CONTAINER_NAME" || true
+
+              # Restore old container image
+              if [ -n "$OLD_IMAGE" ]; then
+                sudo docker run -d \
+                  --name "$CONTAINER_NAME" \
+                  --restart unless-stopped \
+                  --env-file .env \
+                  -p 8000:8000 \
+                  "$OLD_IMAGE"
+              fi
 
               exit 1
             fi
-            echo "Gunicorn service is active and socket exists."
 
-            echo "======================================"
-            echo "Deployment successful!"
-            echo "======================================"
+            echo "===== Production Deployment Successful ====="
+
+            sudo docker ps
+
+            echo "Deployed image: $IMAGE:$NEW_TAG"
