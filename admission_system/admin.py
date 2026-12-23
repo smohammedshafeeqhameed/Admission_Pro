@@ -178,9 +178,9 @@ class StudentAdmin(admin.ModelAdmin):
 
 @admin.register(Application)
 class ApplicationAdmin(admin.ModelAdmin):
-    list_display = ('student', 'college', 'course', 'referred_by', 'closed_by', 'status', 'admission_year', 'payment_status', 'eligible_for_commission', 'commission_status', 'commission_amount', 'applied_at')
+    list_display = ('student', 'college', 'course', 'referred_by', 'closed_by', 'status', 'admission_year', 'payment_status', 'eligible_for_incentive', 'incentive_status', 'incentive_amount', 'applied_at')
     list_select_related = ('student', 'college', 'course__college', 'referred_by__user', 'closed_by', 'admission_year')
-    list_filter = ('college', 'status', 'admission_year', 'payment_status', 'eligible_for_commission', 'commission_status', 'referred_by', 'applied_at')
+    list_filter = ('college', 'status', 'admission_year', 'payment_status', 'eligible_for_incentive', 'incentive_status', 'referred_by', 'applied_at')
     search_fields = ('student__name', 'referred_by__user__username')
     actions = [export_as_csv]
 

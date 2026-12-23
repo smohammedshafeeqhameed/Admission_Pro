@@ -105,6 +105,29 @@ class StudentAdmissionForm(forms.ModelForm):
         # on a previous step/attempt.
         pending_files = kwargs.pop('pending_files', None) or {}
         super().__init__(*args, **kwargs)
+
+        # Bug report (Neeraj, campusentry_BugList_19_12_2026.pdf, List 1 Test 5:
+        # "no button to return forward to the payment step ... only re-uploading
+        # a document regains access"). Snapshot which document fields are
+        # inherently required by the form schema (doc_10th, doc_aadhar, photo)
+        # BEFORE the pending-files loop below clears .required on any field
+        # that already has an uploaded file. college_base.html's JS decides
+        # whether to auto-reveal the Submit button by checking which file
+        # inputs are "required" - but it was reading the live HTML `required`
+        # attribute, which this exact loop deliberately strips the moment a
+        # file is already pending (so the browser's native validation doesn't
+        # block an untouched-but-already-satisfied field). On a return visit
+        # where every required document was already uploaded, every file input
+        # had `required` stripped, so the JS saw zero "required" inputs and
+        # never auto-revealed the button - the button only ever reappeared if
+        # the student re-selected a file and fired a 'change' event. Marking
+        # these fields with a stable data attribute, independent of the later
+        # pending-files override, gives the JS a signal that survives that
+        # override.
+        for doc_field in ('doc_10th', 'doc_aadhar', 'photo'):
+            if doc_field in self.fields and self.fields[doc_field].required:
+                self.fields[doc_field].widget.attrs['data-required-doc'] = 'true'
+
         for doc_field in ('doc_10th', 'doc_11th', 'doc_12th', 'doc_aadhar', 'photo'):
             if doc_field in self.fields and doc_field in pending_files:
                 self.fields[doc_field].required = False
@@ -234,6 +257,10 @@ class StudentAdmissionForm(forms.ModelForm):
         # validation. clean_state()/clean_city() above are the real
         # (server-side) enforcement; this just gives the same early,
         # in-browser feedback the name/phone/Aadhaar fields already get.
+        # Bug report (Neeraj, campusentry_BugList_19_12_2026.pdf, List 1 Test
+        # 4): neither field had a minimum length either, so a single
+        # character like "A" passed straight through - minlength=2 is a low
+        # enough floor to not reject real short place names (e.g. "Goa").
         place_pattern = "^[A-Za-z\\s.'-]+$"
         place_title = "Only letters, spaces, and hyphens are allowed"
         for field_name in ['state', 'city']:
@@ -241,7 +268,20 @@ class StudentAdmissionForm(forms.ModelForm):
                 self.fields[field_name].widget.attrs.update({
                     'pattern': place_pattern,
                     'title': place_title,
+                    'minlength': '2',
                 })
+
+        # Same bug report, same Test: PERMANENT ADDRESS had no length
+        # validation at all (client or server side), so it accepted a single
+        # character too. clean_permanent_address() below is the real
+        # (server-side) enforcement; this is just the same early, in-browser
+        # feedback. 10 characters is a low floor - well short of any real
+        # address line - chosen only to catch obviously-too-short input.
+        if 'permanent_address' in self.fields:
+            self.fields['permanent_address'].widget.attrs.update({
+                'minlength': '10',
+                'title': 'Enter your full permanent address (at least 10 characters).',
+            })
 
     def clean_dob(self):
         dob = self.cleaned_data.get('dob')
@@ -259,16 +299,39 @@ class StudentAdmissionForm(forms.ModelForm):
         return dob
 
     def clean_state(self):
+        # P1 fix (Neeraj, campusentry_BugList_19_12_2026.pdf, List 1 Test 4):
+        # a single character like "A" had no length check and passed the
+        # pattern check below (it's still just letters), so it was accepted
+        # outright. This is the real, server-side enforcement - the
+        # minlength='2' widget attr in __init__ is cosmetic/early-feedback
+        # only and can't be trusted on its own.
         state = (self.cleaned_data.get('state') or '').strip()
         if state and not re.fullmatch(r"[A-Za-z\s.'-]+", state):
             raise forms.ValidationError("State should only contain letters, spaces, and hyphens.")
+        if state and len(state) < 2:
+            raise forms.ValidationError("Enter a valid state name.")
         return state
 
     def clean_city(self):
+        # Same bug report, same Test, same reasoning as clean_state() above.
         city = (self.cleaned_data.get('city') or '').strip()
         if city and not re.fullmatch(r"[A-Za-z\s.'-]+", city):
             raise forms.ValidationError("City should only contain letters, spaces, and hyphens.")
+        if city and len(city) < 2:
+            raise forms.ValidationError("Enter a valid city/town name.")
         return city
+
+    def clean_permanent_address(self):
+        # Same bug report, same Test: PERMANENT ADDRESS accepted a single
+        # character with no validation at all. This is the real,
+        # server-side enforcement - the minlength='10' widget attr in
+        # __init__ is cosmetic/early-feedback only and can't be trusted on
+        # its own. 10 characters is a low floor, well short of any real
+        # address line, chosen only to catch obviously-too-short input.
+        address = (self.cleaned_data.get('permanent_address') or '').strip()
+        if address and len(address) < 10:
+            raise forms.ValidationError("Enter your full permanent address (at least 10 characters).")
+        return address
 
     def clean_email(self):
         email = self.cleaned_data.get('email')

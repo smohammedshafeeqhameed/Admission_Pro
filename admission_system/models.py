@@ -405,35 +405,35 @@ class Application(models.Model):
     payment_screenshot = models.ImageField(upload_to='payments/screenshots/', null=True, blank=True, help_text="Screenshot of the successful payment")
     amount_paid = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
 
-    # Commission workflow (three gates before a payout is truly done -
+    # Incentive workflow (three gates before a payout is truly done -
     # Finance's own approval is never the last word on its own):
     #   1. Campus Manager marks an Admitted application "Eligible for
-    #      Commission" (mark_eligible_for_commission below). This is what
-    #      makes the "Apply for Commission" button appear for the
+    #      Incentive" (mark_eligible_for_incentive below). This is what
+    #      makes the "Apply for Incentive" button appear for the
     #      referring CRE on their dashboard.
-    #   2. The CRE who referred the student clicks "Apply for Commission"
-    #      (apply_for_commission below), moving commission_status to
-    #      'Pending' and sending it to the Finance Manager's Commission
+    #   2. The CRE who referred the student clicks "Apply for Incentive"
+    #      (apply_for_incentive below), moving incentive_status to
+    #      'Pending' and sending it to the Finance Manager's Incentive
     #      Applications dashboard.
     #   3. The Finance Manager reviews it and either rejects it outright
-    #      (reject_commission below, -> 'Rejected') or sets the payout
-    #      amount and approves it (finance_approve_commission below,
+    #      (reject_incentive below, -> 'Rejected') or sets the payout
+    #      amount and approves it (finance_approve_incentive below,
     #      -> 'Finance Approved'). This is a recommendation, not a final
     #      approval - the application now moves to the Executive's
-    #      Commission Desk instead of being payable yet.
+    #      Incentive Desk instead of being payable yet.
     #   4. The Executive gives (or withholds) the final sign-off
-    #      (executive_approve_commission / executive_reject_commission
-    #      below). Only executive_approve_commission moves it to
+    #      (executive_approve_incentive / executive_reject_incentive
+    #      below). Only executive_approve_incentive moves it to
     #      'Approved' - payable, but not yet paid - which is what
-    #      surfaces back on the Finance Manager's own Commission
+    #      surfaces back on the Finance Manager's own Incentive
     #      Applications dashboard, in a "Ready to Settle" queue.
     #   5. The Finance Manager actually pays the CRE out-of-band, then
     #      uploads the payment receipt/bill as proof
-    #      (settle_commission below), moving commission_status to
+    #      (settle_incentive below), moving incentive_status to
     #      'Settled' - the true terminal state. This is what shows the
     #      transaction as fully completed to the CRE, the Executive and
     #      the Finance Manager alike.
-    COMMISSION_STATUS_CHOICES = [
+    INCENTIVE_STATUS_CHOICES = [
         ('Not Applied', 'Not Applied'),
         ('Pending', 'Pending Finance Review'),
         ('Finance Approved', 'Pending Executive Approval'),
@@ -442,45 +442,45 @@ class Application(models.Model):
         ('Rejected', 'Rejected'),
     ]
 
-    eligible_for_commission = models.BooleanField(
+    eligible_for_incentive = models.BooleanField(
         default=False,
-        help_text="Set by the Campus Manager once a student is admitted. Makes the 'Apply for Commission' action visible to the referring CRE."
+        help_text="Set by the Campus Manager once a student is admitted. Makes the 'Apply for Incentive' action visible to the referring CRE."
     )
-    eligible_for_commission_by = models.ForeignKey(
+    eligible_for_incentive_by = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, blank=True,
-        related_name='commission_eligibility_marks',
-        help_text="Campus Manager who marked this application eligible for commission."
+        related_name='incentive_eligibility_marks',
+        help_text="Campus Manager who marked this application eligible for incentive."
     )
-    eligible_for_commission_at = models.DateTimeField(null=True, blank=True)
+    eligible_for_incentive_at = models.DateTimeField(null=True, blank=True)
 
-    commission_status = models.CharField(max_length=20, choices=COMMISSION_STATUS_CHOICES, default='Not Applied')
-    commission_applied_at = models.DateTimeField(null=True, blank=True)
-    commission_reviewed_by = models.ForeignKey(
+    incentive_status = models.CharField(max_length=20, choices=INCENTIVE_STATUS_CHOICES, default='Not Applied')
+    incentive_applied_at = models.DateTimeField(null=True, blank=True)
+    incentive_reviewed_by = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, blank=True,
-        related_name='commission_reviews',
-        help_text="Finance Manager who approved/rejected this commission application at the Finance stage."
+        related_name='incentive_reviews',
+        help_text="Finance Manager who approved/rejected this incentive application at the Finance stage."
     )
-    commission_reviewed_at = models.DateTimeField(null=True, blank=True)
-    commission_amount = models.DecimalField(
+    incentive_reviewed_at = models.DateTimeField(null=True, blank=True)
+    incentive_amount = models.DecimalField(
         max_digits=10, decimal_places=2, null=True, blank=True,
-        help_text="Amount set by the Finance Manager to be paid to the referring CRE, entered when approving the commission application. Unchanged by the Executive's later sign-off."
+        help_text="Amount set by the Finance Manager to be paid to the referring CRE, entered when approving the incentive application. Unchanged by the Executive's later sign-off."
     )
-    commission_executive_reviewed_by = models.ForeignKey(
+    incentive_executive_reviewed_by = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, blank=True,
-        related_name='commission_executive_reviews',
+        related_name='incentive_executive_reviews',
         help_text="Executive who gave the final approval/rejection, after Finance's own approval. Only set once the application has reached 'Finance Approved'."
     )
-    commission_executive_reviewed_at = models.DateTimeField(null=True, blank=True)
-    commission_receipt = models.FileField(
-        upload_to='commission/receipts/', null=True, blank=True,
-        help_text="Payment receipt / bill uploaded by the Finance Manager as proof the CRE has actually been paid. Set when the commission is settled."
+    incentive_executive_reviewed_at = models.DateTimeField(null=True, blank=True)
+    incentive_receipt = models.FileField(
+        upload_to='incentive/receipts/', null=True, blank=True,
+        help_text="Payment receipt / bill uploaded by the Finance Manager as proof the CRE has actually been paid. Set when the incentive is settled."
     )
-    commission_settled_by = models.ForeignKey(
+    incentive_settled_by = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, blank=True,
-        related_name='commission_settlements',
-        help_text="Finance Manager who uploaded the payment receipt and marked this commission as settled."
+        related_name='incentive_settlements',
+        help_text="Finance Manager who uploaded the payment receipt and marked this incentive as settled."
     )
-    commission_settled_at = models.DateTimeField(null=True, blank=True)
+    incentive_settled_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         unique_together = ('student', 'college', 'course')
@@ -568,7 +568,7 @@ class Application(models.Model):
         """
         Moves an already-admitted student to another intake (e.g. the wrong
         year was picked). Who admitted them and when stays as it was, and so
-        does any commission progress.
+        does any incentive progress.
 
         Returns False if the student isn't currently admitted or is already in
         that year. Raises SeatsFullError if the target year is full.
@@ -600,17 +600,17 @@ class Application(models.Model):
         record who performed the removal and when, for a "Removed By"
         column alongside it.
 
-        BUGFIX (P0): removal used to leave eligible_for_commission=True and
-        commission_status untouched, so a referring CRE could still click
-        "Apply for Commission" (or an already-Pending one would keep moving
+        BUGFIX (P0): removal used to leave eligible_for_incentive=True and
+        incentive_status untouched, so a referring CRE could still click
+        "Apply for Incentive" (or an already-Pending one would keep moving
         through Finance/Executive review) for a student who had in fact been
         removed from the course. We now revoke eligibility immediately and
-        reset an in-flight (not-yet-Settled) commission application back to
-        'Not Applied'. A commission that has already reached 'Settled' (the
+        reset an in-flight (not-yet-Settled) incentive application back to
+        'Not Applied'. A incentive that has already reached 'Settled' (the
         CRE has actually been paid) is left alone - that is a completed
         financial record, and any clawback for it is a manual Finance/
         Executive decision, not something a removal silently triggers.
-        apply_for_commission() below also re-checks status == 'Admitted' as
+        apply_for_incentive() below also re-checks status == 'Admitted' as
         a second line of defense.
         """
         with transaction.atomic():
@@ -621,37 +621,37 @@ class Application(models.Model):
             self.removed_by = user
             self.removed_at = timezone.now()
             update_fields = ['status', 'removed_by', 'removed_at']
-            if self.eligible_for_commission:
-                self.eligible_for_commission = False
-                update_fields.append('eligible_for_commission')
-            if self.commission_status not in ('Not Applied', 'Settled'):
-                self.commission_status = 'Not Applied'
-                update_fields.append('commission_status')
+            if self.eligible_for_incentive:
+                self.eligible_for_incentive = False
+                update_fields.append('eligible_for_incentive')
+            if self.incentive_status not in ('Not Applied', 'Settled'):
+                self.incentive_status = 'Not Applied'
+                update_fields.append('incentive_status')
             self.save(update_fields=update_fields)
         return True
 
-    def mark_eligible_for_commission(self, user=None):
+    def mark_eligible_for_incentive(self, user=None):
         """
         Campus Manager action: flags this (already Admitted) application as
-        eligible for commission, which is what makes the "Apply for
-        Commission" button appear on the referring CRE's dashboard.
+        eligible for incentive, which is what makes the "Apply for
+        Incentive" button appear on the referring CRE's dashboard.
 
         Returns False without doing anything if the application isn't
         currently Admitted, or if it's already marked eligible, so the
         button can't be double-submitted into clobbering the original
         marked-by/marked-at record.
         """
-        if self.status != 'Admitted' or self.eligible_for_commission:
+        if self.status != 'Admitted' or self.eligible_for_incentive:
             return False
-        self.eligible_for_commission = True
-        self.eligible_for_commission_by = user
-        self.eligible_for_commission_at = timezone.now()
-        self.save(update_fields=['eligible_for_commission', 'eligible_for_commission_by', 'eligible_for_commission_at'])
+        self.eligible_for_incentive = True
+        self.eligible_for_incentive_by = user
+        self.eligible_for_incentive_at = timezone.now()
+        self.save(update_fields=['eligible_for_incentive', 'eligible_for_incentive_by', 'eligible_for_incentive_at'])
         return True
 
-    def apply_for_commission(self):
+    def apply_for_incentive(self):
         """
-        CRE action: submits this application's commission for Finance
+        CRE action: submits this application's incentive for Finance
         Manager review. Only possible once the Campus Manager has marked
         it eligible, and only from the 'Not Applied' or 'Rejected' state
         (a Rejected application can be re-submitted; one already in
@@ -661,114 +661,114 @@ class Application(models.Model):
         approval clean.
 
         Re-checks status == 'Admitted' (P0 defense-in-depth, alongside the
-        eligible_for_commission reset in unadmit() above): eligibility is
+        eligible_for_incentive reset in unadmit() above): eligibility is
         normally only set while Admitted and is cleared on removal, but this
-        guard means even a stale/cached eligible_for_commission=True can
-        never be used to start a commission application for a student who
+        guard means even a stale/cached eligible_for_incentive=True can
+        never be used to start a incentive application for a student who
         isn't currently Admitted.
         """
-        if self.status != 'Admitted' or not self.eligible_for_commission or self.commission_status not in ('Not Applied', 'Rejected'):
+        if self.status != 'Admitted' or not self.eligible_for_incentive or self.incentive_status not in ('Not Applied', 'Rejected'):
             return False
-        self.commission_status = 'Pending'
-        self.commission_applied_at = timezone.now()
-        self.commission_reviewed_by = None
-        self.commission_reviewed_at = None
-        self.commission_executive_reviewed_by = None
-        self.commission_executive_reviewed_at = None
-        self.commission_receipt = None
-        self.commission_settled_by = None
-        self.commission_settled_at = None
+        self.incentive_status = 'Pending'
+        self.incentive_applied_at = timezone.now()
+        self.incentive_reviewed_by = None
+        self.incentive_reviewed_at = None
+        self.incentive_executive_reviewed_by = None
+        self.incentive_executive_reviewed_at = None
+        self.incentive_receipt = None
+        self.incentive_settled_by = None
+        self.incentive_settled_at = None
         self.save(update_fields=[
-            'commission_status', 'commission_applied_at',
-            'commission_reviewed_by', 'commission_reviewed_at',
-            'commission_executive_reviewed_by', 'commission_executive_reviewed_at',
-            'commission_receipt', 'commission_settled_by', 'commission_settled_at',
+            'incentive_status', 'incentive_applied_at',
+            'incentive_reviewed_by', 'incentive_reviewed_at',
+            'incentive_executive_reviewed_by', 'incentive_executive_reviewed_at',
+            'incentive_receipt', 'incentive_settled_by', 'incentive_settled_at',
         ])
         return True
 
-    def finance_approve_commission(self, user=None, amount=None):
+    def finance_approve_incentive(self, user=None, amount=None):
         """
-        Finance Manager action: approves a Pending commission application,
+        Finance Manager action: approves a Pending incentive application,
         recording the payout amount entered in the approval pop-up as
-        commission_amount. This is a recommendation, not the final word -
+        incentive_amount. This is a recommendation, not the final word -
         it moves the application to 'Finance Approved' and onto the
-        Executive's Commission Desk for final sign-off
-        (executive_approve_commission / executive_reject_commission
+        Executive's Incentive Desk for final sign-off
+        (executive_approve_incentive / executive_reject_incentive
         below), rather than straight to the terminal 'Approved' state.
         """
-        if self.commission_status != 'Pending':
+        if self.incentive_status != 'Pending':
             return False
-        self.commission_status = 'Finance Approved'
-        self.commission_reviewed_by = user
-        self.commission_reviewed_at = timezone.now()
-        self.commission_amount = amount
-        self.save(update_fields=['commission_status', 'commission_reviewed_by', 'commission_reviewed_at', 'commission_amount'])
+        self.incentive_status = 'Finance Approved'
+        self.incentive_reviewed_by = user
+        self.incentive_reviewed_at = timezone.now()
+        self.incentive_amount = amount
+        self.save(update_fields=['incentive_status', 'incentive_reviewed_by', 'incentive_reviewed_at', 'incentive_amount'])
         return True
 
-    def reject_commission(self, user=None):
-        """Finance Manager action: rejects a Pending commission application outright, without it ever reaching the Executive."""
-        if self.commission_status != 'Pending':
+    def reject_incentive(self, user=None):
+        """Finance Manager action: rejects a Pending incentive application outright, without it ever reaching the Executive."""
+        if self.incentive_status != 'Pending':
             return False
-        self.commission_status = 'Rejected'
-        self.commission_reviewed_by = user
-        self.commission_reviewed_at = timezone.now()
-        self.save(update_fields=['commission_status', 'commission_reviewed_by', 'commission_reviewed_at'])
+        self.incentive_status = 'Rejected'
+        self.incentive_reviewed_by = user
+        self.incentive_reviewed_at = timezone.now()
+        self.save(update_fields=['incentive_status', 'incentive_reviewed_by', 'incentive_reviewed_at'])
         return True
 
-    def executive_approve_commission(self, user=None):
+    def executive_approve_incentive(self, user=None):
         """
-        Executive action: final sign-off on a commission application
-        Finance has already approved (commission_status ==
+        Executive action: final sign-off on a incentive application
+        Finance has already approved (incentive_status ==
         'Finance Approved'). Moves it to 'Approved' - the terminal,
-        payable state - at the same commission_amount Finance set; the
+        payable state - at the same incentive_amount Finance set; the
         Executive confirms the amount rather than re-entering it. This is
         what makes the application show as fully approved back on the
-        Finance Manager's own Commission Applications dashboard.
+        Finance Manager's own Incentive Applications dashboard.
         """
-        if self.commission_status != 'Finance Approved':
+        if self.incentive_status != 'Finance Approved':
             return False
-        self.commission_status = 'Approved'
-        self.commission_executive_reviewed_by = user
-        self.commission_executive_reviewed_at = timezone.now()
-        self.save(update_fields=['commission_status', 'commission_executive_reviewed_by', 'commission_executive_reviewed_at'])
+        self.incentive_status = 'Approved'
+        self.incentive_executive_reviewed_by = user
+        self.incentive_executive_reviewed_at = timezone.now()
+        self.save(update_fields=['incentive_status', 'incentive_executive_reviewed_by', 'incentive_executive_reviewed_at'])
         return True
 
-    def executive_reject_commission(self, user=None):
+    def executive_reject_incentive(self, user=None):
         """
-        Executive action: rejects a commission application Finance had
-        already approved (commission_status == 'Finance Approved'),
+        Executive action: rejects a incentive application Finance had
+        already approved (incentive_status == 'Finance Approved'),
         e.g. on further scrutiny. Goes straight to 'Rejected' rather than
         back to Finance, the same terminal state a direct Finance
         rejection reaches.
         """
-        if self.commission_status != 'Finance Approved':
+        if self.incentive_status != 'Finance Approved':
             return False
-        self.commission_status = 'Rejected'
-        self.commission_executive_reviewed_by = user
-        self.commission_executive_reviewed_at = timezone.now()
-        self.save(update_fields=['commission_status', 'commission_executive_reviewed_by', 'commission_executive_reviewed_at'])
+        self.incentive_status = 'Rejected'
+        self.incentive_executive_reviewed_by = user
+        self.incentive_executive_reviewed_at = timezone.now()
+        self.save(update_fields=['incentive_status', 'incentive_executive_reviewed_by', 'incentive_executive_reviewed_at'])
         return True
 
-    def settle_commission(self, user=None, receipt=None):
+    def settle_incentive(self, user=None, receipt=None):
         """
         Finance Manager action: the final step. Uploads the payment
         receipt/bill proving the CRE has actually been paid out, for a
-        commission application the Executive has already given final
-        sign-off to (commission_status == 'Approved'). Moves it to
+        incentive application the Executive has already given final
+        sign-off to (incentive_status == 'Approved'). Moves it to
         'Settled' - the true terminal state - which is what shows the
         transaction as completed consistently to the CRE (their own
-        dashboard), the Executive (Commission Desk history) and the
-        Finance Manager (Commission Applications history) alike.
+        dashboard), the Executive (Incentive Desk history) and the
+        Finance Manager (Incentive Applications history) alike.
         """
-        if self.commission_status != 'Approved':
+        if self.incentive_status != 'Approved':
             return False
-        self.commission_status = 'Settled'
-        self.commission_settled_by = user
-        self.commission_settled_at = timezone.now()
+        self.incentive_status = 'Settled'
+        self.incentive_settled_by = user
+        self.incentive_settled_at = timezone.now()
         if receipt is not None:
-            self.commission_receipt = receipt
+            self.incentive_receipt = receipt
         self.save(update_fields=[
-            'commission_status', 'commission_settled_by', 'commission_settled_at', 'commission_receipt',
+            'incentive_status', 'incentive_settled_by', 'incentive_settled_at', 'incentive_receipt',
         ])
         return True
 

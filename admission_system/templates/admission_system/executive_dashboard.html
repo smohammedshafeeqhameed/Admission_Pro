@@ -131,26 +131,26 @@
                     <i data-lucide="receipt" class="w-4 h-4" style="color:#fab219;"></i> {{ pending_verification_count }} payment{{ pending_verification_count|pluralize }} to verify
                 </div>
                 {% endif %}
-                {% if pending_commission_count > 0 %}
+                {% if pending_incentive_count > 0 %}
                 <div class="px-5 py-3 rounded-xl text-sm font-bold flex items-center gap-2 border border-white/10">
-                    <i data-lucide="badge-percent" class="w-4 h-4" style="color:#fab219;"></i> {{ pending_commission_count }} commission{{ pending_commission_count|pluralize }} pending
+                    <i data-lucide="badge-percent" class="w-4 h-4" style="color:#fab219;"></i> {{ pending_incentive_count }} incentive{{ pending_incentive_count|pluralize }} pending
                 </div>
                 {% endif %}
             </div>
         </div>
         {% endif %}
 
-        <!-- ============ COMMISSION DESK ============ -->
+        <!-- ============ INCENTIVE DESK ============ -->
         <!-- The one actionable item in this portal: everything else here is
              read-only. Finance has already reviewed these and set the
              payout amount - this is the last sign-off before they're paid. -->
-        <a href="{% url 'executive_commission_dashboard' %}"
+        <a href="{% url 'executive_incentive_dashboard' %}"
            class="exec-card-hover rounded-[2rem] p-7 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 group"
            style="background: linear-gradient(120deg, rgba(253,185,19,0.12) 0%, rgba(13,13,13,0.4) 60%), #1a1a19; border: 1px solid rgba(253,185,19,0.28);">
             <div class="flex items-center gap-5">
                 <div class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 relative" style="background: rgba(253,185,19,0.14); color:#FDB913;">
                     <i data-lucide="badge-percent" class="w-7 h-7"></i>
-                    {% if awaiting_executive_commission_count > 0 %}
+                    {% if awaiting_executive_incentive_count > 0 %}
                     <span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full flex items-center justify-center" style="background:#FDB913;">
                         <span class="w-2 h-2 rounded-full animate-ping absolute" style="background:#FDB913;"></span>
                         <span class="w-2 h-2 rounded-full" style="background:#0d0d0d;"></span>
@@ -158,11 +158,11 @@
                     {% endif %}
                 </div>
                 <div>
-                    <h3 class="text-xl font-black mb-1">Commission Desk</h3>
-                    {% if awaiting_executive_commission_count > 0 %}
+                    <h3 class="text-xl font-black mb-1">Incentive Desk</h3>
+                    {% if awaiting_executive_incentive_count > 0 %}
                     <p class="exec-secondary text-sm font-medium">
-                        <span class="font-black" style="color:#FDB913;">{{ awaiting_executive_commission_count }}</span>
-                        payout{{ awaiting_executive_commission_count|pluralize }} finance-approved and waiting on your final sign-off.
+                        <span class="font-black" style="color:#FDB913;">{{ awaiting_executive_incentive_count }}</span>
+                        payout{{ awaiting_executive_incentive_count|pluralize }} finance-approved and waiting on your final sign-off.
                     </p>
                     {% else %}
                     <p class="exec-muted text-sm font-medium">Nothing waiting on you{% if selected_academic_year %} for {{ selected_academic_year.name }}{% endif %} - browse CREs and past sign-offs anytime.</p>
@@ -170,11 +170,11 @@
                 </div>
             </div>
             <span class="inline-flex items-center gap-2 h-12 px-6 rounded-xl text-sm font-black shrink-0 transition-all group-hover:gap-3" style="background:#FDB913; color:#1c1917;">
-                Open Commission Desk <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                Open Incentive Desk <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </span>
         </a>
 
-        {% include 'admission_system/_other_years_waiting.html' with label='Commission sign-offs' %}
+        {% include 'admission_system/_other_years_waiting.html' with label='Incentive sign-offs' %}
 
         <!-- ============ KPI GRID ============ -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -241,12 +241,12 @@
 
             <div class="exec-surface exec-card-hover rounded-[2rem] p-7">
                 <div class="flex items-center justify-between mb-5">
-                    <span class="text-[10px] font-black uppercase tracking-widest exec-muted">Approved Commission Payouts</span>
+                    <span class="text-[10px] font-black uppercase tracking-widest exec-muted">Approved Incentive Payouts</span>
                     <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: rgba(213,81,129,0.14); color:#d55181;">
                         <i data-lucide="badge-percent" class="w-5 h-5"></i>
                     </div>
                 </div>
-                <div class="text-4xl font-black leading-none">₹{{ approved_commission_payout|floatformat:"0" }}</div>
+                <div class="text-4xl font-black leading-none">₹{{ approved_incentive_payout|floatformat:"0" }}</div>
             </div>
 
             <div class="exec-surface exec-card-hover rounded-[2rem] p-7">
