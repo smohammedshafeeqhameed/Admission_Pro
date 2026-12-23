@@ -2,9 +2,7 @@
 {% load static %}
 
 {% block footer_contact %}
-<a href="tel:+918086842047" class="flex items-center gap-2 text-white font-bold hover:text-primary transition-colors">
-    <i data-lucide="phone" class="w-4 h-4 text-[#F2B705]"></i> +91 80868 42047
-</a>
+
 {% endblock %}
 
 {% block content %}
@@ -61,8 +59,8 @@
 
                 <p class="text-[#C7C0EC] text-lg leading-relaxed mb-10 max-w-xl">
                     MET'S College of Advanced Studies is administered by Mala Educational Trust, set up in 2001 by a
-                    group of visionaries to create a dynamic, conducive ambience for quality education &mdash; six
-                    approved degree programmes on a campus in Kuruvilassery, Mala, Thrissur.
+                    group of visionaries to create a dynamic, conducive ambience for quality education &mdash;
+                    {{ courses|length }} approved degree programmes on a campus in Kuruvilassery, Mala, Thrissur.
                 </p>
 
                 <div class="flex flex-wrap items-center gap-4 mb-14">
@@ -83,7 +81,12 @@
                         <div class="text-[11px] text-[#A99EDC] font-medium mt-1">Happy students</div>
                     </div>
                     <div class="bg-[#332878] px-4 py-5 text-center">
-                        <div class="text-2xl font-extrabold text-white" style="font-family:'Outfit',sans-serif;">6</div>
+                        <!-- Bug report (Neeraj, campusentry_BugList_19_12_2026.pdf, List 1 Test 1): this
+                             was hardcoded as "6" and drifted out of sync with the actual number of
+                             programmes once a 7th course was added in Admin - now reads live off the
+                             same 'courses' queryset the cards below are rendered from, so it can never
+                             drift again. -->
+                        <div class="text-2xl font-extrabold text-white" style="font-family:'Outfit',sans-serif;">{{ courses|length }}</div>
                         <div class="text-[11px] text-[#A99EDC] font-medium mt-1">Approved courses</div>
                     </div>
                     <div class="bg-[#332878] px-4 py-5 text-center">
@@ -160,7 +163,7 @@
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
                 <div>
                     <h2 class="font-extrabold tracking-tight mb-3" style="font-family:'Outfit',sans-serif; color:var(--mets-indigo); font-size:clamp(2.1rem,4.2vw,3.1rem);">
-                        Six approved programmes
+                        {{ courses|length }} approved programmes
                     </h2>
                     <p class="text-slate-500 text-lg max-w-xl">Commerce, business and computing degrees under
                         University of Calicut, each paired with a choice of industry add-on specializations.</p>
@@ -169,10 +172,16 @@
 
             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7" id="courses">
                 {% for course in courses %}
-                <div class="mets-course-card" data-course="{% if 'BBA' in course.name %}bba{% elif 'BCA' in course.name %}bca{% elif 'Artificial Intelligence' in course.name %}bscai{% else %}bcom{% endif %}">
+                <!-- Bug report (Neeraj, campusentry_BugList_19_12_2026.pdf, List 1 Test 1): a 7th
+                     course, "B.Sc Computer Science", was added in Admin after this card's icon/color
+                     classifier was written for only 4 buckets (bba/bca/bscai/commerce fallback), so it
+                     was silently falling into the commerce "landmark" bucket. Grouped here with BCA
+                     (same computing family, reuses its laptop icon/green accent) rather than inventing
+                     a brand-new 5th visual bucket without design direction. -->
+                <div class="mets-course-card" data-course="{% if 'BBA' in course.name %}bba{% elif 'BCA' in course.name or 'Computer Science' in course.name %}bca{% elif 'Artificial Intelligence' in course.name %}bscai{% else %}bcom{% endif %}">
                     <div class="p-7">
                         <div class="mets-course-icon">
-                            <i data-lucide="{% if 'BBA' in course.name %}briefcase{% elif 'BCA' in course.name %}laptop{% elif 'Artificial Intelligence' in course.name %}brain{% else %}landmark{% endif %}" class="w-5 h-5"></i>
+                            <i data-lucide="{% if 'BBA' in course.name %}briefcase{% elif 'BCA' in course.name or 'Computer Science' in course.name %}laptop{% elif 'Artificial Intelligence' in course.name %}brain{% else %}landmark{% endif %}" class="w-5 h-5"></i>
                         </div>
                         <h4 class="font-bold text-lg mb-2" style="font-family:'Outfit',sans-serif; color:var(--mets-indigo);">{{ course.name }}</h4>
                         <p class="text-slate-500 text-sm leading-relaxed mb-5">{{ course.description }}</p>

@@ -550,20 +550,20 @@ class FinanceDashboardView(AcademicYearFilterMixin, FinanceRequiredMixin, Templa
         return context
 
 
-class FinanceCommissionDashboardView(AcademicYearFilterMixin, FinanceRequiredMixin, TemplateView):
+class FinanceIncentiveDashboardView(AcademicYearFilterMixin, FinanceRequiredMixin, TemplateView):
     """
     Separate dashboard (inside the Finance Manager portal) listing every
-    commission application submitted by a CRE - i.e. every Application
-    with commission_status != 'Not Applied'. Pending ones surface first
+    incentive application submitted by a CRE - i.e. every Application
+    with incentive_status != 'Not Applied'. Pending ones surface first
     for review/approve/reject; once approved here they move to
     'Finance Approved' and sit in a read-only "Awaiting Executive
     Approval" section - Finance's own approval is a recommendation, not
-    the final word (see Application.finance_approve_commission in
+    the final word (see Application.finance_approve_incentive in
     models.py). Once the Executive gives the final sign-off from their
-    own Commission Desk, an application lands back here as 'Approved'
+    own Incentive Desk, an application lands back here as 'Approved'
     in the actionable "Ready to Settle" section, where the Finance
     Manager uploads the payment receipt/bill once the CRE has actually
-    been paid (see Application.settle_commission in models.py). Only
+    been paid (see Application.settle_incentive in models.py). Only
     'Settled' and 'Rejected' applications - the truly terminal states -
     reach History below.
 
@@ -571,7 +571,7 @@ class FinanceCommissionDashboardView(AcademicYearFilterMixin, FinanceRequiredMix
     student was admitted into). Requests still waiting on Finance in other
     years are pointed out above the lists.
     """
-    template_name = 'admission_system/finance_commission_dashboard.html'
+    template_name = 'admission_system/finance_incentive_dashboard.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -579,39 +579,39 @@ class FinanceCommissionDashboardView(AcademicYearFilterMixin, FinanceRequiredMix
 
         base_apps = self.year_applications().select_related(
             'student', 'college', 'course', 'referred_by__user',
-            'commission_reviewed_by', 'commission_executive_reviewed_by', 'commission_settled_by',
-        ).exclude(commission_status='Not Applied')
+            'incentive_reviewed_by', 'incentive_executive_reviewed_by', 'incentive_settled_by',
+        ).exclude(incentive_status='Not Applied')
         # What Finance still has to act on, in any year.
-        waiting = Application.objects.filter(commission_status__in=['Pending', 'Approved'])
+        waiting = Application.objects.filter(incentive_status__in=['Pending', 'Approved'])
 
         if college:
             base_apps = base_apps.filter(college=college)
             waiting = waiting.filter(college=college)
             context['active_college'] = college
 
-        pending_apps = base_apps.filter(commission_status='Pending').order_by('commission_applied_at')
-        awaiting_executive_apps = base_apps.filter(commission_status='Finance Approved').order_by('commission_reviewed_at')
-        ready_to_settle_apps = base_apps.filter(commission_status='Approved').order_by('commission_executive_reviewed_at')
-        reviewed_apps = base_apps.filter(commission_status__in=['Settled', 'Rejected']).order_by('-commission_reviewed_at')
+        pending_apps = base_apps.filter(incentive_status='Pending').order_by('incentive_applied_at')
+        awaiting_executive_apps = base_apps.filter(incentive_status='Finance Approved').order_by('incentive_reviewed_at')
+        ready_to_settle_apps = base_apps.filter(incentive_status='Approved').order_by('incentive_executive_reviewed_at')
+        reviewed_apps = base_apps.filter(incentive_status__in=['Settled', 'Rejected']).order_by('-incentive_reviewed_at')
 
         counts = base_apps.aggregate(
-            pending=Count('id', filter=Q(commission_status='Pending')),
-            awaiting=Count('id', filter=Q(commission_status='Finance Approved')),
-            approved=Count('id', filter=Q(commission_status='Approved')),
-            settled=Count('id', filter=Q(commission_status='Settled')),
-            rejected=Count('id', filter=Q(commission_status='Rejected')),
+            pending=Count('id', filter=Q(incentive_status='Pending')),
+            awaiting=Count('id', filter=Q(incentive_status='Finance Approved')),
+            approved=Count('id', filter=Q(incentive_status='Approved')),
+            settled=Count('id', filter=Q(incentive_status='Settled')),
+            rejected=Count('id', filter=Q(incentive_status='Rejected')),
         )
 
         context.update({
-            'pending_commission_apps': pending_apps,
+            'pending_incentive_apps': pending_apps,
             'awaiting_executive_apps': awaiting_executive_apps,
             'ready_to_settle_apps': ready_to_settle_apps,
-            'reviewed_commission_apps': reviewed_apps[:50],
-            'pending_commission_count': counts['pending'],
+            'reviewed_incentive_apps': reviewed_apps[:50],
+            'pending_incentive_count': counts['pending'],
             'awaiting_executive_count': counts['awaiting'],
-            'approved_commission_count': counts['approved'],
-            'settled_commission_count': counts['settled'],
-            'rejected_commission_count': counts['rejected'],
+            'approved_incentive_count': counts['approved'],
+            'settled_incentive_count': counts['settled'],
+            'rejected_incentive_count': counts['rejected'],
             'other_year_waiting': self.waiting_in_other_years(waiting),
             'all_colleges': College.objects.all().order_by('name'),
             'is_dashboard': True,
@@ -619,24 +619,24 @@ class FinanceCommissionDashboardView(AcademicYearFilterMixin, FinanceRequiredMix
         return context
 
 
-class FinanceCommissionActionView(FinanceRequiredMixin, View):
+class FinanceIncentiveActionView(FinanceRequiredMixin, View):
     """
-    Handles the Approve/Reject buttons on the Commission Applications
-    dashboard. Delegates to Application.finance_approve_commission() /
-    reject_commission() (models.py) so a Pending-only guard can't drift
+    Handles the Approve/Reject buttons on the Incentive Applications
+    dashboard. Delegates to Application.finance_approve_incentive() /
+    reject_incentive() (models.py) so a Pending-only guard can't drift
     between call sites. Approving requires an "amount" field in the POST
     body - the payout entered by the Finance Manager in the "Approve
-    Commission" pop-up (see finance_commission_dashboard.html) - which is
-    recorded as Application.commission_amount. Approving here does not
+    Incentive" pop-up (see finance_incentive_dashboard.html) - which is
+    recorded as Application.incentive_amount. Approving here does not
     finalise the payout: it moves the application to 'Finance Approved'
-    and onto the Executive's own Commission Desk for the last sign-off.
+    and onto the Executive's own Incentive Desk for the last sign-off.
     """
     def post(self, request, *args, **kwargs):
         application = get_object_or_404(Application.objects.select_related('student'), id=kwargs.get('app_id'))
         action = request.POST.get('action')
 
-        if application.commission_status != 'Pending':
-            messages.info(request, f"The commission application for {application.student.name} has already been reviewed.")
+        if application.incentive_status != 'Pending':
+            messages.info(request, f"The incentive application for {application.student.name} has already been reviewed.")
         elif action == 'approve':
             raw_amount = (request.POST.get('amount') or '').strip()
             try:
@@ -644,29 +644,29 @@ class FinanceCommissionActionView(FinanceRequiredMixin, View):
                 if amount <= 0:
                     raise InvalidOperation
             except InvalidOperation:
-                messages.error(request, "Enter a valid commission amount (greater than 0) before approving.")
-                return redirect('finance_commission_dashboard')
+                messages.error(request, "Enter a valid incentive amount (greater than 0) before approving.")
+                return redirect('finance_incentive_dashboard')
 
-            application.finance_approve_commission(user=request.user, amount=amount)
-            messages.success(request, f"₹{amount} commission for {application.student.name} sent to the Executive for final approval.")
+            application.finance_approve_incentive(user=request.user, amount=amount)
+            messages.success(request, f"₹{amount} incentive for {application.student.name} sent to the Executive for final approval.")
         elif action == 'reject':
-            application.reject_commission(user=request.user)
-            messages.warning(request, f"Commission rejected for {application.student.name}.")
+            application.reject_incentive(user=request.user)
+            messages.warning(request, f"Incentive rejected for {application.student.name}.")
 
-        return redirect('finance_commission_dashboard')
+        return redirect('finance_incentive_dashboard')
 
 
-class FinanceCommissionSettleView(FinanceRequiredMixin, View):
+class FinanceIncentiveSettleView(FinanceRequiredMixin, View):
     """
     Handles the "Upload Receipt & Settle" action in the "Ready to
-    Settle" section of the Commission Applications dashboard - the
-    final step of the commission workflow. Only acts on an application
+    Settle" section of the Incentive Applications dashboard - the
+    final step of the incentive workflow. Only acts on an application
     the Executive has already given final sign-off to
-    (commission_status == 'Approved'; see
-    Application.executive_approve_commission in models.py), and
+    (incentive_status == 'Approved'; see
+    Application.executive_approve_incentive in models.py), and
     requires a receipt/bill file in the request, which is what proves
     the CRE has actually been paid. Delegates the state change to
-    Application.settle_commission() (models.py), which moves it to the
+    Application.settle_incentive() (models.py), which moves it to the
     truly terminal 'Settled' state - shown consistently from here on
     to the CRE, the Executive and the Finance Manager alike.
     """
@@ -674,15 +674,15 @@ class FinanceCommissionSettleView(FinanceRequiredMixin, View):
         application = get_object_or_404(Application.objects.select_related('student'), id=kwargs.get('app_id'))
         receipt = request.FILES.get('receipt')
 
-        if application.commission_status != 'Approved':
-            messages.info(request, f"The commission application for {application.student.name} has already moved on.")
+        if application.incentive_status != 'Approved':
+            messages.info(request, f"The incentive application for {application.student.name} has already moved on.")
         elif not receipt:
-            messages.error(request, "Attach the payment receipt or bill before settling this commission.")
+            messages.error(request, "Attach the payment receipt or bill before settling this incentive.")
         else:
-            application.settle_commission(user=request.user, receipt=receipt)
-            messages.success(request, f"Commission for {application.student.name} marked as settled. The transaction is now complete.")
+            application.settle_incentive(user=request.user, receipt=receipt)
+            messages.success(request, f"Incentive for {application.student.name} marked as settled. The transaction is now complete.")
 
-        return redirect('finance_commission_dashboard')
+        return redirect('finance_incentive_dashboard')
 
 
 class CampusManagerDashboardView(AcademicYearFilterMixin, CampusManagerRequiredMixin, TemplateView):
@@ -1024,14 +1024,14 @@ class CampusManagerRemoveStudentView(CampusManagerRequiredMixin, View):
         return _back_to_course(request, application.course_id)
 
 
-class CampusManagerMarkCommissionEligibleView(CampusManagerRequiredMixin, View):
+class CampusManagerMarkIncentiveEligibleView(CampusManagerRequiredMixin, View):
     """
-    Handles the "Eligible for Commission" button on the course student
+    Handles the "Eligible for Incentive" button on the course student
     list - shown next to an Admitted application. Delegates to
-    Application.mark_eligible_for_commission() (models.py) so the same
+    Application.mark_eligible_for_incentive() (models.py) so the same
     eligibility rules (must be Admitted, can't double-mark) live in one
     place. Marking an application eligible is what makes the "Apply for
-    Commission" button appear on the referring CRE's dashboard.
+    Incentive" button appear on the referring CRE's dashboard.
     """
     def post(self, request, *args, **kwargs):
         manager_profile = request.user.campus_manager_profile
@@ -1041,19 +1041,19 @@ class CampusManagerMarkCommissionEligibleView(CampusManagerRequiredMixin, View):
         )
 
         if application.status != 'Admitted':
-            messages.error(request, f"{application.student.name} must be admitted before being marked eligible for commission.")
-        elif application.eligible_for_commission:
-            messages.info(request, f"{application.student.name} is already eligible for commission.")
+            messages.error(request, f"{application.student.name} must be admitted before being marked eligible for incentive.")
+        elif application.eligible_for_incentive:
+            messages.info(request, f"{application.student.name} is already eligible for incentive.")
         else:
-            application.mark_eligible_for_commission(user=request.user)
+            application.mark_eligible_for_incentive(user=request.user)
             if application.referred_by:
                 messages.success(
                     request,
-                    f"{application.student.name} marked eligible for commission. "
-                    f"{application.referred_by.user.username} can now apply for commission from their dashboard."
+                    f"{application.student.name} marked eligible for incentive. "
+                    f"{application.referred_by.user.username} can now apply for incentive from their dashboard."
                 )
             else:
-                messages.success(request, f"{application.student.name} marked eligible for commission.")
+                messages.success(request, f"{application.student.name} marked eligible for incentive.")
 
         return _back_to_course(request, application.course_id)
 
@@ -1305,21 +1305,21 @@ class DashboardView(AcademicYearFilterMixin, LoginRequiredMixin, TemplateView):
         return super().dispatch(request, *args, **kwargs)
 
 
-class CREApplyCommissionView(LoginRequiredMixin, View):
+class CREApplyIncentiveView(LoginRequiredMixin, View):
     """
-    Handles the "Apply for Commission" button on the CRE dashboard's
+    Handles the "Apply for Incentive" button on the CRE dashboard's
     referral list. Only visible/actionable for the CRE who actually made
     the referral (filtered by referred_by=request.user.cre_profile below,
-    so a CRE can't apply for commission on someone else's referral), and
+    so a CRE can't apply for incentive on someone else's referral), and
     only once the Campus Manager has marked that application eligible.
-    Delegates the actual state change to Application.apply_for_commission()
-    (models.py), which is what puts it on the Finance Manager's Commission
+    Delegates the actual state change to Application.apply_for_incentive()
+    (models.py), which is what puts it on the Finance Manager's Incentive
     Applications dashboard.
     """
     def post(self, request, *args, **kwargs):
         cre_profile = getattr(request.user, 'cre_profile', None)
         if not cre_profile:
-            messages.error(request, "Only CRE accounts can apply for commission.")
+            messages.error(request, "Only CRE accounts can apply for incentive.")
             return redirect('cre_dashboard')
 
         application = get_object_or_404(
@@ -1327,19 +1327,19 @@ class CREApplyCommissionView(LoginRequiredMixin, View):
             id=kwargs.get('app_id'), referred_by=cre_profile
         )
 
-        if not application.eligible_for_commission:
-            messages.error(request, f"{application.student.name} has not been marked eligible for commission yet.")
-        elif application.commission_status == 'Pending':
-            messages.info(request, f"Your commission application for {application.student.name} is already pending review.")
-        elif application.commission_status == 'Finance Approved':
-            messages.info(request, f"Your commission application for {application.student.name} has been approved by Finance and is awaiting the Executive's final sign-off.")
-        elif application.commission_status == 'Approved':
-            messages.info(request, f"Your commission application for {application.student.name} has already been approved.")
-        elif application.commission_status == 'Settled':
-            messages.info(request, f"The commission for {application.student.name} has already been settled - the transaction is complete.")
+        if not application.eligible_for_incentive:
+            messages.error(request, f"{application.student.name} has not been marked eligible for incentive yet.")
+        elif application.incentive_status == 'Pending':
+            messages.info(request, f"Your incentive application for {application.student.name} is already pending review.")
+        elif application.incentive_status == 'Finance Approved':
+            messages.info(request, f"Your incentive application for {application.student.name} has been approved by Finance and is awaiting the Executive's final sign-off.")
+        elif application.incentive_status == 'Approved':
+            messages.info(request, f"Your incentive application for {application.student.name} has already been approved.")
+        elif application.incentive_status == 'Settled':
+            messages.info(request, f"The incentive for {application.student.name} has already been settled - the transaction is complete.")
         else:
-            application.apply_for_commission()
-            messages.success(request, f"Commission application for {application.student.name} submitted. The finance team will review it.")
+            application.apply_for_incentive()
+            messages.success(request, f"Incentive application for {application.student.name} submitted. The finance team will review it.")
 
         return redirect('cre_dashboard')
 
@@ -1354,7 +1354,7 @@ class ExecutiveDashboardView(AcademicYearFilterMixin, ExecutiveRequiredMixin, Te
 
     Deliberately read-only and self-contained: every action (approving a
     partner, verifying a payment, admitting a student, approving a
-    commission) still happens on the existing Admin / Finance / Campus
+    incentive) still happens on the existing Admin / Finance / Campus
     Manager portals, but this page does not link out to them - an
     Executive-promoted CRE has no access to those role-gated views. This
     view only aggregates what those already record, scoped by the same
@@ -1377,13 +1377,13 @@ class ExecutiveDashboardView(AcademicYearFilterMixin, ExecutiveRequiredMixin, Te
         verified_revenue = apps_qs.filter(payment_status='Success').aggregate(
             total=Sum('amount_paid'))['total'] or 0
         pending_verification_count = apps_qs.filter(payment_status='Pending Verification').count()
-        approved_commission_payout = apps_qs.filter(commission_status='Approved').aggregate(
-            total=Sum('commission_amount'))['total'] or 0
-        pending_commission_count = apps_qs.filter(commission_status='Pending').count()
-        # Same year rule as the Commission Desk, so this tile always matches it.
-        awaiting_executive_commission_count = apps_qs.filter(commission_status='Finance Approved').count()
+        approved_incentive_payout = apps_qs.filter(incentive_status='Approved').aggregate(
+            total=Sum('incentive_amount'))['total'] or 0
+        pending_incentive_count = apps_qs.filter(incentive_status='Pending').count()
+        # Same year rule as the Incentive Desk, so this tile always matches it.
+        awaiting_executive_incentive_count = apps_qs.filter(incentive_status='Finance Approved').count()
         other_year_waiting = self.waiting_in_other_years(
-            Application.objects.filter(commission_status='Finance Approved'))
+            Application.objects.filter(incentive_status='Finance Approved'))
 
         total_colleges = College.objects.count()
         total_partners = CREProfile.objects.count()
@@ -1395,7 +1395,7 @@ class ExecutiveDashboardView(AcademicYearFilterMixin, ExecutiveRequiredMixin, Te
         occupied_seats = sum(summary.filled for summary in college_seats.values())
         seat_utilization_pct = round((occupied_seats / total_seats) * 100, 1) if total_seats else 0
 
-        attention_count = pending_partner_approvals + pending_verification_count + pending_commission_count
+        attention_count = pending_partner_approvals + pending_verification_count + pending_incentive_count
 
         # ---- Monthly trend (applications, admits, verified revenue) -------
         # Same applications as the headline KPIs, grouped by the month they
@@ -1523,7 +1523,7 @@ class ExecutiveDashboardView(AcademicYearFilterMixin, ExecutiveRequiredMixin, Te
             bg, fg = tone_styles[tone]
             return {'at': at, 'icon': icon, 'text': text, 'by': by, 'bg': bg, 'fg': fg}
 
-        # Admissions and commissions are those of the selected year; partners
+        # Admissions and incentives are those of the selected year; partners
         # joining the network are not tied to an academic year.
         activity = []
         for app in (apps_qs.filter(status='Admitted', admitted_at__isnull=False)
@@ -1535,27 +1535,27 @@ class ExecutiveDashboardView(AcademicYearFilterMixin, ExecutiveRequiredMixin, Te
             ))
 
         # status -> (icon, tone, wording)
-        commission_stages = {
-            'Finance Approved': ('badge-check', 'info', 'Commission approved by Finance for'),
-            'Approved': ('badge-check', 'good', 'Commission given final approval for'),
-            'Settled': ('wallet', 'good', 'Commission paid for'),
-            'Rejected': ('badge-x', 'serious', 'Commission rejected for'),
+        incentive_stages = {
+            'Finance Approved': ('badge-check', 'info', 'Incentive approved by Finance for'),
+            'Approved': ('badge-check', 'good', 'Incentive given final approval for'),
+            'Settled': ('wallet', 'good', 'Incentive paid for'),
+            'Rejected': ('badge-x', 'serious', 'Incentive rejected for'),
         }
-        commission_events = (
-            apps_qs.filter(commission_status__in=list(commission_stages), commission_reviewed_at__isnull=False)
+        incentive_events = (
+            apps_qs.filter(incentive_status__in=list(incentive_stages), incentive_reviewed_at__isnull=False)
             # The time of the latest step the request has reached.
             .annotate(event_at=Coalesce(
-                'commission_settled_at', 'commission_executive_reviewed_at', 'commission_reviewed_at'))
+                'incentive_settled_at', 'incentive_executive_reviewed_at', 'incentive_reviewed_at'))
             .select_related(
-                'student', 'commission_reviewed_by', 'commission_executive_reviewed_by', 'commission_settled_by')
+                'student', 'incentive_reviewed_by', 'incentive_executive_reviewed_by', 'incentive_settled_by')
             .order_by('-event_at')[:6]
         )
-        for app in commission_events:
-            icon, tone, wording = commission_stages[app.commission_status]
+        for app in incentive_events:
+            icon, tone, wording = incentive_stages[app.incentive_status]
             text = f"{wording} {app.student.name}"
-            if app.commission_status != 'Rejected' and app.commission_amount is not None:
-                text += f" (₹{app.commission_amount})"
-            actor = app.commission_settled_by or app.commission_executive_reviewed_by or app.commission_reviewed_by
+            if app.incentive_status != 'Rejected' and app.incentive_amount is not None:
+                text += f" (₹{app.incentive_amount})"
+            actor = app.incentive_settled_by or app.incentive_executive_reviewed_by or app.incentive_reviewed_by
             activity.append(_activity_item(
                 app.event_at, icon, tone, text, actor.username if actor else None))
 
@@ -1576,9 +1576,9 @@ class ExecutiveDashboardView(AcademicYearFilterMixin, ExecutiveRequiredMixin, Te
             'total_admitted': total_admitted,
             'total_removed': total_removed,
             'verified_revenue': verified_revenue,
-            'approved_commission_payout': approved_commission_payout,
-            'pending_commission_count': pending_commission_count,
-            'awaiting_executive_commission_count': awaiting_executive_commission_count,
+            'approved_incentive_payout': approved_incentive_payout,
+            'pending_incentive_count': pending_incentive_count,
+            'awaiting_executive_incentive_count': awaiting_executive_incentive_count,
             'other_year_waiting': other_year_waiting,
             'pending_verification_count': pending_verification_count,
             'total_colleges': total_colleges,
@@ -1607,25 +1607,25 @@ class ExecutiveDashboardView(AcademicYearFilterMixin, ExecutiveRequiredMixin, Te
         return context
 
 
-class ExecutiveCommissionDashboardView(AcademicYearFilterMixin, ExecutiveRequiredMixin, TemplateView):
+class ExecutiveIncentiveDashboardView(AcademicYearFilterMixin, ExecutiveRequiredMixin, TemplateView):
     """
-    The Executive's Commission Desk: the final sign-off stage of the
-    commission workflow. By the time an application lands here, Finance
+    The Executive's Incentive Desk: the final sign-off stage of the
+    incentive workflow. By the time an application lands here, Finance
     has already reviewed it and set the payout amount
-    (commission_status == 'Finance Approved' - see
-    Application.finance_approve_commission in models.py); nothing is
+    (incentive_status == 'Finance Approved' - see
+    Application.finance_approve_incentive in models.py); nothing is
     payable until the Executive also signs off.
 
     Lists every CRE who currently has at least one application waiting
     at this stage - grouped by CRE, not a flat list of applications,
     since the Executive reviews a partner's whole outstanding book at
-    once. Click into a CRE (see ExecutiveCommissionCREDetailView) for
+    once. Click into a CRE (see ExecutiveIncentiveCREDetailView) for
     the itemised list to actually approve or reject.
 
     Shows the selected Academic Year only (the year the student was admitted
     into). Requests waiting in other years are pointed out on the page.
     """
-    template_name = 'admission_system/executive_commission_dashboard.html'
+    template_name = 'admission_system/executive_incentive_dashboard.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -1637,48 +1637,48 @@ class ExecutiveCommissionDashboardView(AcademicYearFilterMixin, ExecutiveRequire
         # relation the aggregates also reference creates a second join,
         # which inflates Count/Sum beyond the correct per-CRE totals.
         # Matches the same pattern already used for the leaderboard above.
-        awaiting_filter = Q(referrals__commission_status='Finance Approved') & self.academic_year_q('referrals__')
+        awaiting_filter = Q(referrals__incentive_status='Finance Approved') & self.academic_year_q('referrals__')
         cre_rows = (
             CREProfile.objects.select_related('user')
             .annotate(
                 awaiting_count=Count('referrals', filter=awaiting_filter, distinct=True),
-                awaiting_total=Sum('referrals__commission_amount', filter=awaiting_filter),
-                oldest_awaiting_at=Min('referrals__commission_reviewed_at', filter=awaiting_filter),
+                awaiting_total=Sum('referrals__incentive_amount', filter=awaiting_filter),
+                oldest_awaiting_at=Min('referrals__incentive_reviewed_at', filter=awaiting_filter),
             )
             .filter(awaiting_count__gt=0)
             .order_by('oldest_awaiting_at')
         )
 
-        pending_apps = self.year_applications().filter(commission_status='Finance Approved')
+        pending_apps = self.year_applications().filter(incentive_status='Finance Approved')
 
         context.update({
             'other_year_waiting': self.waiting_in_other_years(
-                Application.objects.filter(commission_status='Finance Approved')),
+                Application.objects.filter(incentive_status='Finance Approved')),
             'cre_rows': cre_rows,
             'awaiting_cre_count': cre_rows.count(),
             'awaiting_app_count': pending_apps.count(),
-            'awaiting_total_amount': pending_apps.aggregate(total=Sum('commission_amount'))['total'] or 0,
+            'awaiting_total_amount': pending_apps.aggregate(total=Sum('incentive_amount'))['total'] or 0,
             'is_dashboard': True,
             'is_executive': True,
         })
         return context
 
 
-class ExecutiveCommissionCREDetailView(AcademicYearFilterMixin, ExecutiveRequiredMixin, TemplateView):
+class ExecutiveIncentiveCREDetailView(AcademicYearFilterMixin, ExecutiveRequiredMixin, TemplateView):
     """
-    Drill-down from ExecutiveCommissionDashboardView: every commission
+    Drill-down from ExecutiveIncentiveDashboardView: every incentive
     application from one specific CRE, split into the ones awaiting the
-    Executive's final sign-off (commission_status == 'Finance Approved'
+    Executive's final sign-off (incentive_status == 'Finance Approved'
     - actionable, with Approve/Reject buttons) and that CRE's own past
-    commission history (Approved/Settled/Rejected - read-only context;
+    incentive history (Approved/Settled/Rejected - read-only context;
     'Approved' here just means the Finance Manager hasn't uploaded the
     payment receipt and settled it yet - see
-    Application.settle_commission in models.py).
+    Application.settle_incentive in models.py).
 
     Both lists show the selected Academic Year only, like
-    ExecutiveCommissionDashboardView above.
+    ExecutiveIncentiveDashboardView above.
     """
-    template_name = 'admission_system/executive_commission_cre_detail.html'
+    template_name = 'admission_system/executive_incentive_cre_detail.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -1687,35 +1687,35 @@ class ExecutiveCommissionCREDetailView(AcademicYearFilterMixin, ExecutiveRequire
         cre_apps = self.year_applications().filter(referred_by=cre_profile)
 
         awaiting_apps = cre_apps.filter(
-            commission_status='Finance Approved'
-        ).select_related('student', 'college', 'course', 'commission_reviewed_by').order_by('commission_reviewed_at')
+            incentive_status='Finance Approved'
+        ).select_related('student', 'college', 'course', 'incentive_reviewed_by').order_by('incentive_reviewed_at')
 
         history_apps = cre_apps.filter(
-            commission_status__in=['Approved', 'Settled', 'Rejected']
+            incentive_status__in=['Approved', 'Settled', 'Rejected']
         ).select_related(
-            'student', 'college', 'course', 'commission_reviewed_by', 'commission_executive_reviewed_by',
-            'commission_settled_by',
-        ).order_by('-commission_reviewed_at')[:25]
+            'student', 'college', 'course', 'incentive_reviewed_by', 'incentive_executive_reviewed_by',
+            'incentive_settled_by',
+        ).order_by('-incentive_reviewed_at')[:25]
 
         context.update({
             'cre_profile': cre_profile,
             'awaiting_apps': awaiting_apps,
-            'awaiting_total': awaiting_apps.aggregate(total=Sum('commission_amount'))['total'] or 0,
+            'awaiting_total': awaiting_apps.aggregate(total=Sum('incentive_amount'))['total'] or 0,
             'history_apps': history_apps,
             'other_year_waiting': self.waiting_in_other_years(
-                Application.objects.filter(referred_by=cre_profile, commission_status='Finance Approved')),
+                Application.objects.filter(referred_by=cre_profile, incentive_status='Finance Approved')),
             'is_dashboard': True,
             'is_executive': True,
         })
         return context
 
 
-class ExecutiveCommissionActionView(ExecutiveRequiredMixin, View):
+class ExecutiveIncentiveActionView(ExecutiveRequiredMixin, View):
     """
-    Handles the Approve/Reject buttons on the Executive's Commission
+    Handles the Approve/Reject buttons on the Executive's Incentive
     Desk (CRE detail page). Delegates to
-    Application.executive_approve_commission() /
-    executive_reject_commission() (models.py), which only act on
+    Application.executive_approve_incentive() /
+    executive_reject_incentive() (models.py), which only act on
     applications still at the 'Finance Approved' stage, so a double
     click or a stale page can't double-process one. Always redirects
     back to the CRE detail page the action was taken from.
@@ -1726,16 +1726,16 @@ class ExecutiveCommissionActionView(ExecutiveRequiredMixin, View):
         )
         action = request.POST.get('action')
 
-        if application.commission_status != 'Finance Approved':
-            messages.info(request, f"The commission application for {application.student.name} has already moved on.")
+        if application.incentive_status != 'Finance Approved':
+            messages.info(request, f"The incentive application for {application.student.name} has already moved on.")
         elif action == 'approve':
-            application.executive_approve_commission(user=request.user)
-            messages.success(request, f"Final approval given for {application.student.name}'s ₹{application.commission_amount} commission.")
+            application.executive_approve_incentive(user=request.user)
+            messages.success(request, f"Final approval given for {application.student.name}'s ₹{application.incentive_amount} incentive.")
         elif action == 'reject':
-            application.executive_reject_commission(user=request.user)
-            messages.warning(request, f"Commission rejected for {application.student.name}.")
+            application.executive_reject_incentive(user=request.user)
+            messages.warning(request, f"Incentive rejected for {application.student.name}.")
 
-        return redirect('executive_commission_cre_detail', cre_id=application.referred_by_id)
+        return redirect('executive_incentive_cre_detail', cre_id=application.referred_by_id)
 
 
 from .forms import StudentAdmissionForm

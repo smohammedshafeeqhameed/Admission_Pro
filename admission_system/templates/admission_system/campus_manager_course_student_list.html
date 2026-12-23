@@ -217,18 +217,18 @@
                                         <i data-lucide="calendar-range" class="w-3.5 h-3.5"></i> Change year
                                     </button>
 
-                                    {% if app.eligible_for_commission %}
-                                    <span class="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-50 text-amber-600 rounded-xl text-xs font-black uppercase tracking-widest" title="Eligible for commission">
-                                        <i data-lucide="badge-percent" class="w-3.5 h-3.5"></i> Commission Eligible
+                                    {% if app.eligible_for_incentive %}
+                                    <span class="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-50 text-amber-600 rounded-xl text-xs font-black uppercase tracking-widest" title="Eligible for incentive">
+                                        <i data-lucide="badge-percent" class="w-3.5 h-3.5"></i> Incentive Eligible
                                     </span>
                                     {% else %}
-                                    <form method="post" action="{% url 'campus_manager_mark_commission_eligible' app.id %}" data-submit-once
-                                        onsubmit="return confirm('Mark this student eligible for commission? This lets the referring CRE apply for commission.');">
+                                    <form method="post" action="{% url 'campus_manager_mark_incentive_eligible' app.id %}" data-submit-once
+                                        onsubmit="return confirm('Mark this student eligible for incentive? This lets the referring CRE apply for incentive.');">
                                         {% csrf_token %}
                                         <input type="hidden" name="view_year" value="{{ selected_academic_year.id }}">
-                                        <button type="submit" title="Eligible for Commission"
+                                        <button type="submit" title="Eligible for Incentive"
                                             class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all bg-amber-50 text-amber-600 hover:bg-amber-100 active:scale-95">
-                                            <i data-lucide="badge-percent" class="w-3.5 h-3.5"></i> Eligible for Commission
+                                            <i data-lucide="badge-percent" class="w-3.5 h-3.5"></i> Eligible for Incentive
                                         </button>
                                     </form>
                                     {% endif %}

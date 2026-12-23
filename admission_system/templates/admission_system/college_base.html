@@ -261,8 +261,21 @@
             // on load instead of waiting for a 'change' that may never
             // come.
             if (submitBtn) {
+                // Bug report (Neeraj, campusentry_BugList_19_12_2026.pdf, List 1
+                // Test 5): input.required alone isn't reliable here - forms.py
+                // deliberately clears the HTML `required` attribute on any file
+                // field that already has a pending upload (so native browser
+                // validation doesn't block an untouched-but-already-satisfied
+                // field), which also erased the only signal this check had for
+                // "this is a document the form schema requires". Falling back
+                // to the data-required-doc marker (set unconditionally by
+                // forms.py before that override runs) means a return visit
+                // where every required document was already uploaded still
+                // counts those inputs as required, so the button can actually
+                // auto-reveal below instead of staying hidden until the student
+                // re-selects a file.
                 var requiredFileInputs = Array.prototype.filter.call(fileInputs, function(input) {
-                    return input.required;
+                    return input.required || input.hasAttribute('data-required-doc');
                 });
                 var allRequiredAlreadyUploaded = requiredFileInputs.length > 0 && requiredFileInputs.every(function(input) {
                     return !!input.getAttribute('data-pending-file');
