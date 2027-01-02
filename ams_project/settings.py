@@ -122,6 +122,11 @@ else:
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
 
+# Password-recovery links (emailed by admission_system.password_reset) stop
+# working after this many seconds. Django's default is 3 days; 1 hour is
+# plenty for an emailed link and shrinks the window if a mailbox is exposed.
+PASSWORD_RESET_TIMEOUT = 60 * 60
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
